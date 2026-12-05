@@ -102,3 +102,10 @@ sys/amiga/regex/
 __pycache__/
 nethack-???-src.tar.gz
 nethack-???-src.zip
+
+# NH-SDK working state (staged data, episodes, saves, transcripts)
+/.nhsdk/
+__pycache__/
+*.egg-info/
+.mypy_cache/
+.pytest_cache/

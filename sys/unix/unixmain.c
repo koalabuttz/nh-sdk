@@ -7,6 +7,9 @@
 
 #include "hack.h"
 #include "dlb.h"
+#ifdef AGENT_GRAPHICS
+#include "winagent.h"
+#endif
 
 #include <sys/stat.h>
 #include <signal.h>
@@ -51,6 +54,17 @@ extern void check_linux_console(void);
 extern void init_linux_cons(void);
 #endif
 
+#ifdef AGENT_GRAPHICS
+/* Latch-guarded host integration.  An agent worker must not activate a
+ * terminal, pager, mail, panic tracer, or sound facility: those are the
+ * external host integrations the agent profile excludes (plan section 4
+ * step 6).  In a human or non-agent build the guard is the constant TRUE, so
+ * the code below is exactly the code that ran before. */
+#define AGENT_HOST_INTEGRATION() (!agent_mode())
+#else
+#define AGENT_HOST_INTEGRATION() TRUE
+#endif
+
 static void wd_message(void);
 static struct passwd *get_unix_pw(void);
 
@@ -63,7 +77,27 @@ main(int argc, char *argv[])
     boolean resuming = FALSE; /* assume new game */
     boolean plsel_once = FALSE;
 
+#ifdef AGENT_GRAPHICS
+    /* Trusted bootstrap, step 1-2 of the documented hook order: this runs
+     * before early_init() so the latch is established before any engine
+     * global, configuration file, or player-facing output can exist.  It is
+     * OS-only and stores its authority in private static storage. */
+    agent_bootstrap_probe(&argc, &argv);
+    agent_bootstrap_argv_policy(argc, argv);
+#endif
+
     early_init(argc, argv);
+
+#ifdef AGENT_GRAPHICS
+    /* Hook order step 2: the engine globals are now initialized, so the
+     * private prefixes and diagnostic routing can be established. */
+    agent_bootstrap_after_globals();
+    /* An agent-only build is a headless worker: without a valid trusted
+     * bootstrap it must fail privately rather than fall back to a terminal
+     * port or to personal configuration. */
+    if (!agent_mode() && strcmp(DEFAULT_WINDOW_SYS, "agent") == 0)
+        agent_private_fatal("agent-only build started without a bootstrap");
+#endif
 
 #if defined(__APPLE__)
     {
@@ -112,8 +146,10 @@ main(int argc, char *argv[])
      * hint if qt_init_nhwindow() is invoked.
      */
 #if defined(SND_LIB_MACSOUND)
-    soundlibchoice = soundlib_macsound;
-    assign_soundlib(soundlibchoice);
+    if (AGENT_HOST_INTEGRATION()) {
+        soundlibchoice = soundlib_macsound;
+        assign_soundlib(soundlibchoice);
+    }
 #endif
 #endif
 
@@ -128,6 +164,12 @@ main(int argc, char *argv[])
     dir = nh_getenv("NETHACKDIR");
     if (!dir)
         dir = nh_getenv("HACKDIR");
+#ifdef AGENT_GRAPHICS
+    /* Hook order step 4: an agent worker takes its playground from the trusted
+     * handshake, never from the inherited environment. */
+    if (agent_mode())
+        dir = (char *) agent_trusted_writable_root();
+#endif
 #endif /* CHDIR */
     program_state.early_options = 1;
     /* handle -dalthackdir, -s <score stuff>, --version, --showpaths */
@@ -140,10 +182,12 @@ main(int argc, char *argv[])
     chdirx(dir, TRUE);
 #endif
 #ifdef _M_UNIX
-    check_sco_console();
+    if (AGENT_HOST_INTEGRATION())
+        check_sco_console();
 #endif
 #ifdef __linux__
-    check_linux_console();
+    if (AGENT_HOST_INTEGRATION())
+        check_linux_console();
 #endif
     program_state.early_options = 0;
 
@@ -151,7 +195,10 @@ main(int argc, char *argv[])
 #ifdef PANICTRACE
     ARGV0 = gh.hname; /* save for possible stack trace */
 #ifndef NO_SIGNAL
-    panictrace_setsignals(TRUE);
+    /* The panic tracer execs an external debugger; an agent worker never
+     * installs it. */
+    if (AGENT_HOST_INTEGRATION())
+        panictrace_setsignals(TRUE);
 #endif
 #endif
     exact_username = whoami();
@@ -173,20 +220,28 @@ main(int argc, char *argv[])
 #endif
     init_nhwindows(&argc, argv); /* now we can set up window system */
 #ifdef _M_UNIX
-    init_sco_cons();
+    if (AGENT_HOST_INTEGRATION())
+        init_sco_cons();
 #endif
 #ifdef __linux__
-    init_linux_cons();
+    if (AGENT_HOST_INTEGRATION())
+        init_linux_cons();
 #endif
 
 #ifdef DEF_PAGER
-    if (!(gc.catmore = nh_getenv("NETHACKPAGER"))
+    /* No pager in agent mode: it would exec an external viewer.  gc.catmore
+     * stays NULL, which every consumer already treats as "no pager". */
+    if (AGENT_HOST_INTEGRATION()
+        && !(gc.catmore = nh_getenv("NETHACKPAGER"))
         && !(gc.catmore = nh_getenv("HACKPAGER"))
         && !(gc.catmore = nh_getenv("PAGER")))
         gc.catmore = DEF_PAGER;
 #endif
 #ifdef MAIL
-    getmailstatus();
+    /* Reading the mail spool is a host integration an agent worker never
+     * performs; the profile also pins mail=off. */
+    if (AGENT_HOST_INTEGRATION())
+        getmailstatus();
 #endif
 
     /* wizard mode access is deferred until here */
@@ -221,6 +276,14 @@ main(int argc, char *argv[])
      * We'll return here if new game player_selection() renames the hero.
      */
  attempt_restore:
+
+#ifdef AGENT_GRAPHICS
+    /* Hook order step 9: every attempt_restore path closes the publication
+     * gate, so nothing player-facing is published while a restore is pending
+     * or unresolved.  The private diagnostics remain available. */
+    if (agent_mode())
+        agent_publication_close();
+#endif
 
     /*
      * getlock() complains and quits if there is already a game
@@ -261,7 +324,17 @@ main(int argc, char *argv[])
             pline("Restoring save file...");
         mark_synch(); /* flush output */
         if (dorecover(nhfp)) {
-            resuming = TRUE; /* not starting new game */
+            resuming = TRUE; /* not starting a new game */
+#ifdef AGENT_GRAPHICS
+            /* Hook order step 9-10: the save's flags were validated inside
+             * restore(), before set_playmode()/role_init().  Restoration is
+             * now complete and compatible, so the quarantine ends here: the
+             * gate opens and the port emits its hello.  The next durable
+             * boundary publishes a full snapshot whose restored history is
+             * tagged hist; the sequence namespace is this fresh process's. */
+            if (agent_mode())
+                agent_after_restore();
+#endif
             wd_message();
             if (discover || wizard) {
                 /* this seems like a candidate for paranoid_confirmation... */
@@ -277,6 +350,14 @@ main(int argc, char *argv[])
             program_state.in_self_recover = FALSE;
         }
     }
+#ifdef AGENT_GRAPHICS
+    /* A trusted restore launch that could not restore a compatible save must
+     * terminate generically rather than quietly fall through to a new
+     * character game: the launcher asked for a restore, and starting a new
+     * game would silently answer a different request. */
+    if (agent_mode() && agent_restore_mode() && !resuming)
+        agent_private_fatal("restore requested but no compatible save");
+#endif
 
     if (!resuming) {
         boolean neednewlock = (!*svp.plname);
@@ -285,8 +366,18 @@ main(int argc, char *argv[])
            in which case we try to restore under the new name
            and skip selection this time if that didn't succeed */
         if (!iflags.renameinprogress || iflags.defer_plname || neednewlock) {
-            if (!plsel_once)
+            if (!plsel_once) {
+#ifdef AGENT_GRAPHICS
+                /* Hook order step 9: readiness opens the gate just before
+                 * ordinary new-game character selection.  The frozen profile
+                 * was applied and verified during initoptions(); the restore
+                 * attempt above did not resume a game, so no restore is
+                 * pending. */
+                if (agent_mode())
+                    agent_publication_ready();
+#endif
                 player_selection();
+            }
             plsel_once = TRUE;
             if (neednewlock && *svp.plname)
                 goto attempt_restore;

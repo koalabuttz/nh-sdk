@@ -1,0 +1,76 @@
+"""Where NH-SDK finds the game build, its staged data, and the bot folders."""
+
+from __future__ import annotations
+
+import os
+import tempfile
+from dataclasses import dataclass
+from pathlib import Path
+
+
+def repo_root() -> Path:
+    """The nh-sdk checkout: ``$NHSDK_ROOT``, else found from this file."""
+    env = os.environ.get("NHSDK_ROOT")
+    if env:
+        return Path(env).resolve()
+    here = Path(__file__).resolve()
+    for parent in here.parents:
+        if (parent / "win" / "agent").is_dir() and (parent / "sys" / "unix").is_dir():
+            return parent
+    raise RuntimeError("cannot find the nh-sdk checkout; set NHSDK_ROOT")
+
+
+@dataclass(frozen=True, slots=True)
+class Layout:
+    root: Path
+
+    @property
+    def worker(self) -> Path:
+        return self.root / "src" / "nethack"
+
+    @property
+    def launcher(self) -> Path:
+        return self.root / "src" / "nethack-agent"
+
+    @property
+    def state(self) -> Path:
+        """Untracked working state: staged data and episode roots."""
+        return self.root / ".nhsdk"
+
+    @property
+    def data(self) -> Path:
+        return self.state / "data"
+
+    @property
+    def sysconf(self) -> Path:
+        return self.data / "sysconf"
+
+    @property
+    def episodes(self) -> Path:
+        return self.state / "episodes"
+
+    @property
+    def bots(self) -> Path:
+        return self.root / "bots"
+
+    def bot(self, name: str) -> Path:
+        return self.bots / name
+
+    def save_dir(self, name: str) -> Path:
+        """Where a bot's saved game lives between sessions."""
+        return self.bot(name) / "save"
+
+    def socket(self, name: str) -> Path:
+        # Unix socket paths are limited to ~100 bytes, so they live in /tmp.
+        base = Path(os.environ.get("XDG_RUNTIME_DIR") or tempfile.gettempdir())
+        return base / "nhsdk" / ("%s.sock" % name)
+
+    def is_built(self) -> bool:
+        return self.worker.is_file() and self.launcher.is_file()
+
+    def is_staged(self) -> bool:
+        return (self.data / "nhdat").is_file() and self.sysconf.is_file()
+
+
+def layout() -> Layout:
+    return Layout(repo_root())

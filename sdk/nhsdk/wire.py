@@ -1,0 +1,443 @@
+"""Typed records for the v1 agent wire (doc/agent-interface.md).
+
+Everything the game publishes arrives as one of these records.  Parsing is
+strict about the shapes NH-SDK relies on and keeps the original JSON on each
+record (``raw``) so a script can always drop down to the exact wire value.
+"""
+
+from __future__ import annotations
+
+import json
+from dataclasses import dataclass, field
+from typing import Any, Final, Literal, Mapping, Sequence, TypeAlias, Union, cast
+
+MAP_W: Final = 80
+MAP_H: Final = 21
+
+JSON: TypeAlias = dict[str, Any]
+
+Color: TypeAlias = Literal[
+    "black", "red", "green", "brown", "blue", "magenta", "cyan", "gray",
+    "none", "orange", "brightgreen", "yellow", "brightblue", "brightmagenta",
+    "brightcyan", "white",
+]
+
+# Public style bits (doc/agent-interface.md section 2.1).
+BOLD: Final = 1
+DIM: Final = 2
+ITALIC: Final = 4
+UNDERLINE: Final = 8
+BLINK: Final = 16
+INVERSE: Final = 32
+
+
+class WireError(Exception):
+    """The game sent something this client must reject."""
+
+
+@dataclass(frozen=True, slots=True)
+class Cell:
+    """One displayed map square: what a human player sees there."""
+
+    char: str
+    color: Color
+    style: int
+    frame: Color
+
+    @property
+    def inverse(self) -> bool:
+        return bool(self.style & INVERSE)
+
+
+BLANK: Final = Cell(" ", "none", 0, "none")
+
+
+@dataclass(frozen=True, slots=True)
+class StatusValue:
+    text: str
+    color: Color
+    style: int
+
+
+@dataclass(frozen=True, slots=True)
+class Message:
+    """One message-window line. ``e`` is the event counter, unique per episode."""
+
+    e: int
+    text: str
+    style: int
+
+
+@dataclass(frozen=True, slots=True)
+class Window:
+    """A menu or text window currently on screen."""
+
+    w: str
+    kind: Literal["menu", "text"]
+    title: str
+    content: str
+    pages: int
+    mode: Literal["none", "one", "any"] | None = None
+
+
+# ---------------------------------------------------------------- requests
+
+
+@dataclass(frozen=True, slots=True)
+class KeyNeed:
+    """The game wants one key: a command, a single key, or a direction."""
+
+    id: int
+    kind: Literal["command", "key", "direction"]
+    prompt: str | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class PositionNeed:
+    """The game wants a map position (travel, farlook, targeting)."""
+
+    id: int
+    prompt: str
+    x0: int
+    y0: int
+    x1: int
+    y1: int
+    kind: Literal["position"] = "position"
+
+
+@dataclass(frozen=True, slots=True)
+class YnNeed:
+    """A yes/no style question. ``choices`` is None when any key is allowed."""
+
+    id: int
+    prompt: str
+    choices: str | None
+    default: int | None
+    numeric: bool
+    kind: Literal["yn"] = "yn"
+
+
+@dataclass(frozen=True, slots=True)
+class LineNeed:
+    """A line of text (``line``) or an extended command name (``extcmd``)."""
+
+    id: int
+    kind: Literal["line", "extcmd"]
+    prompt: str
+    max: int
+
+
+@dataclass(frozen=True, slots=True)
+class MenuNeed:
+    """A menu to answer. Fetch its rows first; see ``Game.menu_rows``."""
+
+    id: int
+    menu: str
+    mode: Literal["none", "one", "any"]
+    content: str
+    pages: int
+    kind: Literal["menu"] = "menu"
+
+
+@dataclass(frozen=True, slots=True)
+class AckNeed:
+    """A blocking text display to read and acknowledge."""
+
+    id: int
+    content: str
+    pages: int
+    kind: Literal["ack"] = "ack"
+
+
+Need: TypeAlias = Union[KeyNeed, PositionNeed, YnNeed, LineNeed, MenuNeed, AckNeed]
+
+
+# ---------------------------------------------------------------- page rows
+
+
+@dataclass(frozen=True, slots=True)
+class MenuRow:
+    """A menu entry. ``r`` is the public row id used to select it."""
+
+    r: int
+    text: str
+    selectable: bool
+    key: int | None
+    group: int | None
+    initial: int | None
+    style: int
+    color: Color
+    icon: Cell | None
+
+
+@dataclass(frozen=True, slots=True)
+class TextRow:
+    """A plain text line in a menu or text window."""
+
+    text: str
+    style: int
+
+
+Row: TypeAlias = Union[MenuRow, TextRow]
+
+
+# ---------------------------------------------------------------- records
+
+
+@dataclass(frozen=True, slots=True)
+class Hello:
+    profile: str
+    policy: str
+    raw: JSON = field(repr=False, compare=False)
+
+
+@dataclass(frozen=True, slots=True)
+class Obs:
+    """A full snapshot of what the player sees at a decision boundary."""
+
+    seq: int
+    cells: tuple[tuple[Cell, ...], ...]
+    cursor: tuple[int, int] | None
+    status: Mapping[str, StatusValue]
+    conditions: tuple[StatusValue, ...]
+    messages: tuple[Message, ...]
+    history: tuple[Message, ...]
+    windows: tuple[Window, ...]
+    need: Need | None
+    raw: JSON = field(repr=False, compare=False)
+
+    def cell(self, x: int, y: int) -> Cell:
+        return self.cells[y][x]
+
+    def rows(self) -> list[str]:
+        """The map as 21 strings of 80 characters, indexed ``[y][x]``."""
+        return ["".join(c.char for c in row) for row in self.cells]
+
+    def find(self, char: str) -> list[tuple[int, int]]:
+        """Every ``(x, y)`` showing ``char``."""
+        return [(x, y) for y, row in enumerate(self.cells)
+                for x, c in enumerate(row) if c.char == char]
+
+    def status_text(self, name: str) -> str | None:
+        v = self.status.get(name)
+        return v.text if v is not None else None
+
+    def window(self, content: str) -> Window | None:
+        for w in self.windows:
+            if w.content == content:
+                return w
+        return None
+
+
+@dataclass(frozen=True, slots=True)
+class Page:
+    content: str
+    page: int
+    pages: int
+    rows: tuple[Row, ...]
+
+
+@dataclass(frozen=True, slots=True)
+class Invalid:
+    code: Literal["schema", "stale", "kind", "range", "incomplete"]
+
+
+@dataclass(frozen=True, slots=True)
+class Closed:
+    pass
+
+
+Record: TypeAlias = Union[Hello, Obs, Page, Invalid, Closed]
+
+
+# ---------------------------------------------------------------- parsing
+
+
+def _cell(v: Sequence[Any]) -> Cell:
+    return Cell(str(v[0]), cast(Color, v[1]), int(v[2]), cast(Color, v[3]))
+
+
+def _status(v: Mapping[str, Any]) -> StatusValue:
+    return StatusValue(str(v["text"]), cast(Color, v["color"]), int(v["style"]))
+
+
+def _msg(v: Mapping[str, Any]) -> Message:
+    return Message(int(v["e"]), str(v["text"]), int(v["style"]))
+
+
+def parse_need(v: Mapping[str, Any] | None) -> Need | None:
+    if v is None:
+        return None
+    kind = v["kind"]
+    i = int(v["id"])
+    if kind in ("command", "key", "direction"):
+        return KeyNeed(i, kind, v.get("prompt"))
+    if kind == "position":
+        return PositionNeed(i, v["prompt"], v["x0"], v["y0"], v["x1"], v["y1"])
+    if kind == "yn":
+        return YnNeed(i, v["prompt"], v["choices"], v["default"], v["numeric"])
+    if kind in ("line", "extcmd"):
+        return LineNeed(i, kind, v["prompt"], v["max"])
+    if kind == "menu":
+        return MenuNeed(i, v["menu"], v["mode"], v["content"], v["pages"])
+    if kind == "ack":
+        return AckNeed(i, v["content"], v["pages"])
+    raise WireError("unknown need kind %r" % (kind,))
+
+
+def parse_row(v: Mapping[str, Any]) -> Row:
+    if "r" in v:
+        icon = v.get("icon")
+        return MenuRow(int(v["r"]), str(v["text"]), bool(v["selectable"]),
+                       v["key"], v["group"], v["initial"], int(v["style"]),
+                       cast(Color, v["color"]),
+                       _cell(icon) if icon is not None else None)
+    return TextRow(str(v["text"]), int(v["style"]))
+
+
+def parse_obs(rec: JSON) -> Obs:
+    if rec.get("base") is not None:
+        raise WireError("delta snapshots are not negotiated by llm-final-v1")
+    pal: dict[int, Cell] = {0: BLANK}
+    for entry in rec["pal"]:
+        pal[int(entry[0])] = _cell(entry[1:5])
+    grid = [[BLANK] * MAP_W for _ in range(MAP_H)]
+    for x, y, pid in rec["map"]:
+        if pid not in pal:
+            raise WireError("map names undefined palette id %r" % (pid,))
+        if not (0 <= x < MAP_W and 0 <= y < MAP_H):
+            raise WireError("map coordinate out of range: %r" % ((x, y),))
+        grid[y][x] = pal[pid]
+    cur = rec.get("cur")
+    return Obs(
+        seq=int(rec["seq"]),
+        cells=tuple(tuple(row) for row in grid),
+        cursor=(int(cur[0]), int(cur[1])) if cur else None,
+        status={k: _status(v) for k, v in rec["s"].items() if v is not None},
+        conditions=tuple(_status(c) for c in rec["cond"]),
+        messages=tuple(_msg(m) for m in rec["msg"]),
+        history=tuple(_msg(m) for m in rec["hist"]),
+        windows=tuple(
+            Window(w["w"], w["kind"], w["title"], w["content"], w["pages"],
+                   w.get("mode"))
+            for w in rec["windows"]),
+        need=parse_need(rec["need"]),
+        raw=rec,
+    )
+
+
+def parse_record(rec: JSON) -> Record | None:
+    """Turn one logical (already assembled) record into a typed value.
+
+    Returns None for transport-only records the caller does not need.
+    """
+    t = rec.get("type")
+    if t == "hello":
+        return Hello(str(rec["profile"]), str(rec["policy"]), rec)
+    if t == "obs":
+        return parse_obs(rec)
+    if t == "page":
+        return Page(str(rec["content"]), int(rec["page"]), int(rec["pages"]),
+                    tuple(parse_row(r) for r in rec["rows"]))
+    if t == "invalid":
+        return Invalid(rec["code"])
+    if t == "closed":
+        return Closed()
+    raise WireError("unexpected record type %r" % (t,))
+
+
+# ---------------------------------------------------------------- chunks
+
+
+class ChunkAssembler:
+    """Strict assembly of chunked observations (section 7).
+
+    Feed every physical record; ``feed`` returns the logical records it
+    completes.  Retries of an identical chunk are ignored; a chunk that
+    changes content, arrives out of order, or puts a header after chunk 0
+    raises :class:`WireError`.
+    """
+
+    def __init__(self) -> None:
+        self._streams: dict[int, dict[int, str]] = {}
+        self._done: set[int] = set()
+
+    def feed(self, rec: JSON) -> list[JSON]:
+        if rec.get("type") != "chunk":
+            return [rec]
+        rid = int(rec["rid"])
+        i = int(rec["i"])
+        canon = json.dumps(rec["parts"], sort_keys=True, separators=(",", ":"))
+        chunks = self._streams.setdefault(rid, {})
+        if i in chunks:
+            if chunks[i] != canon:
+                raise WireError("rid %d chunk %d changed content" % (rid, i))
+            return []
+        if rid in self._done:
+            raise WireError("rid %d: chunk %d after completion" % (rid, i))
+        if i != len(chunks):
+            raise WireError("rid %d: chunk %d out of order" % (rid, i))
+        if i != 0 and any(p["p"] == "h" for p in rec["parts"]):
+            raise WireError("rid %d: header part in chunk %d" % (rid, i))
+        chunks[i] = canon
+        if not rec.get("last"):
+            return []
+        self._done.add(rid)
+        # Older streams can no longer be retried usefully; keep memory flat.
+        for old in [r for r in self._streams if r < rid]:
+            del self._streams[old]
+            self._done.discard(old)
+        return [_rebuild(rid, chunks)]
+
+
+def _rebuild(rid: int, chunks: Mapping[int, str]) -> JSON:
+    head: dict[str, Any] = {}
+    status: dict[str, Any] = {}
+    lists: dict[str, list[Any]] = {k: [] for k in
+                                   ("cond", "pal", "map", "msg", "hist", "win")}
+    single: dict[str, Any] = {"cur": None, "need": None}
+    texts: dict[tuple[str, Any, Any, str], list[tuple[int, str, bool]]] = {}
+    for i in range(len(chunks)):
+        for part in json.loads(chunks[i]):
+            p = part["p"]
+            if p == "h":
+                head[part["k"]] = part["val"]
+            elif p == "s":
+                status[part["k"]] = part["val"]
+            elif p in lists:
+                lists[p].append(part["val"])
+            elif p in single:
+                single[p] = part["val"]
+            elif p == "t":
+                key = (part["k"], part.get("e"), part.get("w"), part["f"])
+                texts.setdefault(key, []).append(
+                    (part["offset"], part["text"], part["last"]))
+            else:
+                raise WireError("rid %d: unknown chunk part %r" % (rid, p))
+    rec: JSON = {
+        "v": head.get("v"), "ch": head.get("ch"), "type": "obs", "d": rid,
+        "seq": head.get("seq"), "base": head.get("base"), "s": status,
+        "cond": lists["cond"], "pal": lists["pal"], "map": lists["map"],
+        "cur": single["cur"], "msg": lists["msg"], "hist": lists["hist"],
+        "windows": lists["win"], "need": single["need"],
+    }
+    for (kind, ev, wid, _f), slices in texts.items():
+        slices.sort(key=lambda s: s[0])
+        want = 0
+        for offset, text, _last in slices:
+            if offset != want:
+                raise WireError("rid %d: text slice gap at %d" % (rid, offset))
+            want += len(text.encode("utf-8"))
+        if not slices[-1][2]:
+            raise WireError("rid %d: text slices never end" % rid)
+        whole = "".join(s[1] for s in slices)
+        if kind in ("msg", "hist"):
+            targets = [m for m in rec[kind] if m.get("e") == ev]
+            attr = "text"
+        else:
+            targets = [w for w in rec["windows"] if w.get("w") == wid]
+            attr = "title"
+        if not targets:
+            raise WireError("rid %d: text slices for a missing element" % rid)
+        targets[0][attr] = whole
+    return rec

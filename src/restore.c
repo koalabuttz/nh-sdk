@@ -5,6 +5,9 @@
 
 #include "hack.h"
 #include "tcap.h" /* for TERMLIB and ASCIIGRAPH */
+#ifdef AGENT_GRAPHICS
+#include "winagent.h" /* restored-flags validation seam */
+#endif
 
 #if defined(MICRO)
 extern int dotcnt; /* shared with save */
@@ -579,6 +582,19 @@ restgamestate(NHFILE *nhfp)
     newgameflags = flags;
     Sfi_flag(nhfp, &flags, "gamestate-flags");
 
+#ifdef AGENT_GRAPHICS
+    /* Plan section 4 hook-order step 9 / architecture section 6.4: the save
+     * file has just overwritten the whole `flags` struct.  Before the
+     * restored debug/explore mode, presentation settings, or external
+     * facilities can take effect -- and before set_playmode()/role_init()
+     * below -- validate the restored flags against the frozen profile and
+     * terminate privately on any violation.  This is a rejection, never a
+     * downgrade: a save carrying wizard/discovery mode or a profile-locked
+     * setting change never reaches a publication or facility.  Outside
+     * agent mode this is a no-op. */
+    agent_validate_restored_flags();
+#endif
+
 #ifndef SFCTOOL
     /* avoid keeping permanent inventory window up to date during restore
        (setworn() calls update_inventory); attempting to include the cost
@@ -833,7 +849,22 @@ dorecover(NHFILE *nhfp)
     if (!restgamestate(nhfp)) {
         NHFILE *tnhfp = get_freeing_nhfile();
 
+#ifdef AGENT_GRAPHICS
+        /* Plan section 4 hook-order step 10 / architecture section 7.2: a
+         * failed restore is a private fatal, never a publication.  The
+         * blocking flush below would publish the failure prose as a durable
+         * boundary and then wait for an agent acknowledgement while the
+         * publication gate is still closed -- exactly the state the
+         * quarantine forbids.  The message already went to the private sink,
+         * so in agent mode skip the flush and let the ordinary cleanup below
+         * run; the caller then terminates privately because the requested
+         * restore did not resume.  Human and SFCTOOL behavior is
+         * byte-identical. */
+        if (!agent_mode())
+            display_nhwindow(WIN_MESSAGE, TRUE);
+#else
         display_nhwindow(WIN_MESSAGE, TRUE);
+#endif
         savelev(tnhfp, 0); /* discard current level */
         close_nhfile(tnhfp);
         close_nhfile(nhfp);
