@@ -6,5 +6,5 @@ The typed Python SDK for NH-SDK. See `../CLAUDE.md` for how to play with it and
 ```sh
 pip install -e '.[dev]'
 mypy --strict nhsdk tests
-pytest tests            # the live test needs `nhsdk build`
+pytest tests            # the live tests need `nhsdk build`
 ```

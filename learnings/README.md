@@ -3,7 +3,26 @@
 Markdown knowledge about playing NetHack through NH-SDK. One file per subject
 (for example `character-creation.md`, `prayer.md`, `shops.md`).
 
-Write down what you verified in play, how you verified it, and anything that
-surprised you. Mark guesses as guesses. Prefer short, checkable statements over
-strategy essays: the point is to save the next agent from re-learning a fact,
-not to tell it how to play.
+Write down what you verified, how you verified it, and anything that
+surprised you. Prefer short, checkable statements over strategy essays: the
+point is to save the next agent from re-learning a fact, not to tell it how to
+play.
+
+Every entry carries a date and where it came from, because the SDK and the
+game change and an old note can go stale:
+
+- **played**: seen in a live game through NH-SDK. Give the commit if it
+  matters (`git rev-parse --short HEAD`).
+- **source**: read in this repository's NetHack source. Name the file and
+  function so the next reader can check it.
+- **guess**: not checked. Say so, and replace it when you check it.
+
+When a note turns out wrong, fix it and say what changed, rather than adding a
+second note that contradicts it.
+
+| File | About |
+|---|---|
+| `character-creation.md` | the menus from start to the first command |
+| `prayer.md` | how to pray from a script, when it helps, what the messages mean |
+| `combat.md` | attacking peaceful monsters, the `F` prefix, pets |
+| `interface.md` | counts, travel, cell facts, as scripts see them |
