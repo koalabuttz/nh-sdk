@@ -3,9 +3,14 @@
 The raw tier is :class:`Game`: read the screen, press keys, answer prompts.
 It also keeps what happened: ``game.log`` (every message) and ``game.last``
 (the :class:`Outcome` of the last action).
+
+The helper tier (``settle``, ``travel``, ``travel_to``, ``look``, ``here``)
+is a few raw calls each, returns a :class:`Result` that says why it stopped,
+and decides nothing.
 """
 
 from .game import ESC, ChoiceError, Game, GameOver, InvalidAction, key_byte, pick_row
+from .helpers import Reason, Result, here, look, settle, travel, travel_to
 from .record import LogMessage, Mark, MessageLog, Outcome, RunawayLoop
 from .wire import (
     BLANK, MAP_H, MAP_W, AckNeed, Cell, Encumbrance, Fact, Hunger, KeyNeed,
@@ -17,6 +22,7 @@ from .wire import (
 __all__ = [
     "ESC", "ChoiceError", "Game", "GameOver", "InvalidAction", "key_byte",
     "pick_row",
+    "Reason", "Result", "here", "look", "settle", "travel", "travel_to",
     "LogMessage", "Mark", "MessageLog", "Outcome", "RunawayLoop",
     "BLANK", "MAP_H", "MAP_W", "AckNeed", "Cell", "Encumbrance", "Fact", "Hunger",
     "KeyNeed", "LineNeed", "MenuNeed", "MenuRow", "Message", "Need", "Obs",
