@@ -1,0 +1,1492 @@
+===== run start T1
+T1 D1: arrived on new level 1
+  it0 h=(24, 17) hunt (30, 18) x
+   msg T2: Pick a monster, object or location.
+   msg T2: x        a xan or other mythical/fantastic insect (grid bug)
+  it1 h=(25, 16) hunt (30, 18) x
+   msg T3: Pick a monster, object or location.
+   msg T3: x        a xan or other mythical/fantastic insect (grid bug)
+  it2 h=(26, 16) hunt (29, 18) x
+   msg T4: Pick a monster, object or location.
+   msg T4: x        a xan or other mythical/fantastic insect (grid bug)
+  it3 h=(27, 16) hunt (28, 18) x
+   msg T5: Pick a monster, object or location.
+   msg T5: x        a xan or other mythical/fantastic insect (grid bug)
+   msg T5: The little dog bites the grid bug.
+   msg T5: The grid bug is killed!
+  it4 h=(28, 17) explore goal=(28, 15) next=(27, 16)
+  it5 h=(27, 16) explore goal=(28, 15) next=(28, 15)
+  it6 h=(28, 15) explore goal=(28, 14) next=(28, 14)
+  it7 h=(28, 14) explore goal=(28, 13) next=(28, 13)
+  it8 h=(28, 13) explore goal=(28, 12) next=(28, 12)
+  it9 h=(28, 12) explore goal=(28, 11) next=(28, 11)
+  it10 h=(28, 11) explore goal=(28, 10) next=(28, 10)
+  it11 h=(28, 10) explore goal=(27, 9) next=(27, 9)
+  it12 h=(27, 9) explore goal=(26, 8) next=(26, 8)
+  it13 h=(26, 8) explore goal=(26, 7) next=(26, 7)
+  it14 h=(26, 7) explore goal=(25, 6) next=(25, 6)
+  it15 h=(25, 6) explore goal=(23, 6) next=(24, 5)
+  it16 h=(24, 5) explore goal=(23, 6) next=(23, 6)
+  it17 h=(23, 6) explore goal=(22, 6) next=(22, 6)
+  it18 h=(22, 6) explore goal=(21, 7) next=(21, 7)
+   msg T20: You hear the footsteps of a guard on patrol.
+  it19 h=(21, 7) explore goal=(20, 7) next=(20, 7)
+  it20 h=(20, 7) explore goal=(20, 8) next=(20, 8)
+  it21 h=(20, 8) explore goal=(19, 9) next=(19, 9)
+  it22 h=(19, 9) explore goal=(20, 9) next=(20, 9)
+  it23 h=(20, 9) explore goal=(19, 10) next=(19, 10)
+  it24 h=(19, 10) explore goal=(18, 10) next=(18, 10)
+  it25 h=(18, 10) explore goal=(17, 9) next=(17, 9)
+  it26 h=(17, 9) explore goal=(17, 8) next=(17, 8)
+  it27 h=(17, 8) explore goal=(17, 7) next=(17, 7)
+  it28 h=(17, 7) explore goal=(17, 6) next=(17, 6)
+  it29 h=(17, 6) explore goal=(16, 5) next=(16, 5)
+  it30 h=(16, 5) explore goal=(15, 4) next=(15, 4)
+  it31 h=(15, 4) explore goal=(17, 5) next=(16, 5)
+  it32 h=(16, 5) explore goal=(17, 5) next=(17, 5)
+  it33 h=(17, 5) explore goal=(15, 7) next=(16, 5)
+  it34 h=(16, 5) explore goal=(15, 7) next=(15, 6)
+  it35 h=(15, 6) explore goal=(15, 7) next=(15, 7)
+   msg T36: The door opens.
+  it36 h=(15, 6) explore goal=(17, 10) next=(16, 5)
+  it37 h=(16, 5) explore goal=(17, 10) next=(17, 6)
+  it38 h=(17, 6) explore goal=(17, 10) next=(17, 7)
+  it39 h=(17, 7) explore goal=(17, 10) next=(17, 8)
+  it40 h=(17, 8) explore goal=(17, 10) next=(17, 9)
+  it41 h=(17, 9) explore goal=(17, 10) next=(17, 10)
+  it42 h=(17, 10) explore goal=(17, 11) next=(17, 11)
+  it43 h=(17, 11) explore goal=(17, 12) next=(17, 12)
+  it44 h=(17, 12) explore goal=(17, 13) next=(17, 13)
+  it45 h=(17, 13) explore goal=(16, 14) next=(16, 14)
+  it46 h=(16, 14) explore goal=(15, 14) next=(15, 14)
+  it47 h=(15, 14) explore goal=(15, 15) next=(15, 15)
+  it48 h=(15, 15) explore goal=(15, 16) next=(15, 16)
+  it49 h=(15, 16) explore goal=(14, 17) next=(14, 17)
+  it50 h=(14, 17) explore goal=(13, 17) next=(13, 17)
+  it51 h=(13, 17) explore goal=(15, 17) next=(14, 17)
+  it52 h=(14, 17) explore goal=(15, 17) next=(15, 17)
+   msg T53: You swap places with your little dog.
+  it53 h=(15, 17) explore goal=(17, 14) next=(15, 16)
+   msg T54: You hear the splashing of a naiad.
+  it54 h=(15, 16) explore goal=(17, 14) next=(15, 15)
+  it55 h=(15, 15) explore goal=(17, 14) next=(16, 14)
+  it56 h=(16, 14) explore goal=(17, 14) next=(17, 14)
+  it57 h=(17, 14) explore goal=(18, 14) next=(18, 14)
+  it58 h=(18, 14) explore goal=(19, 14) next=(19, 14)
+  it59 h=(19, 14) explore goal=(20, 14) next=(20, 14)
+  it60 h=(20, 14) explore goal=(21, 14) next=(21, 14)
+  it61 h=(21, 14) explore goal=(21, 15) next=(21, 15)
+   msg T62: You stop.  Your little dog is in the way!
+  it62 h=(21, 14) explore goal=(21, 15) next=(21, 15)
+   msg T63: You swap places with your little dog.
+  it63 h=(21, 15) explore goal=(21, 16) next=(21, 16)
+  it64 h=(21, 16) explore goal=(21, 17) next=(21, 17)
+  it65 h=(21, 17) explore goal=(21, 18) next=(21, 18)
+  it66 h=(21, 18) explore goal=(22, 18) next=(22, 18)
+  it67 h=(22, 18) explore goal=(23, 18) next=(23, 18)
+  it68 h=(23, 18) explore goal=(31, 16) next=(24, 17)
+  it69 h=(24, 17) explore goal=(31, 16) next=(25, 16)
+  it70 h=(25, 16) explore goal=(31, 16) next=(26, 16)
+  it71 h=(26, 16) explore goal=(31, 16) next=(27, 16)
+  it72 h=(27, 16) explore goal=(31, 16) next=(28, 15)
+  it73 h=(28, 15) explore goal=(31, 16) next=(29, 16)
+  it74 h=(29, 16) explore goal=(31, 16) next=(30, 16)
+  it75 h=(30, 16) explore goal=(31, 16) next=(31, 16)
+  it76 h=(31, 16) explore goal=(32, 16) next=(32, 16)
+  it77 h=(32, 16) explore goal=(33, 16) next=(33, 16)
+  it78 h=(33, 16) explore goal=(34, 16) next=(34, 16)
+  it79 h=(34, 16) explore goal=(35, 16) next=(35, 16)
+  it80 h=(35, 16) explore goal=(36, 16) next=(36, 16)
+  it81 h=(36, 16) explore goal=(37, 16) next=(37, 16)
+  it82 h=(37, 16) explore goal=(38, 16) next=(38, 16)
+  it83 h=(38, 16) explore goal=(39, 16) next=(39, 16)
+  it84 h=(39, 16) explore goal=(40, 15) next=(40, 15)
+  it85 h=(40, 15) explore goal=(39, 14) next=(39, 14)
+   msg T87: Pick a monster, object or location.
+   msg T87: F        a fungus or mold (lichen)
+   msg T87: You kill the lichen!
+  it87 h=(39, 14) explore goal=(38, 13) next=(38, 13)
+T88 D1: eat -> False: Never mind.
+   msg T88: Never mind.
+  it89 h=(38, 13) explore goal=(37, 12) next=(37, 12)
+  it90 h=(37, 12) explore goal=(36, 12) next=(36, 12)
+  it91 h=(36, 12) explore goal=(35, 12) next=(35, 12)
+  it92 h=(35, 12) explore goal=(34, 11) next=(34, 11)
+  it93 h=(34, 11) explore goal=(34, 10) next=(34, 10)
+  it94 h=(34, 10) explore goal=(34, 9) next=(34, 9)
+  it95 h=(34, 9) explore goal=(33, 8) next=(33, 8)
+  it96 h=(33, 8) explore goal=(34, 7) next=(34, 7)
+  it97 h=(34, 7) explore goal=(34, 6) next=(34, 6)
+  it98 h=(34, 6) explore goal=(34, 5) next=(34, 5)
+  it99 h=(34, 5) explore goal=(34, 4) next=(34, 4)
+  it100 h=(34, 4) explore goal=(34, 3) next=(34, 3)
+  it101 h=(34, 3) explore goal=(34, 2) next=(34, 2)
+  it102 h=(34, 2) explore goal=(33, 2) next=(33, 2)
+  it103 h=(33, 2) explore goal=(35, 2) next=(34, 2)
+  it104 h=(34, 2) explore goal=(35, 2) next=(35, 2)
+   msg T104: You stop.  Your little dog is in the way!
+  it105 h=(34, 2) explore goal=(35, 2) next=(35, 2)
+  it106 h=(35, 2) explore goal=(36, 2) next=(36, 2)
+  it107 h=(36, 2) explore goal=(37, 2) next=(37, 2)
+  it108 h=(37, 2) explore goal=(38, 2) next=(38, 2)
+  it109 h=(38, 2) explore goal=(39, 2) next=(39, 2)
+   msg T109: You swap places with your little dog.
+  it110 h=(39, 2) explore goal=(40, 2) next=(40, 2)
+  it111 h=(40, 2) explore goal=(41, 2) next=(41, 2)
+  it112 h=(41, 2) explore goal=(42, 2) next=(42, 2)
+  it113 h=(42, 2) explore goal=(43, 2) next=(43, 2)
+   msg T112: The door resists!
+  it114 h=(42, 2) explore goal=(34, 8) next=(41, 2)
+   msg T113: You swap places with your little dog.
+  it115 h=(41, 2) explore goal=(34, 8) next=(40, 2)
+  it116 h=(40, 2) explore goal=(34, 8) next=(39, 2)
+  it117 h=(39, 2) explore goal=(34, 8) next=(38, 2)
+  it118 h=(38, 2) explore goal=(34, 8) next=(37, 2)
+  it119 h=(37, 2) explore goal=(34, 8) next=(36, 2)
+  it120 h=(36, 2) explore goal=(34, 8) next=(35, 2)
+  it121 h=(35, 2) explore goal=(34, 8) next=(34, 3)
+  it122 h=(34, 3) explore goal=(34, 8) next=(34, 4)
+  it123 h=(34, 4) explore goal=(34, 8) next=(34, 5)
+  it124 h=(34, 5) explore goal=(34, 8) next=(34, 6)
+  it125 h=(34, 6) explore goal=(34, 8) next=(34, 7)
+  it126 h=(34, 7) explore goal=(34, 8) next=(34, 8)
+  it127 h=(34, 8) explore goal=(32, 8) next=(33, 8)
+   msg T126: You swap places with your little dog.
+  it128 h=(33, 8) explore goal=(32, 8) next=(32, 8)
+  it129 h=(32, 8) explore goal=(31, 8) next=(31, 8)
+  it130 h=(31, 8) explore goal=(30, 8) next=(30, 8)
+   msg T129: You hear the splashing of a naiad.
+  it131 h=(30, 8) explore goal=(29, 8) next=(29, 8)
+  it132 h=(29, 8) explore goal=(28, 9) next=(28, 9)
+  it133 h=(28, 9) explore goal=(26, 9) next=(27, 9)
+  it134 h=(27, 9) explore goal=(26, 9) next=(26, 9)
+  it135 h=(26, 9) explore goal=(22, 7) next=(26, 8)
+  it136 h=(26, 8) explore goal=(22, 7) next=(26, 7)
+  it137 h=(26, 7) explore goal=(22, 7) next=(25, 6)
+  it138 h=(25, 6) explore goal=(22, 7) next=(24, 5)
+  it139 h=(24, 5) explore goal=(22, 7) next=(23, 6)
+  it140 h=(23, 6) explore goal=(22, 7) next=(22, 7)
+  it141 h=(22, 7) explore goal=(12, 17) next=(21, 7)
+  it142 h=(21, 7) explore goal=(12, 17) next=(20, 8)
+  it143 h=(20, 8) explore goal=(12, 17) next=(19, 9)
+  it144 h=(19, 9) explore goal=(12, 17) next=(18, 10)
+  it145 h=(18, 10) explore goal=(12, 17) next=(17, 11)
+  it146 h=(17, 11) explore goal=(12, 17) next=(17, 12)
+  it147 h=(17, 12) explore goal=(12, 17) next=(17, 13)
+  it148 h=(17, 13) explore goal=(12, 17) next=(16, 14)
+  it149 h=(16, 14) explore goal=(12, 17) next=(15, 15)
+  it150 h=(15, 15) explore goal=(12, 17) next=(15, 16)
+  it151 h=(15, 16) explore goal=(12, 17) next=(14, 17)
+  it152 h=(14, 17) explore goal=(12, 17) next=(13, 17)
+  it153 h=(13, 17) explore goal=(12, 17) next=(12, 17)
+   msg T151: The door opens.
+  it154 h=(13, 17) explore goal=(18, 11) next=(14, 17)
+   msg T152: You stop.  Your little dog is in the way!
+  it155 h=(13, 17) explore goal=(18, 11) next=(14, 17)
+  it156 h=(14, 17) explore goal=(18, 11) next=(15, 16)
+  it157 h=(15, 16) explore goal=(18, 11) next=(15, 15)
+  it158 h=(15, 15) explore goal=(18, 11) next=(16, 14)
+  it159 h=(16, 14) explore goal=(18, 11) next=(17, 13)
+  it160 h=(17, 13) explore goal=(18, 11) next=(17, 12)
+  it161 h=(17, 12) explore goal=(18, 11) next=(18, 11)
+   msg T159: With great effort you move the boulder.
+  it162 h=(18, 11) explore goal=(34, 12) next=(18, 10)
+  it163 h=(18, 10) explore goal=(34, 12) next=(19, 9)
+  it164 h=(19, 9) explore goal=(34, 12) next=(20, 8)
+  it165 h=(20, 8) hunt (23, 6) :
+   msg T163: Pick a monster, object or location.
+   msg T163: :        a lizard (newt)
+   msg T164: Pick a monster, object or location.
+   msg T164: :        a lizard (newt)
+   msg T164: You kill the newt!
+  it167 h=(21, 7) explore goal=(34, 12) next=(22, 6)
+  it168 h=(22, 6) explore goal=(34, 12) next=(23, 6)
+  it169 h=(23, 6) explore goal=(34, 12) next=(24, 5)
+  it170 h=(24, 5) explore goal=(34, 12) next=(25, 6)
+  it171 h=(25, 6) explore goal=(34, 12) next=(26, 7)
+  it172 h=(26, 7) explore goal=(34, 12) next=(26, 8)
+  it173 h=(26, 8) explore goal=(34, 12) next=(27, 9)
+  it174 h=(27, 9) explore goal=(34, 12) next=(28, 9)
+  it175 h=(28, 9) explore goal=(34, 12) next=(29, 8)
+  it176 h=(29, 8) explore goal=(34, 12) next=(30, 8)
+  it177 h=(30, 8) explore goal=(34, 12) next=(31, 8)
+  it178 h=(31, 8) explore goal=(34, 12) next=(32, 8)
+  it179 h=(32, 8) explore goal=(34, 12) next=(33, 8)
+  it180 h=(33, 8) explore goal=(34, 12) next=(34, 9)
+  it181 h=(34, 9) explore goal=(34, 12) next=(34, 10)
+  it182 h=(34, 10) explore goal=(34, 12) next=(34, 11)
+  it183 h=(34, 11) explore goal=(34, 12) next=(34, 12)
+  it184 h=(34, 12) explore goal=(38, 12) next=(35, 12)
+  it185 h=(35, 12) explore goal=(38, 12) next=(36, 12)
+  it186 h=(36, 12) explore goal=(38, 12) next=(37, 12)
+  it187 h=(37, 12) explore goal=(38, 12) next=(38, 12)
+  it188 h=(38, 12) explore goal=(38, 14) next=(38, 13)
+  it189 h=(38, 13) explore goal=(38, 14) next=(38, 14)
+  it190 h=(38, 14) explore goal=(42, 13) next=(39, 14)
+  it191 h=(39, 14) explore goal=(42, 13) next=(40, 14)
+  it192 h=(40, 14) explore goal=(42, 13) next=(41, 14)
+  it193 h=(41, 14) explore goal=(42, 13) next=(42, 13)
+  it194 h=(42, 13) explore goal=(42, 12) next=(42, 12)
+  it195 h=(42, 12) explore goal=(43, 11) next=(43, 11)
+  it196 h=(43, 11) explore goal=(43, 10) next=(43, 10)
+  it197 h=(43, 10) explore goal=(43, 9) next=(43, 9)
+  it198 h=(43, 9) explore goal=(43, 8) next=(43, 8)
+  it199 h=(43, 8) explore goal=(44, 8) next=(44, 8)
+  it200 h=(44, 8) explore goal=(45, 8) next=(45, 8)
+  it201 h=(45, 8) explore goal=(46, 8) next=(46, 8)
+  it202 h=(46, 8) explore goal=(47, 8) next=(47, 8)
+  it203 h=(47, 8) explore goal=(48, 8) next=(48, 8)
+  it204 h=(48, 8) explore goal=(49, 8) next=(49, 8)
+  it205 h=(49, 8) explore goal=(50, 8) next=(50, 8)
+  it206 h=(50, 8) explore goal=(51, 8) next=(51, 8)
+  it207 h=(51, 8) explore goal=(52, 7) next=(52, 7)
+  it208 h=(52, 7) explore goal=(53, 7) next=(53, 7)
+  it209 h=(53, 7) explore goal=(54, 7) next=(54, 7)
+  it210 h=(54, 7) explore goal=(52, 8) next=(53, 7)
+  it211 h=(53, 7) explore goal=(52, 8) next=(52, 8)
+  it212 h=(52, 8) explore goal=(50, 9) next=(51, 8)
+  it213 h=(51, 8) explore goal=(50, 9) next=(50, 9)
+  it214 h=(50, 9) explore goal=(49, 10) next=(49, 10)
+  it215 h=(49, 10) explore goal=(50, 10) next=(50, 10)
+  it216 h=(50, 10) explore goal=(49, 11) next=(49, 11)
+  it217 h=(49, 11) explore goal=(48, 11) next=(48, 11)
+  it218 h=(48, 11) explore goal=(47, 12) next=(47, 12)
+  it219 h=(47, 12) explore goal=(46, 12) next=(46, 12)
+  it220 h=(46, 12) explore goal=(46, 13) next=(46, 13)
+  it221 h=(46, 13) explore goal=(48, 12) next=(47, 12)
+  it222 h=(47, 12) explore goal=(48, 12) next=(48, 12)
+  it223 h=(48, 12) explore goal=(43, 12) next=(47, 12)
+   msg T221: You swap places with your little dog.
+  it224 h=(47, 12) explore goal=(43, 12) next=(46, 13)
+  it225 h=(46, 13) explore goal=(43, 12) next=(45, 14)
+  it226 h=(45, 14) explore goal=(43, 12) next=(44, 14)
+  it227 h=(44, 14) explore goal=(43, 12) next=(43, 14)
+  it228 h=(43, 14) explore goal=(43, 12) next=(42, 13)
+  it229 h=(42, 13) explore goal=(43, 12) next=(43, 12)
+  it230 h=(43, 12) explore goal=(54, 6) next=(42, 13)
+  it231 h=(42, 13) explore goal=(54, 6) next=(43, 14)
+  it232 h=(43, 14) explore goal=(54, 6) next=(44, 14)
+  it233 h=(44, 14) explore goal=(54, 6) next=(45, 14)
+  it234 h=(45, 14) explore goal=(54, 6) next=(46, 13)
+   msg T233: Pick a monster, object or location.
+   msg T233: d        a dog or other canine (jackal)
+   msg T233: You miss the jackal.
+   msg T233: The jackal bites!
+   msg T234: Pick a monster, object or location.
+   msg T234: d        a dog or other canine (jackal)
+   msg T234: You kill the jackal!
+  it237 h=(46, 13) explore goal=(54, 6) next=(47, 12)
+T235 D1: eat -> False: Never mind.
+   msg T235: Never mind.
+  it239 h=(47, 12) explore goal=(54, 6) next=(48, 11)
+  it240 h=(48, 11) explore goal=(54, 6) next=(49, 10)
+  it241 h=(49, 10) explore goal=(54, 6) next=(50, 9)
+  it242 h=(50, 9) explore goal=(54, 6) next=(51, 8)
+  it243 h=(51, 8) explore goal=(54, 6) next=(52, 7)
+  it244 h=(52, 7) explore goal=(54, 6) next=(53, 7)
+  it245 h=(53, 7) explore goal=(54, 6) next=(54, 7)
+  it246 h=(54, 7) explore goal=(54, 6) next=(54, 6)
+   msg T242: The door opens.
+  it247 h=(54, 7) explore goal=(50, 7) next=(53, 7)
+  it248 h=(53, 7) explore goal=(50, 7) next=(52, 8)
+  it249 h=(52, 8) explore goal=(50, 7) next=(51, 8)
+   msg T245: You swap places with your little dog.
+  it250 h=(51, 8) explore goal=(50, 7) next=(50, 7)
+   msg T245: You try to move the boulder, but in vain.
+  it251 h=(51, 8) explore goal=(50, 7) next=(50, 8)
+  it252 h=(50, 8) explore goal=(50, 7) next=(50, 7)
+   msg T246: You try to move the boulder, but in vain.
+  it253 h=(50, 8) explore goal=(50, 7) next=(49, 8)
+  it254 h=(49, 8) explore goal=(50, 7) next=(50, 7)
+   msg T247: You try to move the boulder, but in vain.
+  it255 h=(49, 8) stairs goal=(29, 2) next=(50, 9)
+  it256 h=(50, 9) stairs goal=(29, 2) next=(49, 10)
+  it257 h=(49, 10) stairs goal=(29, 2) next=(48, 11)
+  it258 h=(48, 11) stairs goal=(29, 2) next=(47, 12)
+  it259 h=(47, 12) stairs goal=(29, 2) next=(46, 13)
+  it260 h=(46, 13) stairs goal=(29, 2) next=(45, 14)
+  it261 h=(45, 14) stairs goal=(29, 2) next=(44, 14)
+  it262 h=(44, 14) stairs goal=(29, 2) next=(43, 14)
+  it263 h=(43, 14) stairs goal=(29, 2) next=(42, 13)
+  it264 h=(42, 13) stairs goal=(29, 2) next=(41, 14)
+  it265 h=(41, 14) stairs goal=(29, 2) next=(40, 14)
+  it266 h=(40, 14) stairs goal=(29, 2) next=(39, 14)
+   msg T259: You hear someone counting gold coins.
+  it267 h=(39, 14) stairs goal=(29, 2) next=(38, 13)
+  it268 h=(38, 13) stairs goal=(29, 2) next=(37, 12)
+  it269 h=(37, 12) stairs goal=(29, 2) next=(36, 12)
+  it270 h=(36, 12) stairs goal=(29, 2) next=(35, 12)
+   msg T264: Pick a monster, object or location.
+   msg T264: :        a lizard (newt)
+   msg T264: You miss the newt.
+   msg T264: The newt misses!
+   msg T265: Pick a monster, object or location.
+   msg T265: :        a lizard (newt)
+   msg T265: You kill the newt!
+  it273 h=(35, 12) stairs goal=(29, 2) next=(34, 11)
+T266 D1: eat -> False: Never mind.
+   msg T266: Never mind.
+  it275 h=(34, 11) stairs goal=(29, 2) next=(34, 10)
+  it276 h=(34, 10) stairs goal=(29, 2) next=(34, 9)
+  it277 h=(34, 9) stairs goal=(29, 2) next=(33, 8)
+  it278 h=(33, 8) stairs goal=(29, 2) next=(34, 7)
+  it279 h=(34, 7) stairs goal=(29, 2) next=(34, 6)
+  it280 h=(34, 6) stairs goal=(29, 2) next=(34, 5)
+  it281 h=(34, 5) stairs goal=(29, 2) next=(34, 4)
+  it282 h=(34, 4) stairs goal=(29, 2) next=(34, 3)
+  it283 h=(34, 3) stairs goal=(29, 2) next=(34, 2)
+  it284 h=(34, 2) stairs goal=(29, 2) next=(33, 2)
+  it285 h=(33, 2) stairs goal=(29, 2) next=(32, 2)
+  it286 h=(32, 2) stairs goal=(29, 2) next=(31, 2)
+  it287 h=(31, 2) stairs goal=(29, 2) next=(30, 2)
+  it288 h=(30, 2) stairs goal=(29, 2) next=(29, 2)
+T281 D2: descend: You descend the stairs.
+T281 D2: arrived on new level 2
+   msg T281: You descend the stairs.
+  it290 h=(18, 16) explore goal=(20, 16) next=(19, 16)
+  it291 h=(19, 16) explore goal=(20, 16) next=(20, 16)
+  it292 h=(20, 16) explore goal=(21, 16) next=(21, 16)
+  it293 h=(21, 16) explore goal=(22, 15) next=(22, 15)
+  it294 h=(22, 15) explore goal=(22, 14) next=(22, 14)
+  it295 h=(22, 14) explore goal=(22, 13) next=(22, 13)
+  it296 h=(22, 13) explore goal=(22, 12) next=(22, 12)
+  it297 h=(22, 12) explore goal=(21, 11) next=(21, 11)
+  it298 h=(21, 11) explore goal=(20, 11) next=(20, 11)
+  it299 h=(20, 11) explore goal=(19, 11) next=(19, 11)
+  it300 h=(19, 11) explore goal=(18, 11) next=(18, 11)
+  it301 h=(18, 11) explore goal=(17, 10) next=(17, 10)
+  it302 h=(17, 10) explore goal=(16, 10) next=(16, 10)
+  it303 h=(16, 10) explore goal=(15, 10) next=(15, 10)
+  it304 h=(15, 10) explore goal=(14, 10) next=(14, 10)
+  it305 h=(14, 10) explore goal=(13, 10) next=(13, 10)
+  it306 h=(13, 10) explore goal=(12, 9) next=(12, 9)
+  it307 h=(12, 9) explore goal=(12, 8) next=(12, 8)
+  it308 h=(12, 8) explore goal=(11, 7) next=(11, 7)
+  it309 h=(11, 7) explore goal=(13, 5) next=(12, 6)
+  it310 h=(12, 6) explore goal=(13, 5) next=(13, 5)
+  it311 h=(13, 5) explore goal=(14, 5) next=(14, 5)
+  it312 h=(14, 5) explore goal=(15, 5) next=(15, 5)
+  it313 h=(15, 5) explore goal=(16, 5) next=(16, 5)
+  it314 h=(16, 5) explore goal=(17, 5) next=(17, 5)
+  it315 h=(17, 5) explore goal=(18, 5) next=(18, 5)
+  it316 h=(18, 5) explore goal=(13, 7) next=(17, 5)
+  it317 h=(17, 5) explore goal=(13, 7) next=(16, 5)
+  it318 h=(16, 5) explore goal=(13, 7) next=(15, 5)
+  it319 h=(15, 5) explore goal=(13, 7) next=(14, 5)
+  it320 h=(14, 5) explore goal=(13, 7) next=(13, 5)
+  it321 h=(13, 5) explore goal=(13, 7) next=(12, 6)
+  it322 h=(12, 6) explore goal=(13, 7) next=(13, 7)
+  it323 h=(13, 7) explore goal=(14, 7) next=(14, 7)
+  it324 h=(14, 7) explore goal=(15, 7) next=(15, 7)
+  it325 h=(15, 7) explore goal=(16, 7) next=(16, 7)
+  it326 h=(16, 7) explore goal=(17, 7) next=(17, 7)
+  it327 h=(17, 7) explore goal=(18, 7) next=(18, 7)
+  it328 h=(18, 7) explore goal=(19, 7) next=(19, 7)
+  it329 h=(19, 7) explore goal=(20, 7) next=(20, 7)
+  it330 h=(20, 7) explore goal=(21, 7) next=(21, 7)
+  it331 h=(21, 7) explore goal=(22, 7) next=(22, 7)
+  it332 h=(22, 7) explore goal=(23, 7) next=(23, 7)
+  it333 h=(23, 7) explore goal=(24, 7) next=(24, 7)
+  it334 h=(24, 7) explore goal=(25, 7) next=(25, 7)
+  it335 h=(25, 7) explore goal=(26, 7) next=(26, 7)
+  it336 h=(26, 7) explore goal=(27, 7) next=(27, 7)
+  it337 h=(27, 7) explore goal=(28, 7) next=(28, 7)
+  it338 h=(28, 7) explore goal=(27, 8) next=(27, 8)
+  it339 h=(27, 8) explore goal=(26, 8) next=(26, 8)
+  it340 h=(26, 8) explore goal=(25, 8) next=(25, 8)
+  it341 h=(25, 8) explore goal=(25, 9) next=(25, 9)
+  it342 h=(25, 9) explore goal=(24, 10) next=(24, 10)
+  it343 h=(24, 10) explore goal=(25, 10) next=(25, 10)
+  it344 h=(25, 10) explore goal=(24, 11) next=(24, 11)
+  it345 h=(24, 11) explore goal=(23, 11) next=(23, 11)
+  it346 h=(23, 11) explore goal=(22, 11) next=(22, 11)
+  it347 h=(22, 11) explore goal=(23, 12) next=(23, 12)
+  it348 h=(23, 12) explore goal=(24, 12) next=(24, 12)
+  it349 h=(24, 12) explore goal=(25, 12) next=(25, 12)
+  it350 h=(25, 12) explore goal=(26, 12) next=(26, 12)
+  it351 h=(26, 12) explore goal=(27, 12) next=(27, 12)
+  it352 h=(27, 12) explore goal=(28, 11) next=(28, 11)
+  it353 h=(28, 11) explore goal=(28, 10) next=(28, 10)
+  it354 h=(28, 10) explore goal=(28, 9) next=(28, 9)
+  it355 h=(28, 9) explore goal=(28, 8) next=(28, 8)
+  it356 h=(28, 8) explore goal=(29, 8) next=(29, 8)
+  it357 h=(29, 8) explore goal=(30, 7) next=(30, 8)
+  it358 h=(30, 8) explore goal=(29, 11) next=(29, 8)
+  it359 h=(29, 8) explore goal=(29, 11) next=(28, 8)
+  it360 h=(28, 8) explore goal=(29, 11) next=(28, 9)
+  it361 h=(28, 9) explore goal=(29, 11) next=(28, 10)
+  it362 h=(28, 10) explore goal=(29, 11) next=(29, 11)
+  it363 h=(29, 11) explore goal=(30, 11) next=(30, 11)
+  it364 h=(30, 11) explore goal=(31, 11) next=(31, 11)
+  it365 h=(31, 11) explore goal=(32, 11) next=(32, 11)
+  it366 h=(32, 11) explore goal=(33, 11) next=(33, 11)
+  it367 h=(33, 11) explore goal=(34, 11) next=(34, 11)
+  it368 h=(34, 11) explore goal=(35, 11) next=(35, 11)
+  it369 h=(35, 11) explore goal=(36, 11) next=(36, 11)
+  it370 h=(36, 11) explore goal=(37, 11) next=(37, 11)
+  it371 h=(37, 11) explore goal=(38, 11) next=(38, 11)
+   msg T363: The newt misses!
+   msg T364: Pick a monster, object or location.
+   msg T364: :        a lizard (newt)
+   msg T364: You kill the newt!
+  it373 h=(38, 11) explore goal=(39, 11) next=(39, 11)
+T365 D2: eat -> False: Never mind.
+   msg T365: Never mind.
+  it375 h=(39, 11) explore goal=(40, 11) next=(40, 11)
+   msg T367: Pick a monster, object or location.
+   msg T367: :        a lizard (newt)
+   msg T367: You kill the newt!
+  it377 h=(40, 11) explore goal=(41, 11) next=(41, 11)
+T368 D2: eat -> False: Never mind.
+   msg T368: Never mind.
+  it379 h=(41, 11) explore goal=(42, 11) next=(42, 11)
+  it380 h=(42, 11) explore goal=(43, 11) next=(43, 11)
+  it381 h=(43, 11) explore goal=(44, 11) next=(44, 11)
+  it382 h=(44, 11) explore goal=(45, 11) next=(45, 11)
+  it383 h=(45, 11) explore goal=(46, 10) next=(46, 10)
+  it384 h=(46, 10) explore goal=(47, 10) next=(47, 10)
+  it385 h=(47, 10) explore goal=(48, 10) next=(48, 10)
+  it386 h=(48, 10) explore goal=(49, 9) next=(49, 9)
+  it387 h=(49, 9) explore goal=(49, 8) next=(49, 8)
+  it388 h=(49, 8) explore goal=(49, 7) next=(49, 7)
+  it389 h=(49, 7) explore goal=(50, 6) next=(50, 6)
+  it390 h=(50, 6) explore goal=(51, 6) next=(51, 6)
+  it391 h=(51, 6) explore goal=(52, 5) next=(52, 5)
+  it392 h=(52, 5) explore goal=(51, 4) next=(51, 4)
+  it393 h=(51, 4) explore goal=(50, 4) next=(50, 4)
+  it394 h=(50, 4) explore goal=(49, 3) next=(49, 3)
+  it395 h=(49, 3) explore goal=(48, 3) next=(48, 3)
+  it396 h=(48, 3) explore goal=(47, 4) next=(47, 4)
+  it397 h=(47, 4) hunt (47, 7) F
+   msg T387: Pick a monster, object or location.
+   msg T387: F        a fungus or mold (lichen)
+  it398 h=(46, 5) hunt (47, 7) F
+   msg T388: Pick a monster, object or location.
+   msg T388: F        a fungus or mold (lichen)
+   msg T389: Pick a monster, object or location.
+   msg T389: F        a fungus or mold (lichen)
+   msg T389: You miss the lichen.
+   msg T390: Pick a monster, object or location.
+   msg T390: F        a fungus or mold (lichen)
+   msg T390: You kill the lichen!
+   msg T391: You see here a lichen corpse.
+T395 D2: eat -> True: This lichen corpse tastes okay. / You finish eating the lichen corpse.
+   msg T395: This lichen corpse tastes okay.
+   msg T395: You finish eating the lichen corpse.
+  it403 h=(47, 7) explore goal=(44, 3) next=(46, 6)
+  it404 h=(46, 6) explore goal=(44, 3) next=(45, 5)
+  it405 h=(45, 5) explore goal=(44, 3) next=(45, 4)
+  it406 h=(45, 4) explore goal=(44, 3) next=(44, 3)
+  it407 h=(44, 3) explore goal=(43, 3) next=(43, 3)
+  it408 h=(43, 3) explore goal=(42, 4) next=(42, 4)
+  it409 h=(42, 4) explore goal=(41, 4) next=(41, 4)
+  it410 h=(41, 4) explore goal=(41, 5) next=(41, 5)
+  it411 h=(41, 5) explore goal=(40, 6) next=(40, 6)
+  it412 h=(40, 6) explore goal=(39, 6) next=(39, 6)
+  it413 h=(39, 6) explore goal=(38, 7) next=(38, 7)
+  it414 h=(38, 7) explore goal=(39, 7) next=(39, 7)
+  it415 h=(39, 7) explore goal=(40, 7) next=(40, 7)
+  it416 h=(40, 7) explore goal=(41, 6) next=(41, 6)
+  it417 h=(41, 6) explore goal=(40, 8) next=(40, 7)
+  it418 h=(40, 7) explore goal=(40, 8) next=(40, 8)
+  it419 h=(40, 8) explore goal=(41, 8) next=(41, 8)
+  it420 h=(41, 8) explore goal=(42, 8) next=(42, 8)
+  it421 h=(42, 8) explore goal=(43, 8) next=(43, 8)
+  it422 h=(43, 8) explore goal=(44, 8) next=(44, 8)
+   msg T414: The door opens.
+  it423 h=(43, 8) explore goal=(43, 4) next=(42, 8)
+  it424 h=(42, 8) explore goal=(43, 4) next=(41, 8)
+  it425 h=(41, 8) explore goal=(43, 4) next=(40, 7)
+  it426 h=(40, 7) explore goal=(43, 4) next=(40, 6)
+  it427 h=(40, 6) explore goal=(43, 4) next=(41, 5)
+  it428 h=(41, 5) explore goal=(43, 4) next=(42, 4)
+  it429 h=(42, 4) explore goal=(43, 4) next=(43, 4)
+  it430 h=(43, 4) explore goal=(49, 4) next=(44, 3)
+  it431 h=(44, 3) explore goal=(49, 4) next=(45, 3)
+  it432 h=(45, 3) explore goal=(49, 4) next=(46, 3)
+  it433 h=(46, 3) explore goal=(49, 4) next=(47, 3)
+  it434 h=(47, 3) explore goal=(49, 4) next=(48, 3)
+  it435 h=(48, 3) explore goal=(49, 4) next=(49, 4)
+  it436 h=(49, 4) explore goal=(52, 4) next=(50, 4)
+  it437 h=(50, 4) explore goal=(52, 4) next=(51, 4)
+  it438 h=(51, 4) explore goal=(52, 4) next=(52, 4)
+  it439 h=(52, 4) explore goal=(53, 5) next=(53, 5)
+  it440 h=(53, 5) explore goal=(54, 5) next=(54, 5)
+  it441 h=(54, 5) explore goal=(53, 6) next=(53, 6)
+  it442 h=(53, 6) explore goal=(52, 6) next=(52, 6)
+  it443 h=(52, 6) explore goal=(52, 7) next=(52, 7)
+  it444 h=(52, 7) explore goal=(53, 7) next=(53, 7)
+  it445 h=(53, 7) explore goal=(54, 7) next=(54, 7)
+  it446 h=(54, 7) explore goal=(53, 8) next=(53, 8)
+  it447 h=(53, 8) explore goal=(53, 9) next=(53, 9)
+  it448 h=(53, 9) explore goal=(53, 10) next=(53, 10)
+  it449 h=(53, 10) explore goal=(52, 11) next=(52, 11)
+  it450 h=(52, 11) explore goal=(53, 11) next=(53, 11)
+  it451 h=(53, 11) explore goal=(54, 11) next=(54, 11)
+  it452 h=(54, 11) explore goal=(55, 11) next=(55, 11)
+  it453 h=(55, 11) explore goal=(56, 11) next=(56, 11)
+  it454 h=(56, 11) explore goal=(57, 11) next=(57, 11)
+  it455 h=(57, 11) explore goal=(58, 11) next=(58, 11)
+  it456 h=(58, 11) explore goal=(59, 11) next=(59, 11)
+  it457 h=(59, 11) explore goal=(60, 11) next=(60, 11)
+  it458 h=(60, 11) explore goal=(61, 11) next=(61, 11)
+  it459 h=(61, 11) explore goal=(62, 11) next=(62, 11)
+  it460 h=(62, 11) explore goal=(52, 12) next=(61, 11)
+  it461 h=(61, 11) explore goal=(52, 12) next=(60, 11)
+  it462 h=(60, 11) explore goal=(52, 12) next=(59, 11)
+  it463 h=(59, 11) explore goal=(52, 12) next=(58, 11)
+  it464 h=(58, 11) explore goal=(52, 12) next=(57, 11)
+  it465 h=(57, 11) explore goal=(52, 12) next=(56, 11)
+  it466 h=(56, 11) explore goal=(52, 12) next=(55, 11)
+  it467 h=(55, 11) explore goal=(52, 12) next=(54, 11)
+  it468 h=(54, 11) explore goal=(52, 12) next=(53, 11)
+  it469 h=(53, 11) explore goal=(52, 12) next=(52, 12)
+  it470 h=(52, 12) explore goal=(52, 13) next=(52, 13)
+  it471 h=(52, 13) explore goal=(51, 14) next=(51, 14)
+  it472 h=(51, 14) explore goal=(52, 14) next=(52, 14)
+  it473 h=(52, 14) explore goal=(51, 15) next=(51, 15)
+  it474 h=(51, 15) explore goal=(50, 16) next=(50, 16)
+  it475 h=(50, 16) explore goal=(51, 16) next=(51, 16)
+  it476 h=(51, 16) explore goal=(50, 17) next=(50, 17)
+  it477 h=(50, 17) explore goal=(49, 17) next=(49, 17)
+  it478 h=(49, 17) explore goal=(48, 15) next=(48, 16)
+  it479 h=(48, 16) explore goal=(46, 14) next=(47, 15)
+  it480 h=(47, 15) explore goal=(46, 14) next=(46, 14)
+  it481 h=(46, 14) explore goal=(45, 13) next=(45, 13)
+  it482 h=(45, 13) explore goal=(44, 12) next=(44, 12)
+  it483 h=(44, 12) explore goal=(43, 12) next=(43, 12)
+  it484 h=(43, 12) explore goal=(42, 12) next=(42, 12)
+  it485 h=(42, 12) explore goal=(41, 13) next=(41, 13)
+  it486 h=(41, 13) explore goal=(40, 13) next=(40, 13)
+  it487 h=(40, 13) explore goal=(39, 13) next=(39, 13)
+  it488 h=(39, 13) explore goal=(38, 13) next=(38, 13)
+  it489 h=(38, 13) explore goal=(37, 13) next=(37, 13)
+  it490 h=(37, 13) explore goal=(36, 14) next=(36, 14)
+  it491 h=(36, 14) explore goal=(35, 13) next=(35, 13)
+  it492 h=(35, 13) explore goal=(34, 13) next=(34, 13)
+  it493 h=(34, 13) explore goal=(33, 12) next=(33, 12)
+  it494 h=(33, 12) explore goal=(32, 12) next=(32, 12)
+  it495 h=(32, 12) explore goal=(31, 12) next=(31, 12)
+  it496 h=(31, 12) explore goal=(30, 12) next=(30, 12)
+  it497 h=(30, 12) explore goal=(29, 12) next=(29, 12)
+  it498 h=(29, 12) explore goal=(28, 12) next=(28, 12)
+  it499 h=(28, 12) explore goal=(33, 13) next=(29, 11)
+  it500 h=(29, 11) explore goal=(33, 13) next=(30, 11)
+  it501 h=(30, 11) explore goal=(33, 13) next=(31, 11)
+  it502 h=(31, 11) explore goal=(33, 13) next=(32, 12)
+  it503 h=(32, 12) explore goal=(33, 13) next=(33, 13)
+  it504 h=(33, 13) explore goal=(32, 14) next=(32, 14)
+  it505 h=(32, 14) explore goal=(33, 14) next=(33, 14)
+  it506 h=(33, 14) explore goal=(34, 14) next=(34, 14)
+  it507 h=(34, 14) explore goal=(35, 14) next=(35, 14)
+  it508 h=(35, 14) explore goal=(42, 13) next=(36, 14)
+  it509 h=(36, 14) explore goal=(42, 13) next=(37, 13)
+  it510 h=(37, 13) explore goal=(42, 13) next=(38, 13)
+  it511 h=(38, 13) explore goal=(42, 13) next=(39, 13)
+  it512 h=(39, 13) explore goal=(42, 13) next=(40, 13)
+  it513 h=(40, 13) explore goal=(42, 13) next=(41, 13)
+  it514 h=(41, 13) explore goal=(42, 13) next=(42, 13)
+  it515 h=(42, 13) explore goal=(44, 13) next=(43, 12)
+  it516 h=(43, 12) explore goal=(44, 13) next=(44, 13)
+  it517 h=(44, 13) explore goal=(46, 11) next=(45, 12)
+  it518 h=(45, 12) explore goal=(46, 11) next=(46, 11)
+  it519 h=(46, 11) explore goal=(47, 11) next=(47, 11)
+  it520 h=(47, 11) explore goal=(48, 11) next=(48, 11)
+  it521 h=(48, 11) explore goal=(49, 10) next=(49, 10)
+  it522 h=(49, 10) explore goal=(49, 11) next=(49, 11)
+  it523 h=(49, 11) explore goal=(50, 11) next=(50, 11)
+  it524 h=(50, 11) explore goal=(47, 12) next=(49, 10)
+  it525 h=(49, 10) explore goal=(47, 12) next=(48, 11)
+  it526 h=(48, 11) explore goal=(47, 12) next=(47, 12)
+  it527 h=(47, 12) explore goal=(47, 13) next=(47, 13)
+  it528 h=(47, 13) explore goal=(48, 13) next=(48, 13)
+  it529 h=(48, 13) explore goal=(48, 14) next=(48, 14)
+  it530 h=(48, 14) explore goal=(45, 18) next=(47, 15)
+  it531 h=(47, 15) explore goal=(45, 18) next=(46, 16)
+  it532 h=(46, 16) explore goal=(45, 18) next=(46, 17)
+  it533 h=(46, 17) explore goal=(45, 18) next=(45, 18)
+  it534 h=(45, 18) explore goal=(44, 18) next=(44, 18)
+  it535 h=(44, 18) explore goal=(43, 18) next=(43, 18)
+  it536 h=(43, 18) explore goal=(42, 18) next=(42, 18)
+  it537 h=(42, 18) explore goal=(41, 18) next=(41, 18)
+  it538 h=(41, 18) explore goal=(40, 18) next=(40, 18)
+  it539 h=(40, 18) explore goal=(39, 18) next=(39, 18)
+  it540 h=(39, 18) explore goal=(38, 18) next=(38, 18)
+  it541 h=(38, 18) explore goal=(37, 18) next=(37, 18)
+  it542 h=(37, 18) explore goal=(36, 18) next=(36, 18)
+  it543 h=(36, 18) explore goal=(35, 18) next=(35, 18)
+  it544 h=(35, 18) explore goal=(34, 18) next=(34, 18)
+  it545 h=(34, 18) explore goal=(33, 18) next=(33, 18)
+  it546 h=(33, 18) explore goal=(32, 18) next=(32, 18)
+  it547 h=(32, 18) explore goal=(31, 18) next=(31, 18)
+  it548 h=(31, 18) explore goal=(30, 18) next=(30, 18)
+  it549 h=(30, 18) explore goal=(29, 18) next=(29, 18)
+  it550 h=(29, 18) explore goal=(28, 18) next=(28, 18)
+  it551 h=(28, 18) explore goal=(27, 18) next=(27, 18)
+  it552 h=(27, 18) explore goal=(26, 17) next=(26, 17)
+  it553 h=(26, 17) explore goal=(25, 16) next=(25, 16)
+  it554 h=(25, 16) explore goal=(24, 16) next=(24, 16)
+  it555 h=(24, 16) explore goal=(23, 16) next=(23, 16)
+  it556 h=(23, 16) explore goal=(22, 16) next=(22, 16)
+  it557 h=(22, 16) explore goal=(26, 16) next=(23, 16)
+  it558 h=(23, 16) explore goal=(26, 16) next=(24, 16)
+  it559 h=(24, 16) explore goal=(26, 16) next=(25, 16)
+  it560 h=(25, 16) explore goal=(26, 16) next=(26, 16)
+  it561 h=(26, 16) explore goal=(27, 16) next=(27, 16)
+  it562 h=(27, 16) explore goal=(28, 15) next=(28, 15)
+  it563 h=(28, 15) explore goal=(28, 14) next=(28, 14)
+  it564 h=(28, 14) explore goal=(29, 14) next=(29, 14)
+  it565 h=(29, 14) explore goal=(30, 14) next=(30, 14)
+  it566 h=(30, 14) explore goal=(28, 16) next=(29, 14)
+  it567 h=(29, 14) explore goal=(28, 16) next=(28, 15)
+  it568 h=(28, 15) explore goal=(28, 16) next=(28, 16)
+  it569 h=(28, 16) explore goal=(29, 16) next=(29, 16)
+  it570 h=(29, 16) explore goal=(30, 16) next=(30, 16)
+  it571 h=(30, 16) explore goal=(31, 16) next=(31, 16)
+  it572 h=(31, 16) explore goal=(32, 16) next=(32, 16)
+  it573 h=(32, 16) explore goal=(33, 16) next=(33, 16)
+  it574 h=(33, 16) explore goal=(34, 16) next=(34, 16)
+  it575 h=(34, 16) explore goal=(35, 16) next=(35, 16)
+  it576 h=(35, 16) explore goal=(36, 16) next=(36, 16)
+  it577 h=(36, 16) explore goal=(37, 16) next=(37, 16)
+  it578 h=(37, 16) explore goal=(38, 16) next=(38, 16)
+  it579 h=(38, 16) explore goal=(39, 16) next=(39, 16)
+  it580 h=(39, 16) explore goal=(40, 16) next=(40, 16)
+  it581 h=(40, 16) explore goal=(41, 16) next=(41, 16)
+  it582 h=(41, 16) explore goal=(42, 16) next=(42, 16)
+  it583 h=(42, 16) explore goal=(43, 16) next=(43, 16)
+  it584 h=(43, 16) explore goal=(44, 16) next=(44, 16)
+  it585 h=(44, 16) explore goal=(45, 16) next=(45, 16)
+   msg T576: The door opens.
+  it586 h=(44, 16) explore goal=(25, 18) next=(43, 16)
+  it587 h=(43, 16) explore goal=(25, 18) next=(42, 16)
+  it588 h=(42, 16) explore goal=(25, 18) next=(41, 16)
+  it589 h=(41, 16) explore goal=(25, 18) next=(40, 16)
+  it590 h=(40, 16) explore goal=(25, 18) next=(39, 16)
+  it591 h=(39, 16) explore goal=(25, 18) next=(38, 16)
+  it592 h=(38, 16) explore goal=(25, 18) next=(37, 16)
+  it593 h=(37, 16) explore goal=(25, 18) next=(36, 16)
+  it594 h=(36, 16) explore goal=(25, 18) next=(35, 16)
+  it595 h=(35, 16) explore goal=(25, 18) next=(34, 16)
+  it596 h=(34, 16) explore goal=(25, 18) next=(33, 16)
+  it597 h=(33, 16) explore goal=(25, 18) next=(32, 16)
+  it598 h=(32, 16) explore goal=(25, 18) next=(31, 16)
+  it599 h=(31, 16) explore goal=(25, 18) next=(30, 16)
+  it600 h=(30, 16) explore goal=(25, 18) next=(29, 16)
+  it601 h=(29, 16) explore goal=(25, 18) next=(28, 15)
+  it602 h=(28, 15) explore goal=(25, 18) next=(27, 16)
+  it603 h=(27, 16) explore goal=(25, 18) next=(26, 17)
+  it604 h=(26, 17) explore goal=(25, 18) next=(25, 18)
+  it605 h=(25, 18) explore goal=(24, 18) next=(24, 18)
+  it606 h=(24, 18) explore goal=(26, 18) next=(25, 18)
+  it607 h=(25, 18) explore goal=(26, 18) next=(26, 18)
+  it608 h=(26, 18) explore goal=(17, 11) next=(26, 17)
+  it609 h=(26, 17) explore goal=(17, 11) next=(25, 16)
+  it610 h=(25, 16) explore goal=(17, 11) next=(24, 16)
+  it611 h=(24, 16) explore goal=(17, 11) next=(23, 16)
+  it612 h=(23, 16) explore goal=(17, 11) next=(22, 15)
+  it613 h=(22, 15) explore goal=(17, 11) next=(22, 14)
+  it614 h=(22, 14) explore goal=(17, 11) next=(22, 13)
+  it615 h=(22, 13) explore goal=(17, 11) next=(22, 12)
+  it616 h=(22, 12) explore goal=(17, 11) next=(21, 11)
+  it617 h=(21, 11) explore goal=(17, 11) next=(20, 11)
+  it618 h=(20, 11) explore goal=(17, 11) next=(19, 11)
+  it619 h=(19, 11) explore goal=(17, 11) next=(18, 11)
+  it620 h=(18, 11) explore goal=(17, 11) next=(17, 11)
+  it621 h=(17, 11) explore goal=(12, 10) next=(16, 10)
+  it622 h=(16, 10) explore goal=(12, 10) next=(15, 10)
+  it623 h=(15, 10) explore goal=(12, 10) next=(14, 10)
+  it624 h=(14, 10) explore goal=(12, 10) next=(13, 10)
+  it625 h=(13, 10) explore goal=(12, 10) next=(12, 10)
+  it626 h=(12, 10) explore goal=(7, 7) next=(12, 9)
+  it627 h=(12, 9) explore goal=(7, 7) next=(12, 8)
+  it628 h=(12, 8) explore goal=(7, 7) next=(11, 7)
+  it629 h=(11, 7) explore goal=(7, 7) next=(10, 6)
+  it630 h=(10, 6) explore goal=(7, 7) next=(9, 5)
+  it631 h=(9, 5) explore goal=(6, 8) next=(8, 5)
+  it632 h=(8, 5) explore goal=(6, 8) next=(7, 6)
+  it633 h=(7, 6) explore goal=(6, 8) next=(6, 7)
+  it634 h=(6, 7) explore goal=(6, 8) next=(6, 8)
+  it635 h=(6, 8) explore goal=(6, 9) next=(6, 9)
+  it636 h=(6, 9) explore goal=(6, 10) next=(6, 10)
+  it637 h=(6, 10) explore goal=(6, 11) next=(6, 11)
+  it638 h=(6, 11) explore goal=(7, 11) next=(7, 11)
+  it639 h=(7, 11) explore goal=(7, 12) next=(7, 12)
+  it640 h=(7, 12) explore goal=(7, 13) next=(7, 13)
+  it641 h=(7, 13) explore goal=(7, 14) next=(7, 14)
+  it642 h=(7, 14) explore goal=(6, 15) next=(6, 15)
+  it643 h=(6, 15) explore goal=(10, 17) next=(7, 14)
+  it644 h=(7, 14) explore goal=(10, 17) next=(8, 15)
+  it645 h=(8, 15) explore goal=(10, 17) next=(9, 16)
+  it646 h=(9, 16) explore goal=(10, 17) next=(10, 17)
+  it647 h=(10, 17) explore goal=(11, 17) next=(11, 17)
+  it648 h=(11, 17) explore goal=(12, 17) next=(12, 17)
+  it649 h=(12, 17) explore goal=(13, 17) next=(13, 17)
+  it650 h=(13, 17) explore goal=(14, 17) next=(14, 17)
+  it651 h=(14, 17) explore goal=(15, 17) next=(15, 17)
+  it652 h=(15, 17) explore goal=(16, 17) next=(16, 17)
+   msg T642: The door opens.
+  it653 h=(15, 17) explore goal=(16, 17) next=(14, 17)
+  it654 h=(14, 17) explore goal=(16, 17) next=(13, 17)
+  it655 h=(13, 17) explore goal=(16, 17) next=(12, 17)
+  it656 h=(12, 17) explore goal=(16, 17) next=(11, 17)
+  it657 h=(11, 17) explore goal=(16, 17) next=(10, 17)
+  it658 h=(10, 17) explore goal=(16, 17) next=(9, 16)
+  it659 h=(9, 16) explore goal=(16, 17) next=(8, 15)
+  it660 h=(8, 15) explore goal=(16, 17) next=(7, 14)
+  it661 h=(7, 14) explore goal=(16, 17) next=(7, 13)
+  it662 h=(7, 13) explore goal=(16, 17) next=(7, 12)
+  it663 h=(7, 12) explore goal=(16, 17) next=(6, 11)
+  it664 h=(6, 11) explore goal=(16, 17) next=(6, 10)
+  it665 h=(6, 10) explore goal=(16, 17) next=(6, 9)
+  it666 h=(6, 9) explore goal=(16, 17) next=(6, 8)
+  it667 h=(6, 8) explore goal=(16, 17) next=(6, 7)
+  it668 h=(6, 7) explore goal=(16, 17) next=(7, 6)
+  it669 h=(7, 6) explore goal=(16, 17) next=(8, 5)
+  it670 h=(8, 5) explore goal=(16, 17) next=(9, 5)
+  it671 h=(9, 5) explore goal=(16, 17) next=(10, 6)
+  it672 h=(10, 6) explore goal=(16, 17) next=(11, 7)
+  it673 h=(11, 7) explore goal=(16, 17) next=(12, 8)
+   msg T664: Pick a monster, object or location.
+   msg T664: :        a lizard (newt)
+   msg T664: You kill the newt!
+   msg T665: You see here a newt corpse.
+T669 D2: eat -> True: This newt corpse tastes terrible! / You finish eating the newt corpse.
+   msg T669: This newt corpse tastes terrible!
+   msg T669: You finish eating the newt corpse.
+  it677 h=(12, 9) explore goal=(16, 17) next=(13, 10)
+  it678 h=(13, 10) explore goal=(16, 17) next=(14, 10)
+  it679 h=(14, 10) explore goal=(16, 17) next=(15, 10)
+  it680 h=(15, 10) explore goal=(16, 17) next=(16, 10)
+  it681 h=(16, 10) explore goal=(16, 17) next=(17, 10)
+  it682 h=(17, 10) explore goal=(16, 17) next=(18, 11)
+  it683 h=(18, 11) explore goal=(16, 17) next=(19, 11)
+  it684 h=(19, 11) explore goal=(16, 17) next=(20, 11)
+  it685 h=(20, 11) explore goal=(16, 17) next=(21, 11)
+  it686 h=(21, 11) explore goal=(16, 17) next=(22, 12)
+  it687 h=(22, 12) explore goal=(16, 17) next=(22, 13)
+  it688 h=(22, 13) explore goal=(16, 17) next=(22, 14)
+  it689 h=(22, 14) explore goal=(16, 17) next=(22, 15)
+  it690 h=(22, 15) explore goal=(16, 17) next=(21, 16)
+  it691 h=(21, 16) explore goal=(16, 17) next=(20, 16)
+  it692 h=(20, 16) explore goal=(16, 17) next=(19, 16)
+  it693 h=(19, 16) explore goal=(16, 17) next=(18, 16)
+  it694 h=(18, 16) explore goal=(16, 17) next=(17, 17)
+  it695 h=(17, 17) explore goal=(16, 17) next=(16, 17)
+  it696 h=(16, 17) explore goal=(31, 14) next=(17, 17)
+  it697 h=(17, 17) explore goal=(31, 14) next=(18, 16)
+  it698 h=(18, 16) explore goal=(31, 14) next=(19, 16)
+  it699 h=(19, 16) explore goal=(31, 14) next=(20, 16)
+  it700 h=(20, 16) explore goal=(31, 14) next=(21, 16)
+  it701 h=(21, 16) explore goal=(31, 14) next=(22, 15)
+  it702 h=(22, 15) explore goal=(31, 14) next=(23, 16)
+  it703 h=(23, 16) explore goal=(31, 14) next=(24, 16)
+  it704 h=(24, 16) explore goal=(31, 14) next=(25, 16)
+  it705 h=(25, 16) explore goal=(31, 14) next=(26, 16)
+  it706 h=(26, 16) explore goal=(31, 14) next=(27, 16)
+  it707 h=(27, 16) explore goal=(31, 14) next=(28, 15)
+  it708 h=(28, 15) explore goal=(31, 14) next=(29, 14)
+  it709 h=(29, 14) explore goal=(31, 14) next=(30, 14)
+  it710 h=(30, 14) explore goal=(31, 14) next=(31, 14)
+   msg T703: With great effort you move the boulder.
+  it711 h=(31, 14) explore goal=(45, 16) next=(30, 14)
+  it712 h=(30, 14) explore goal=(45, 16) next=(29, 14)
+  it713 h=(29, 14) explore goal=(45, 16) next=(28, 15)
+  it714 h=(28, 15) explore goal=(45, 16) next=(27, 16)
+  it715 h=(27, 16) explore goal=(45, 16) next=(26, 17)
+  it716 h=(26, 17) explore goal=(45, 16) next=(27, 18)
+  it717 h=(27, 18) explore goal=(45, 16) next=(28, 18)
+  it718 h=(28, 18) explore goal=(45, 16) next=(29, 18)
+  it719 h=(29, 18) explore goal=(45, 16) next=(30, 18)
+  it720 h=(30, 18) explore goal=(45, 16) next=(31, 18)
+  it721 h=(31, 18) explore goal=(45, 16) next=(32, 18)
+  it722 h=(32, 18) explore goal=(45, 16) next=(33, 18)
+  it723 h=(33, 18) explore goal=(45, 16) next=(34, 18)
+  it724 h=(34, 18) explore goal=(45, 16) next=(35, 18)
+  it725 h=(35, 18) explore goal=(45, 16) next=(36, 18)
+  it726 h=(36, 18) explore goal=(45, 16) next=(37, 18)
+  it727 h=(37, 18) explore goal=(45, 16) next=(38, 18)
+  it728 h=(38, 18) explore goal=(45, 16) next=(39, 18)
+  it729 h=(39, 18) explore goal=(45, 16) next=(40, 18)
+  it730 h=(40, 18) explore goal=(45, 16) next=(41, 18)
+  it731 h=(41, 18) explore goal=(45, 16) next=(42, 18)
+  it732 h=(42, 18) explore goal=(45, 16) next=(43, 18)
+  it733 h=(43, 18) explore goal=(45, 16) next=(44, 18)
+  it734 h=(44, 18) explore goal=(45, 16) next=(45, 18)
+  it735 h=(45, 18) explore goal=(45, 16) next=(46, 17)
+  it736 h=(46, 17) explore goal=(45, 16) next=(46, 16)
+  it737 h=(46, 16) explore goal=(45, 16) next=(45, 16)
+  it738 h=(45, 16) explore goal=(51, 17) next=(46, 16)
+  it739 h=(46, 16) explore goal=(51, 17) next=(47, 15)
+  it740 h=(47, 15) explore goal=(51, 17) next=(48, 16)
+  it741 h=(48, 16) explore goal=(51, 17) next=(49, 17)
+  it742 h=(49, 17) explore goal=(51, 17) next=(50, 16)
+  it743 h=(50, 16) explore goal=(51, 17) next=(51, 17)
+  it744 h=(51, 17) explore goal=(52, 17) next=(52, 17)
+  it745 h=(52, 17) explore goal=(53, 16) next=(53, 16)
+  it746 h=(53, 16) explore goal=(54, 16) next=(54, 16)
+  it747 h=(54, 16) explore goal=(55, 16) next=(55, 16)
+  it748 h=(55, 16) explore goal=(56, 16) next=(56, 16)
+  it749 h=(56, 16) explore goal=(57, 16) next=(57, 16)
+  it750 h=(57, 16) explore goal=(58, 16) next=(58, 16)
+  it751 h=(58, 16) explore goal=(59, 15) next=(59, 15)
+  it752 h=(59, 15) explore goal=(60, 15) next=(60, 15)
+  it753 h=(60, 15) explore goal=(61, 15) next=(61, 15)
+  it754 h=(61, 15) explore goal=(62, 14) next=(62, 14)
+  it755 h=(62, 14) explore goal=(63, 14) next=(63, 14)
+  it756 h=(63, 14) explore goal=(64, 14) next=(64, 14)
+  it757 h=(64, 14) explore goal=(65, 13) next=(65, 13)
+  it758 h=(65, 13) explore goal=(65, 12) next=(65, 12)
+  it759 h=(65, 12) explore goal=(64, 11) next=(64, 11)
+  it760 h=(64, 11) explore goal=(65, 11) next=(65, 11)
+  it761 h=(65, 11) explore goal=(66, 12) next=(66, 12)
+  it762 h=(66, 12) explore goal=(66, 13) next=(66, 13)
+  it763 h=(66, 13) explore goal=(67, 13) next=(67, 13)
+  it764 h=(67, 13) explore goal=(68, 13) next=(68, 13)
+  it765 h=(68, 13) explore goal=(69, 13) next=(69, 13)
+  it766 h=(69, 13) explore goal=(70, 13) next=(70, 13)
+  it767 h=(70, 13) explore goal=(71, 14) next=(71, 14)
+  it768 h=(71, 14) explore goal=(65, 14) next=(70, 13)
+  it769 h=(70, 13) explore goal=(65, 14) next=(69, 13)
+  it770 h=(69, 13) explore goal=(65, 14) next=(68, 13)
+  it771 h=(68, 13) explore goal=(65, 14) next=(67, 13)
+  it772 h=(67, 13) explore goal=(65, 14) next=(66, 13)
+  it773 h=(66, 13) explore goal=(65, 14) next=(65, 14)
+  it774 h=(65, 14) explore goal=(62, 15) next=(64, 14)
+  it775 h=(64, 14) explore goal=(62, 15) next=(63, 14)
+  it776 h=(63, 14) explore goal=(62, 15) next=(62, 15)
+  it777 h=(62, 15) explore goal=(59, 16) next=(61, 15)
+  it778 h=(61, 15) explore goal=(59, 16) next=(60, 15)
+  it779 h=(60, 15) explore goal=(59, 16) next=(59, 16)
+  it780 h=(59, 16) explore goal=(53, 17) next=(58, 16)
+  it781 h=(58, 16) explore goal=(53, 17) next=(57, 16)
+  it782 h=(57, 16) explore goal=(53, 17) next=(56, 16)
+  it783 h=(56, 16) explore goal=(53, 17) next=(55, 16)
+  it784 h=(55, 16) explore goal=(53, 17) next=(54, 16)
+  it785 h=(54, 16) explore goal=(53, 17) next=(53, 17)
+  it786 h=(53, 17) explore goal=(55, 7) next=(52, 17)
+  it787 h=(52, 17) explore goal=(55, 7) next=(51, 16)
+  it788 h=(51, 16) explore goal=(55, 7) next=(51, 15)
+  it789 h=(51, 15) explore goal=(55, 7) next=(51, 14)
+  it790 h=(51, 14) explore goal=(55, 7) next=(52, 13)
+  it791 h=(52, 13) explore goal=(55, 7) next=(52, 12)
+  it792 h=(52, 12) explore goal=(55, 7) next=(52, 11)
+  it793 h=(52, 11) explore goal=(55, 7) next=(53, 10)
+  it794 h=(53, 10) explore goal=(55, 7) next=(53, 9)
+  it795 h=(53, 9) explore goal=(55, 7) next=(53, 8)
+  it796 h=(53, 8) explore goal=(55, 7) next=(54, 7)
+  it797 h=(54, 7) explore goal=(55, 7) next=(55, 7)
+   msg T789: The door opens.
+  it798 h=(54, 7) explore goal=(55, 5) next=(53, 6)
+  it799 h=(53, 6) explore goal=(55, 5) next=(54, 5)
+  it800 h=(54, 5) explore goal=(55, 5) next=(55, 5)
+   msg T791: The door opens.
+  it801 h=(54, 5) explore goal=(44, 8) next=(53, 5)
+  it802 h=(53, 5) explore goal=(44, 8) next=(52, 4)
+  it803 h=(52, 4) explore goal=(44, 8) next=(51, 4)
+  it804 h=(51, 4) explore goal=(44, 8) next=(50, 4)
+  it805 h=(50, 4) explore goal=(44, 8) next=(49, 3)
+  it806 h=(49, 3) explore goal=(44, 8) next=(48, 3)
+  it807 h=(48, 3) explore goal=(44, 8) next=(47, 4)
+  it808 h=(47, 4) explore goal=(44, 8) next=(46, 5)
+  it809 h=(46, 5) explore goal=(44, 8) next=(45, 6)
+  it810 h=(45, 6) explore goal=(44, 8) next=(45, 7)
+  it811 h=(45, 7) explore goal=(44, 8) next=(45, 8)
+  it812 h=(45, 8) explore goal=(44, 8) next=(44, 8)
+  it813 h=(44, 8) explore goal=(46, 9) next=(45, 8)
+  it814 h=(45, 8) explore goal=(46, 9) next=(46, 8)
+  it815 h=(46, 8) explore goal=(46, 9) next=(46, 9)
+   msg T805: The door opens.
+  it816 h=(46, 8) explore goal=(46, 9) next=(45, 7)
+  it817 h=(45, 7) explore goal=(46, 9) next=(45, 6)
+  it818 h=(45, 6) explore goal=(46, 9) next=(46, 5)
+  it819 h=(46, 5) explore goal=(46, 9) next=(47, 4)
+  it820 h=(47, 4) explore goal=(46, 9) next=(48, 3)
+  it821 h=(48, 3) explore goal=(46, 9) next=(49, 3)
+  it822 h=(49, 3) explore goal=(46, 9) next=(50, 4)
+  it823 h=(50, 4) explore goal=(46, 9) next=(51, 4)
+  it824 h=(51, 4) explore goal=(46, 9) next=(52, 5)
+  it825 h=(52, 5) explore goal=(46, 9) next=(51, 6)
+  it826 h=(51, 6) explore goal=(46, 9) next=(50, 6)
+  it827 h=(50, 6) explore goal=(46, 9) next=(49, 7)
+  it828 h=(49, 7) explore goal=(46, 9) next=(49, 8)
+  it829 h=(49, 8) explore goal=(46, 9) next=(49, 9)
+  it830 h=(49, 9) explore goal=(46, 9) next=(48, 10)
+  it831 h=(48, 10) explore goal=(46, 9) next=(47, 10)
+  it832 h=(47, 10) explore goal=(46, 9) next=(46, 10)
+  it833 h=(46, 10) explore goal=(46, 9) next=(46, 9)
+  it834 h=(46, 9) explore goal=(43, 13) next=(46, 10)
+  it835 h=(46, 10) explore goal=(43, 13) next=(45, 11)
+  it836 h=(45, 11) explore goal=(43, 13) next=(44, 12)
+  it837 h=(44, 12) explore goal=(43, 13) next=(43, 13)
+   msg T826: You try to move the boulder, but in vain.
+  it838 h=(44, 12) explore goal=(43, 13) next=(43, 12)
+  it839 h=(43, 12) explore goal=(43, 13) next=(43, 13)
+   msg T827: You try to move the boulder, but in vain.
+  it840 h=(43, 12) explore goal=(43, 13) next=(42, 12)
+  it841 h=(42, 12) explore goal=(43, 13) next=(43, 13)
+   msg T828: You try to move the boulder, but in vain.
+  it842 h=(42, 12) explore goal=(43, 13) next=(42, 13)
+  it843 h=(42, 13) explore goal=(43, 13) next=(43, 13)
+   msg T830: With great effort you move the boulder.
+  it844 h=(43, 13) explore goal=(36, 13) next=(42, 12)
+  it845 h=(42, 12) explore goal=(36, 13) next=(41, 13)
+  it846 h=(41, 13) explore goal=(36, 13) next=(40, 13)
+  it847 h=(40, 13) explore goal=(36, 13) next=(39, 13)
+  it848 h=(39, 13) explore goal=(36, 13) next=(38, 13)
+  it849 h=(38, 13) explore goal=(36, 13) next=(37, 13)
+  it850 h=(37, 13) explore goal=(36, 13) next=(36, 13)
+   msg T837: With great effort you move the boulder.
+  it851 h=(36, 13) explore goal=(51, 11) next=(37, 13)
+  it852 h=(37, 13) explore goal=(51, 11) next=(38, 13)
+  it853 h=(38, 13) explore goal=(51, 11) next=(39, 13)
+  it854 h=(39, 13) explore goal=(51, 11) next=(40, 13)
+  it855 h=(40, 13) explore goal=(51, 11) next=(41, 13)
+  it856 h=(41, 13) explore goal=(51, 11) next=(42, 12)
+  it857 h=(42, 12) explore goal=(51, 11) next=(43, 11)
+  it858 h=(43, 11) explore goal=(51, 11) next=(44, 11)
+   msg T846: Pick a monster, object or location.
+   msg T846: :        a lizard (newt)
+   msg T846: You miss the newt.
+   msg T847: Pick a monster, object or location.
+   msg T847: :        a lizard (newt)
+   msg T847: You kill the newt!
+  it861 h=(44, 11) explore goal=(51, 11) next=(45, 11)
+T848 D2: eat -> False: Never mind.
+   msg T848: Never mind.
+  it863 h=(45, 11) explore goal=(51, 11) next=(46, 10)
+   msg T850: Pick a monster, object or location.
+   msg T850: :        a lizard (newt)
+   msg T850: You kill the newt!
+  it865 h=(46, 10) explore goal=(51, 11) next=(47, 10)
+T851 D2: eat -> False: Never mind.
+   msg T851: Never mind.
+  it867 h=(47, 10) explore goal=(51, 11) next=(48, 10)
+  it868 h=(48, 10) explore goal=(51, 11) next=(49, 10)
+  it869 h=(49, 10) explore goal=(51, 11) next=(50, 11)
+  it870 h=(50, 11) explore goal=(51, 11) next=(51, 11)
+   msg T855: With great effort you move the boulder.
+  it871 h=(51, 11) explore goal=(49, 6) next=(50, 11)
+  it872 h=(50, 11) explore goal=(49, 6) next=(49, 10)
+  it873 h=(49, 10) explore goal=(49, 6) next=(49, 9)
+  it874 h=(49, 9) explore goal=(49, 6) next=(49, 8)
+  it875 h=(49, 8) explore goal=(49, 6) next=(49, 7)
+  it876 h=(49, 7) explore goal=(49, 6) next=(49, 6)
+   msg T860: You try to move the boulder, but in vain.
+  it877 h=(49, 7) explore goal=(49, 6) next=(50, 6)
+  it878 h=(50, 6) explore goal=(49, 6) next=(49, 6)
+   msg T861: You try to move the boulder, but in vain.
+  it879 h=(50, 6) explore goal=(63, 11) next=(51, 6)
+  it880 h=(51, 6) explore goal=(63, 11) next=(52, 7)
+   msg T864: Pick a monster, object or location.
+   msg T864: F        a fungus or mold (lichen)
+   msg T864: You miss the lichen.
+   msg T865: Pick a monster, object or location.
+   msg T865: F        a fungus or mold (lichen)
+   msg T865: You miss the lichen.
+   msg T866: Pick a monster, object or location.
+   msg T866: F        a fungus or mold (lichen)
+   msg T866: You miss the lichen.
+   msg T867: Pick a monster, object or location.
+   msg T867: F        a fungus or mold (lichen)
+   msg T867: You kill the lichen!
+   msg T867: Welcome to experience level 2.
+   msg T868: You see here a lichen corpse.
+T872 D2: eat -> True: This lichen corpse tastes okay. / You finish eating the lichen corpse.
+   msg T872: This lichen corpse tastes okay.
+   msg T872: You finish eating the lichen corpse.
+  it887 h=(53, 8) explore goal=(63, 11) next=(53, 9)
+  it888 h=(53, 9) explore goal=(63, 11) next=(53, 10)
+  it889 h=(53, 10) explore goal=(63, 11) next=(54, 11)
+  it890 h=(54, 11) explore goal=(63, 11) next=(55, 11)
+  it891 h=(55, 11) explore goal=(63, 11) next=(56, 11)
+  it892 h=(56, 11) explore goal=(63, 11) next=(57, 11)
+  it893 h=(57, 11) explore goal=(63, 11) next=(58, 11)
+  it894 h=(58, 11) explore goal=(63, 11) next=(59, 11)
+  it895 h=(59, 11) explore goal=(63, 11) next=(60, 11)
+  it896 h=(60, 11) explore goal=(63, 11) next=(61, 11)
+  it897 h=(61, 11) explore goal=(63, 11) next=(62, 11)
+  it898 h=(62, 11) explore goal=(63, 11) next=(63, 11)
+   msg T884: With great effort you move the boulder.
+  it899 h=(63, 11) stairs goal=(73, 15) next=(64, 11)
+  it900 h=(64, 11) stairs goal=(73, 15) next=(65, 12)
+  it901 h=(65, 12) stairs goal=(73, 15) next=(66, 12)
+  it902 h=(66, 12) stairs goal=(73, 15) next=(67, 13)
+  it903 h=(67, 13) stairs goal=(73, 15) next=(68, 13)
+  it904 h=(68, 13) stairs goal=(73, 15) next=(69, 13)
+  it905 h=(69, 13) stairs goal=(73, 15) next=(70, 13)
+  it906 h=(70, 13) stairs goal=(73, 15) next=(71, 13)
+   msg T892: You see here a brass lantern.
+  it907 h=(71, 13) stairs goal=(73, 15) next=(72, 14)
+  it908 h=(72, 14) stairs goal=(73, 15) next=(73, 15)
+T895 D3: descend: You descend the stairs.
+T895 D3: arrived on new level 3
+   msg T895: You descend the stairs.
+  it910 h=(25, 12) hunt (27, 14) F
+   msg T896: Pick a monster, object or location.
+   msg T896: F        a fungus or mold (brown mold)
+   msg T897: Pick a monster, object or location.
+   msg T897: F        a fungus or mold (brown mold)
+   msg T897: You hit the brown mold!
+   msg T897: You feel a mild chill.
+   msg T898: Pick a monster, object or location.
+   msg T898: F        a fungus or mold (brown mold)
+   msg T898: You kill the brown mold!
+  it913 h=(26, 13) explore goal=(26, 11) next=(25, 12)
+  it914 h=(25, 12) explore goal=(26, 11) next=(26, 11)
+  it915 h=(26, 11) explore goal=(26, 10) next=(26, 10)
+  it916 h=(26, 10) explore goal=(26, 9) next=(26, 9)
+  it917 h=(26, 9) explore goal=(26, 8) next=(26, 8)
+  it918 h=(26, 8) explore goal=(27, 8) next=(27, 8)
+  it919 h=(27, 8) explore goal=(28, 7) next=(28, 7)
+  it920 h=(28, 7) explore goal=(29, 7) next=(29, 7)
+   msg T907: Pick a monster, object or location.
+   msg T907: :        a lizard (newt)
+   msg T907: You miss the newt.
+   msg T908: Pick a monster, object or location.
+   msg T908: :        a lizard (newt)
+   msg T908: You kill the newt!
+   msg T909: There is a doorway here.
+   msg T909: You see here a newt corpse.
+T913 D3: eat -> True: This newt corpse tastes okay. / You finish eating the newt corpse.
+   msg T913: This newt corpse tastes okay.
+   msg T913: You finish eating the newt corpse.
+  it925 h=(30, 6) explore goal=(29, 5) next=(29, 5)
+  it926 h=(29, 5) explore goal=(30, 7) next=(30, 6)
+  it927 h=(30, 6) explore goal=(30, 7) next=(30, 7)
+  it928 h=(30, 7) explore goal=(31, 7) next=(31, 7)
+  it929 h=(31, 7) explore goal=(32, 7) next=(32, 7)
+  it930 h=(32, 7) explore goal=(33, 7) next=(33, 7)
+  it931 h=(33, 7) explore goal=(30, 8) next=(32, 7)
+  it932 h=(32, 7) explore goal=(30, 8) next=(31, 7)
+  it933 h=(31, 7) explore goal=(30, 8) next=(30, 8)
+  it934 h=(30, 8) explore goal=(29, 9) next=(29, 9)
+  it935 h=(29, 9) explore goal=(28, 8) next=(28, 8)
+  it936 h=(28, 8) explore goal=(28, 9) next=(28, 9)
+  it937 h=(28, 9) explore goal=(28, 10) next=(28, 10)
+  it938 h=(28, 10) explore goal=(29, 10) next=(29, 10)
+  it939 h=(29, 10) explore goal=(30, 9) next=(30, 9)
+  it940 h=(30, 9) explore goal=(31, 9) next=(31, 9)
+  it941 h=(31, 9) explore goal=(32, 9) next=(32, 9)
+  it942 h=(32, 9) explore goal=(33, 9) next=(33, 9)
+  it943 h=(33, 9) explore goal=(34, 9) next=(34, 9)
+  it944 h=(34, 9) explore goal=(34, 10) next=(34, 10)
+  it945 h=(34, 10) explore goal=(35, 10) next=(35, 10)
+  it946 h=(35, 10) explore goal=(36, 10) next=(36, 10)
+  it947 h=(36, 10) explore goal=(37, 10) next=(37, 10)
+  it948 h=(37, 10) explore goal=(24, 14) next=(36, 10)
+  it949 h=(36, 10) explore goal=(24, 14) next=(35, 10)
+  it950 h=(35, 10) explore goal=(24, 14) next=(34, 9)
+  it951 h=(34, 9) explore goal=(24, 14) next=(33, 9)
+  it952 h=(33, 9) explore goal=(24, 14) next=(32, 9)
+  it953 h=(32, 9) explore goal=(24, 14) next=(31, 9)
+  it954 h=(31, 9) explore goal=(24, 14) next=(30, 8)
+  it955 h=(30, 8) explore goal=(24, 14) next=(29, 9)
+  it956 h=(29, 9) explore goal=(24, 14) next=(28, 9)
+  it957 h=(28, 9) explore goal=(24, 14) next=(27, 10)
+  it958 h=(27, 10) explore goal=(24, 14) next=(26, 11)
+  it959 h=(26, 11) explore goal=(24, 14) next=(25, 12)
+  it960 h=(25, 12) explore goal=(24, 14) next=(25, 13)
+  it961 h=(25, 13) explore goal=(24, 14) next=(24, 14)
+  it962 h=(24, 14) explore goal=(23, 13) next=(23, 13)
+  it963 h=(23, 13) explore goal=(23, 12) next=(23, 12)
+  it964 h=(23, 12) explore goal=(22, 11) next=(22, 11)
+  it965 h=(22, 11) explore goal=(22, 10) next=(22, 10)
+  it966 h=(22, 10) explore goal=(22, 9) next=(22, 9)
+  it967 h=(22, 9) explore goal=(22, 8) next=(22, 8)
+  it968 h=(22, 8) explore goal=(22, 7) next=(22, 7)
+  it969 h=(22, 7) explore goal=(21, 6) next=(21, 6)
+  it970 h=(21, 6) explore goal=(20, 5) next=(20, 5)
+  it971 h=(20, 5) explore goal=(20, 4) next=(20, 4)
+  it972 h=(20, 4) explore goal=(20, 6) next=(20, 5)
+  it973 h=(20, 5) explore goal=(20, 6) next=(20, 6)
+  it974 h=(20, 6) explore goal=(22, 6) next=(21, 6)
+  it975 h=(21, 6) explore goal=(22, 6) next=(22, 6)
+  it976 h=(22, 6) explore goal=(23, 11) next=(22, 7)
+  it977 h=(22, 7) explore goal=(23, 11) next=(22, 8)
+  it978 h=(22, 8) explore goal=(23, 11) next=(22, 9)
+  it979 h=(22, 9) explore goal=(23, 11) next=(22, 10)
+  it980 h=(22, 10) explore goal=(23, 11) next=(23, 11)
+  it981 h=(23, 11) explore goal=(23, 14) next=(23, 12)
+  it982 h=(23, 12) explore goal=(23, 14) next=(23, 13)
+  it983 h=(23, 13) explore goal=(23, 14) next=(23, 14)
+  it984 h=(23, 14) explore goal=(28, 13) next=(24, 14)
+  it985 h=(24, 14) explore goal=(28, 13) next=(25, 13)
+  it986 h=(25, 13) explore goal=(28, 13) next=(26, 12)
+  it987 h=(26, 12) explore goal=(28, 13) next=(27, 13)
+  it988 h=(27, 13) explore goal=(28, 13) next=(28, 13)
+   msg T976: The door opens.
+  it989 h=(27, 13) explore goal=(36, 5) next=(26, 12)
+  it990 h=(26, 12) explore goal=(36, 5) next=(26, 11)
+  it991 h=(26, 11) explore goal=(36, 5) next=(26, 10)
+  it992 h=(26, 10) explore goal=(36, 5) next=(27, 9)
+   msg T980: You hear the chime of a cash register.
+  it993 h=(27, 9) explore goal=(36, 5) next=(28, 8)
+  it994 h=(28, 8) explore goal=(36, 5) next=(29, 7)
+  it995 h=(29, 7) explore goal=(36, 5) next=(30, 6)
+  it996 h=(30, 6) explore goal=(36, 5) next=(31, 5)
+  it997 h=(31, 5) explore goal=(36, 5) next=(32, 4)
+  it998 h=(32, 4) explore goal=(36, 5) next=(33, 3)
+  it999 h=(33, 3) explore goal=(37, 6) next=(34, 3)
+  it1000 h=(34, 3) explore goal=(37, 6) next=(35, 3)
+  it1001 h=(35, 3) explore goal=(37, 6) next=(36, 4)
+  it1002 h=(36, 4) explore goal=(37, 6) next=(37, 5)
+  it1003 h=(37, 5) explore goal=(37, 6) next=(37, 6)
+  it1004 h=(37, 6) explore goal=(37, 7) next=(37, 7)
+  it1005 h=(37, 7) explore goal=(38, 7) next=(38, 7)
+   msg T994: Pick a monster, object or location.
+   msg T994: :        a lizard (newt)
+   msg T994: You kill the newt!
+   msg T995: You see here a newt corpse.
+T999 D3: eat -> True: This newt corpse is tough. / You finish eating the newt corpse.
+   msg T999: This newt corpse is tough.
+   msg T999: You finish eating the newt corpse.
+  it1009 h=(39, 7) explore goal=(40, 7) next=(40, 7)
+  it1010 h=(40, 7) explore goal=(41, 7) next=(41, 7)
+  it1011 h=(41, 7) explore goal=(42, 7) next=(42, 7)
+  it1012 h=(42, 7) explore goal=(42, 8) next=(42, 8)
+  it1013 h=(42, 8) explore goal=(43, 8) next=(43, 8)
+  it1014 h=(43, 8) explore goal=(43, 9) next=(43, 9)
+  it1015 h=(43, 9) explore goal=(42, 10) next=(42, 10)
+  it1016 h=(42, 10) explore goal=(41, 10) next=(41, 10)
+  it1017 h=(41, 10) explore goal=(40, 10) next=(40, 10)
+  it1018 h=(40, 10) explore goal=(39, 10) next=(39, 10)
+  it1019 h=(39, 10) explore goal=(43, 10) next=(40, 10)
+  it1020 h=(40, 10) explore goal=(43, 10) next=(41, 10)
+  it1021 h=(41, 10) explore goal=(43, 10) next=(42, 10)
+  it1022 h=(42, 10) explore goal=(43, 10) next=(43, 10)
+  it1023 h=(43, 10) explore goal=(44, 10) next=(44, 10)
+  it1024 h=(44, 10) hunt (42, 12) o
+   msg T1015: Pick a monster, object or location.
+   msg T1015: o        an orc (goblin)
+   msg T1015: The goblin thrusts her orcish dagger.
+   msg T1015: The goblin hits!
+   msg T1016: Pick a monster, object or location.
+   msg T1016: o        an orc (goblin)
+   msg T1016: You miss the goblin.
+   msg T1016: The goblin thrusts her orcish dagger.
+   msg T1016: The goblin just misses!
+   msg T1017: Pick a monster, object or location.
+   msg T1017: o        an orc (goblin)
+   msg T1017: You kill the goblin!
+T1028 D3: eat -> True: This goblin corpse is tough. / You finish eating the goblin corpse.
+   msg T1028: This goblin corpse is tough.
+   msg T1028: You finish eating the goblin corpse.
+  it1029 h=(42, 12) explore goal=(45, 10) next=(43, 11)
+  it1030 h=(43, 11) explore goal=(45, 10) next=(44, 10)
+  it1031 h=(44, 10) explore goal=(45, 10) next=(45, 10)
+  it1032 h=(45, 10) explore goal=(46, 10) next=(46, 10)
+  it1033 h=(46, 10) explore goal=(48, 12) next=(45, 10)
+  it1034 h=(45, 10) explore goal=(48, 12) next=(44, 10)
+  it1035 h=(44, 10) explore goal=(48, 12) next=(43, 11)
+  it1036 h=(43, 11) explore goal=(48, 12) next=(44, 12)
+  it1037 h=(44, 12) explore goal=(48, 12) next=(45, 12)
+  it1038 h=(45, 12) explore goal=(48, 12) next=(46, 12)
+  it1039 h=(46, 12) explore goal=(48, 12) next=(47, 12)
+  it1040 h=(47, 12) explore goal=(48, 12) next=(48, 12)
+  it1041 h=(48, 12) explore goal=(49, 12) next=(49, 12)
+  it1042 h=(49, 12) explore goal=(50, 12) next=(50, 12)
+  it1043 h=(50, 12) explore goal=(51, 12) next=(51, 12)
+  it1044 h=(51, 12) explore goal=(52, 11) next=(52, 11)
+  it1045 h=(52, 11) explore goal=(53, 11) next=(53, 11)
+  it1046 h=(53, 11) explore goal=(54, 11) next=(54, 11)
+  it1047 h=(54, 11) explore goal=(55, 11) next=(55, 11)
+  it1048 h=(55, 11) explore goal=(56, 10) next=(56, 10)
+  it1049 h=(56, 10) explore goal=(52, 12) next=(55, 11)
+  it1050 h=(55, 11) explore goal=(52, 12) next=(54, 11)
+  it1051 h=(54, 11) explore goal=(52, 12) next=(53, 11)
+  it1052 h=(53, 11) explore goal=(52, 12) next=(52, 12)
+  it1053 h=(52, 12) explore goal=(51, 13) next=(51, 13)
+  it1054 h=(51, 13) explore goal=(50, 13) next=(50, 13)
+  it1055 h=(50, 13) explore goal=(49, 13) next=(49, 13)
+  it1056 h=(49, 13) explore goal=(52, 13) next=(50, 12)
+  it1057 h=(50, 12) explore goal=(52, 13) next=(51, 12)
+  it1058 h=(51, 12) explore goal=(52, 13) next=(52, 13)
+  it1059 h=(52, 13) explore goal=(53, 13) next=(53, 13)
+  it1060 h=(53, 13) explore goal=(54, 13) next=(54, 13)
+   msg T1060: The goblin picks up an orcish helm.
+  it1061 h=(54, 13) explore goal=(55, 13) next=(55, 13)
+   msg T1060: The door opens.
+  it1062 h=(54, 13) explore goal=(55, 13) next=(53, 13)
+  it1063 h=(53, 13) explore goal=(55, 13) next=(52, 12)
+   msg T1062: The goblin puts on an orcish helm.
+  it1064 h=(52, 12) explore goal=(55, 13) next=(53, 11)
+  it1065 h=(53, 11) explore goal=(55, 13) next=(54, 11)
+  it1066 h=(54, 11) explore goal=(55, 13) next=(55, 11)
+  it1067 h=(55, 11) explore goal=(55, 13) next=(56, 12)
+  it1068 h=(56, 12) explore goal=(55, 13) next=(56, 13)
+  it1069 h=(56, 13) explore goal=(55, 13) next=(55, 13)
+  it1070 h=(55, 13) explore goal=(47, 11) next=(54, 13)
+  it1071 h=(54, 13) explore goal=(47, 11) next=(53, 13)
+  it1072 h=(53, 13) explore goal=(47, 11) next=(52, 12)
+   msg T1071: The goblin throws an orcish dagger!
+   msg T1071: An orcish dagger misses you.
+  it1073 h=(52, 12) explore goal=(47, 11) next=(51, 12)
+  it1074 h=(51, 12) hunt (45, 12) o
+   msg T1073: Pick a monster, object or location.
+   msg T1073: o        an orc (goblin)
+  it1075 h=(50, 12) hunt (46, 12) o
+   msg T1074: Pick a monster, object or location.
+   msg T1074: o        an orc (goblin)
+  it1076 h=(49, 12) hunt (47, 12) o
+   msg T1075: Pick a monster, object or location.
+   msg T1075: o        an orc (goblin)
+   msg T1075: The goblin hits!
+   msg T1076: Pick a monster, object or location.
+   msg T1076: o        an orc (goblin)
+   msg T1076: You miss the goblin.
+   msg T1077: Pick a monster, object or location.
+   msg T1077: o        an orc (goblin)
+   msg T1077: You kill the goblin!
+T1078 D3: cancel yn: There is a food ration here; eat it?
+T1078 D3: eat -> False: 
+  it1081 h=(47, 12) explore goal=(47, 11) next=(47, 11)
+   msg T1078: The door opens.
+  it1082 h=(47, 12) explore goal=(66, 9) next=(48, 12)
+  it1083 h=(48, 12) explore goal=(66, 9) next=(49, 12)
+  it1084 h=(49, 12) explore goal=(66, 9) next=(50, 12)
+  it1085 h=(50, 12) explore goal=(66, 9) next=(51, 12)
+  it1086 h=(51, 12) explore goal=(66, 9) next=(52, 11)
+  it1087 h=(52, 11) explore goal=(66, 9) next=(53, 11)
+  it1088 h=(53, 11) explore goal=(66, 9) next=(54, 11)
+  it1089 h=(54, 11) explore goal=(66, 9) next=(55, 11)
+  it1090 h=(55, 11) explore goal=(66, 9) next=(56, 10)
+  it1091 h=(56, 10) explore goal=(66, 9) next=(57, 10)
+  it1092 h=(57, 10) explore goal=(66, 9) next=(58, 10)
+  it1093 h=(58, 10) explore goal=(66, 9) next=(59, 10)
+  it1094 h=(59, 10) explore goal=(66, 9) next=(60, 10)
+  it1095 h=(60, 10) explore goal=(66, 9) next=(61, 10)
+  it1096 h=(61, 10) explore goal=(66, 9) next=(62, 10)
+  it1097 h=(62, 10) explore goal=(66, 9) next=(63, 10)
+  it1098 h=(63, 10) explore goal=(66, 9) next=(64, 10)
+  it1099 h=(64, 10) explore goal=(66, 9) next=(65, 10)
+  it1100 h=(65, 10) explore goal=(66, 9) next=(66, 10)
+  it1101 h=(66, 10) explore goal=(66, 9) next=(66, 9)
+   msg T1097: The door opens.
+  it1102 h=(66, 10) explore goal=(47, 10) next=(65, 10)
+  it1103 h=(65, 10) explore goal=(47, 10) next=(64, 10)
+  it1104 h=(64, 10) explore goal=(47, 10) next=(63, 10)
+  it1105 h=(63, 10) explore goal=(47, 10) next=(62, 10)
+  it1106 h=(62, 10) explore goal=(47, 10) next=(61, 10)
+  it1107 h=(61, 10) explore goal=(47, 10) next=(60, 10)
+  it1108 h=(60, 10) explore goal=(47, 10) next=(59, 10)
+  it1109 h=(59, 10) explore goal=(47, 10) next=(58, 10)
+  it1110 h=(58, 10) explore goal=(47, 10) next=(57, 10)
+  it1111 h=(57, 10) explore goal=(47, 10) next=(56, 10)
+  it1112 h=(56, 10) explore goal=(47, 10) next=(55, 11)
+  it1113 h=(55, 11) explore goal=(47, 10) next=(54, 11)
+  it1114 h=(54, 11) explore goal=(47, 10) next=(53, 11)
+  it1115 h=(53, 11) explore goal=(47, 10) next=(52, 11)
+  it1116 h=(52, 11) explore goal=(47, 10) next=(51, 12)
+  it1117 h=(51, 12) explore goal=(47, 10) next=(50, 12)
+  it1118 h=(50, 12) explore goal=(47, 10) next=(49, 12)
+  it1119 h=(49, 12) explore goal=(47, 10) next=(48, 12)
+  it1120 h=(48, 12) explore goal=(47, 10) next=(47, 12)
+  it1121 h=(47, 12) explore goal=(47, 10) next=(46, 12)
+  it1122 h=(46, 12) explore goal=(47, 10) next=(45, 12)
+  it1123 h=(45, 12) explore goal=(47, 10) next=(44, 12)
+  it1124 h=(44, 12) explore goal=(47, 10) next=(43, 11)
+  it1125 h=(43, 11) explore goal=(47, 10) next=(44, 10)
+  it1126 h=(44, 10) explore goal=(47, 10) next=(45, 10)
+  it1127 h=(45, 10) explore goal=(47, 10) next=(46, 10)
+  it1128 h=(46, 10) explore goal=(47, 10) next=(47, 10)
+   msg T1123: You try to move the boulder, but in vain.
+  it1129 h=(46, 10) explore goal=(38, 10) next=(45, 10)
+  it1130 h=(45, 10) explore goal=(38, 10) next=(44, 10)
+  it1131 h=(44, 10) explore goal=(38, 10) next=(43, 9)
+  it1132 h=(43, 9) explore goal=(38, 10) next=(42, 10)
+  it1133 h=(42, 10) explore goal=(38, 10) next=(41, 10)
+  it1134 h=(41, 10) explore goal=(38, 10) next=(40, 10)
+  it1135 h=(40, 10) explore goal=(38, 10) next=(39, 10)
+  it1136 h=(39, 10) explore goal=(38, 10) next=(38, 10)
+   msg T1131: With great effort you move the boulder.
+  it1137 h=(38, 10) explore goal=(19, 4) next=(39, 10)
+  it1138 h=(39, 10) explore goal=(19, 4) next=(40, 10)
+  it1139 h=(40, 10) explore goal=(19, 4) next=(41, 10)
+  it1140 h=(41, 10) explore goal=(19, 4) next=(42, 10)
+  it1141 h=(42, 10) explore goal=(19, 4) next=(43, 9)
+  it1142 h=(43, 9) explore goal=(19, 4) next=(42, 8)
+  it1143 h=(42, 8) explore goal=(19, 4) next=(41, 7)
+  it1144 h=(41, 7) explore goal=(19, 4) next=(40, 7)
+  it1145 h=(40, 7) explore goal=(19, 4) next=(39, 7)
+  it1146 h=(39, 7) explore goal=(19, 4) next=(38, 7)
+  it1147 h=(38, 7) explore goal=(19, 4) next=(37, 7)
+  it1148 h=(37, 7) explore goal=(19, 4) next=(37, 6)
+  it1149 h=(37, 6) explore goal=(19, 4) next=(37, 5)
+  it1150 h=(37, 5) explore goal=(19, 4) next=(36, 4)
+  it1151 h=(36, 4) explore goal=(19, 4) next=(35, 3)
+  it1152 h=(35, 3) explore goal=(19, 4) next=(34, 3)
+  it1153 h=(34, 3) explore goal=(19, 4) next=(33, 3)
+  it1154 h=(33, 3) hunt (27, 5) F
+   msg T1149: Pick a monster, object or location.
+   msg T1149: F        a fungus or mold (lichen)
+  it1155 h=(32, 3) hunt (27, 5) F
+   msg T1150: Pick a monster, object or location.
+   msg T1150: F        a fungus or mold (lichen)
+  it1156 h=(31, 3) hunt (27, 5) F
+   msg T1151: Pick a monster, object or location.
+   msg T1151: F        a fungus or mold (lichen)
+  it1157 h=(30, 3) hunt (27, 5) F
+   msg T1152: Pick a monster, object or location.
+   msg T1152: F        a fungus or mold (lichen)
+   msg T1153: Pick a monster, object or location.
+   msg T1153: F        a fungus or mold (lichen)
+   msg T1153: You kill the lichen!
+   msg T1153: Welcome to experience level 3.
+   msg T1153: You feel stealthy!
+  it1159 h=(29, 3) explore goal=(19, 4) next=(28, 4)
+   msg T1154: You see here 10 arrows.
+T1154 D3: eat -> False: Never mind.
+   msg T1154: Never mind.
+  it1161 h=(28, 4) explore goal=(19, 4) next=(29, 5)
+  it1162 h=(29, 5) explore goal=(19, 4) next=(30, 6)
+  it1163 h=(30, 6) explore goal=(19, 4) next=(29, 7)
+  it1164 h=(29, 7) explore goal=(19, 4) next=(28, 8)
+  it1165 h=(28, 8) explore goal=(19, 4) next=(27, 9)
+  it1166 h=(27, 9) explore goal=(19, 4) next=(26, 10)
+  it1167 h=(26, 10) explore goal=(19, 4) next=(26, 11)
+  it1168 h=(26, 11) explore goal=(19, 4) next=(25, 12)
+  it1169 h=(25, 12) explore goal=(19, 4) next=(25, 13)
+  it1170 h=(25, 13) explore goal=(19, 4) next=(24, 14)
+  it1171 h=(24, 14) explore goal=(19, 4) next=(23, 13)
+  it1172 h=(23, 13) explore goal=(19, 4) next=(23, 12)
+  it1173 h=(23, 12) explore goal=(19, 4) next=(22, 11)
+  it1174 h=(22, 11) explore goal=(19, 4) next=(22, 10)
+  it1175 h=(22, 10) explore goal=(19, 4) next=(22, 9)
+  it1176 h=(22, 9) explore goal=(19, 4) next=(22, 8)
+  it1177 h=(22, 8) explore goal=(19, 4) next=(22, 7)
+  it1178 h=(22, 7) explore goal=(19, 4) next=(21, 6)
+  it1179 h=(21, 6) explore goal=(19, 4) next=(20, 5)
+  it1180 h=(20, 5) explore goal=(19, 4) next=(20, 4)
+  it1181 h=(20, 4) explore goal=(19, 4) next=(19, 4)
+   msg T1174: The door opens.
+  it1182 h=(20, 4) stairs goal=(26, 5) next=(20, 5)
+   msg T1176: Pick a monster, object or location.
+   msg T1176: :        a lizard (gecko)
+   msg T1176: You miss the gecko.
+   msg T1177: Pick a monster, object or location.
+   msg T1177: :        a lizard (gecko)
+   msg T1177: You miss the gecko.
+   msg T1177: The gecko bites!
+   msg T1178: Pick a monster, object or location.
+   msg T1178: :        a lizard (gecko)
+   msg T1178: You hit the gecko!
+   msg T1178: The gecko misses!
+   msg T1179: Pick a monster, object or location.
+   msg T1179: :        a lizard (gecko)
+   msg T1179: You kill the gecko!
+  it1187 h=(20, 5) stairs goal=(26, 5) next=(21, 6)
+  it1188 h=(21, 6) stairs goal=(26, 5) next=(22, 7)
+  it1189 h=(22, 7) stairs goal=(26, 5) next=(22, 8)
+  it1190 h=(22, 8) stairs goal=(26, 5) next=(22, 9)
+  it1191 h=(22, 9) stairs goal=(26, 5) next=(22, 10)
+  it1192 h=(22, 10) stairs goal=(26, 5) next=(22, 11)
+  it1193 h=(22, 11) stairs goal=(26, 5) next=(23, 12)
+  it1194 h=(23, 12) stairs goal=(26, 5) next=(23, 13)
+  it1195 h=(23, 13) stairs goal=(26, 5) next=(24, 14)
+  it1196 h=(24, 14) stairs goal=(26, 5) next=(25, 13)
+  it1197 h=(25, 13) stairs goal=(26, 5) next=(25, 12)
+  it1198 h=(25, 12) stairs goal=(26, 5) next=(26, 11)
+  it1199 h=(26, 11) stairs goal=(26, 5) next=(26, 10)
+  it1200 h=(26, 10) stairs goal=(26, 5) next=(27, 9)
+  it1201 h=(27, 9) stairs goal=(26, 5) next=(28, 8)
+  it1202 h=(28, 8) stairs goal=(26, 5) next=(29, 7)
+  it1203 h=(29, 7) stairs goal=(26, 5) next=(30, 6)
+  it1204 h=(30, 6) stairs goal=(26, 5) next=(29, 5)
+  it1205 h=(29, 5) stairs goal=(26, 5) next=(28, 4)
+   msg T1198: You see here 10 arrows.
+  it1206 h=(28, 4) stairs goal=(26, 5) next=(27, 4)
+  it1207 h=(27, 4) stairs goal=(26, 5) next=(26, 5)
+T1201 D4: descend: You descend the stairs.
+T1201 D4: this is the Gnomish Mines: going back up
+   msg T1202: You descend the stairs.
+   msg T1202: You climb up the stairs.
+  travel_to > : stopped
+   msg T1219: Where do you want to travel to?
+   msg T1219: (For instructions type a '?')
+   msg T1219: staircase down
+   msg T1219: The giant bat bites!
+   msg T1219: The giant bat bites!
+   msg T1220: Pick a monster, object or location.
+   msg T1220: B        a bat or bird (giant bat)
+   msg T1220: You miss the giant bat.
+   msg T1220: The giant bat bites!
+   msg T1220: The giant bat bites!
+   msg T1221: Pick a monster, object or location.
+   msg T1221: B        a bat or bird (giant bat)
+   msg T1221: You miss the giant bat.
+   msg T1221: The giant bat bites!
+   msg T1221: The giant bat bites!
+T1222 D3: engraved Elbereth True
+   msg T1222: You write in the dust with your fingertip.
+   msg T1222: The giant bat turns to flee.
+   msg T1242: Count: 20
+   msg T1262: Count: 20
+   msg T1262: The giant bat turns to flee.
+   msg T1262: The giant bat turns to flee.
+   msg T1262: The giant bat turns to flee.
+  travel_to > : stopped
+   msg T1266: Where do you want to travel to?
+   msg T1266: (For instructions type a '?')
+   msg T1266: branch staircase down
+   msg T1266: You are beginning to feel hungry.
+T1272 D3: eat -> True: This food really hits the spot! / You finish eating the food ration.
+   msg T1272: This food really hits the spot!
+   msg T1272: You finish eating the food ration.
+  travel_to > : stopped
+   msg T1273: Where do you want to travel to?
+   msg T1273: (For instructions type a '?')
+   msg T1273: staircase down
+   msg T1273: The giant bat bites!
+   msg T1274: Pick a monster, object or location.
+   msg T1274: B        a bat or bird (giant bat)
+   msg T1274: You miss the giant bat.
+   msg T1274: The giant bat bites!
+   msg T1274: The giant bat bites!
+   msg T1275: Pick a monster, object or location.
+   msg T1275: B        a bat or bird (giant bat)
+   msg T1275: You miss the giant bat.
+   msg T1275: The giant bat bites!
+   msg T1275: The giant bat bites!
+T1278 D3: PRAY: You begin praying to Tyr. / You are surrounded by a shimmering light. / The giant bat starts to attack you, but pulls back. / The giant bat starts to attack you, but pulls back. / The giant bat starts to attack you, but pulls back. / The giant bat starts to attack you, but pulls back. / The giant bat starts to attack you, but pulls back. / You finish your prayer. / You feel that Tyr is well-pleased. / You feel much better.
+   msg T1278: You begin praying to Tyr.
+   msg T1278: You are surrounded by a shimmering light.
+   msg T1278: The giant bat starts to attack you, but pulls back.
+   msg T1278: The giant bat starts to attack you, but pulls back.
+   msg T1278: The giant bat starts to attack you, but pulls back.
+   msg T1278: The giant bat starts to attack you, but pulls back.
+   msg T1278: The giant bat starts to attack you, but pulls back.
+   msg T1278: You finish your prayer.
+   msg T1278: You feel that Tyr is well-pleased.
+   msg T1278: You feel much better.
+   msg T1279: Pick a monster, object or location.
+   msg T1279: B        a bat or bird (giant bat)
+   msg T1279: You miss the giant bat.
+   msg T1279: The giant bat bites!
+   msg T1279: The giant bat bites!
+   msg T1280: Pick a monster, object or location.
+   msg T1280: B        a bat or bird (giant bat)
+   msg T1280: You miss the giant bat.
+   msg T1280: The giant bat bites!
+   msg T1280: The giant bat bites!
+   msg T1281: Pick a monster, object or location.
+   msg T1281: B        a bat or bird (giant bat)
+   msg T1281: You miss the giant bat.
+   msg T1281: The giant bat bites!
+   msg T1281: The giant bat bites!
+T1282 D3: engraved Elbereth True
+   msg T1282: You write in the dust with your fingertip.
+   msg T1282: The giant bat turns to flee.
+   msg T1302: Count: 20
+   msg T1302: The giant bat turns to flee.
+   msg T1314: Count: 20
+   msg T1314: You stop searching.
+   msg T1315: The giant bat bites!
+   msg T1315: The giant bat bites!
+   msg T1317: The giant bat bites!
+   msg T1318: The giant bat bites!
+   msg T1318: You die...
+   msg T1318: Tombstone: Agent, 0 Au, killed by a giant bat
+   msg T1318: Farvel Agent the Valkyrie...
+   msg T1318: You died in The Dungeons of Doom on dungeon level 3 with 326 points, and 0 pieces of gold, after 1318 moves.
+   msg T1318: You were level 3 with a maximum of 32 hit points when you died.

@@ -1,0 +1,500 @@
+===== run start T1
+T1 D1: arrived on new level 1
+   msg T17: You swap places with your little dog.
+   msg T25: Pick a monster, object or location.
+   msg T25: v        a vortex (fog cloud, asleep, in a cloud of vapor)
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+   msg T25: The 'F' prefix should be followed by a movement command.
+===== run start T25
+   msg T26: Pick a monster, object or location.
+   msg T26: v        a vortex (fog cloud, asleep, in a cloud of vapor)
+   msg T26: You miss the fog cloud.
+   msg T27: Pick a monster, object or location.
+   msg T27: v        a vortex (fog cloud, asleep, in a cloud of vapor)
+   msg T27: You miss the fog cloud.
+   msg T28: Pick a monster, object or location.
+   msg T28: v        a vortex (fog cloud, asleep, in a cloud of vapor)
+   msg T28: You miss the fog cloud.
+   msg T29: Pick a monster, object or location.
+   msg T29: v        a vortex (fog cloud, asleep, in a cloud of vapor)
+   msg T29: You miss the fog cloud.
+   msg T29: The fog cloud wakes up!
+   msg T29: The fog cloud misses!
+   msg T30: Pick a monster, object or location.
+   msg T30: v        a vortex (fog cloud, in a cloud of vapor)
+   msg T30: You miss the fog cloud.
+   msg T31: Pick a monster, object or location.
+   msg T31: v        a vortex (fog cloud, in a cloud of vapor)
+   msg T31: You miss the fog cloud.
+   msg T32: Pick a monster, object or location.
+   msg T32: v        a vortex (fog cloud, in a cloud of vapor)
+   msg T32: You miss the fog cloud.
+   msg T33: Pick a monster, object or location.
+   msg T33: v        a vortex (fog cloud, in a cloud of vapor)
+   msg T33: You hit the fog cloud!
+   msg T34: Pick a monster, object or location.
+   msg T34: v        a vortex (fog cloud, in a cloud of vapor)
+   msg T34: You destroy the fog cloud!
+   msg T37: You swap places with your little dog.
+T37 D1: cancel yn: Step into that vapor cloud?
+T37 D1: cancel yn: Step into that vapor cloud?
+T38 D1: cancel yn: Step into that vapor cloud?
+T38 D1: cancel yn: Step into that vapor cloud?
+   msg T65: You stop.  Your little dog is in the way!
+   msg T66: You swap places with your little dog.
+   msg T79: With great effort you move the boulder.
+   msg T80: The door opens.
+   msg T81: You try to move the boulder, but in vain.
+   msg T84: You stop.  Your little dog is in the way!
+   msg T88: You swap places with your little dog.
+   msg T92: You hear water falling on coins.
+   msg T152: The little dog bites the grid bug.
+   msg T152: The grid bug is killed!
+   msg T164: The little dog misses the grid bug.
+   msg T164: The little dog misses the grid bug.
+   msg T165: Pick a monster, object or location.
+   msg T165: x        a xan or other mythical/fantastic insect (grid bug)
+   msg T165: You kill the grid bug!
+   msg T251: The little dog misses the newt.
+   msg T251: The little dog misses the newt.
+   msg T252: The little dog misses the newt.
+   msg T252: The little dog misses the newt.
+   msg T253: The little dog bites the newt.
+   msg T253: The newt is killed!
+===== run start T419
+   msg T441: Pick a monster, object or location.
+   msg T441: F        a fungus or mold (lichen, in a cloud of vapor)
+   msg T441: You miss the lichen.
+   msg T442: Pick a monster, object or location.
+   msg T442: F        a fungus or mold (lichen, in a cloud of vapor)
+   msg T442: You kill the lichen!
+   msg T442: Welcome to experience level 2.
+   msg T443: Pick a monster, object or location.
+   msg T443: v        a vortex (fog cloud, asleep, in a cloud of vapor)
+   msg T443: You miss the fog cloud.
+   msg T444: Pick a monster, object or location.
+   msg T444: v        a vortex (fog cloud, asleep, in a cloud of vapor)
+   msg T444: You miss the fog cloud.
+   msg T445: Pick a monster, object or location.
+   msg T445: v        a vortex (fog cloud, asleep, in a cloud of vapor)
+   msg T445: You hit the fog cloud!
+   msg T445: The fog cloud wakes up!
+   msg T446: Pick a monster, object or location.
+   msg T446: v        a vortex (fog cloud, in a cloud of vapor)
+   msg T446: You destroy the fog cloud!
+   msg T447: There is a vapor cloud here.
+   msg T447: You see here a lichen corpse.
+===== run start T447
+   msg T451: The goblin hits!
+   msg T452: Pick a monster, object or location.
+   msg T452: o        an orc (goblin)
+   msg T452: You kill the goblin!
+   msg T452: Welcome to experience level 3.
+   msg T452: You feel stealthy!
+   msg T454: You see here a tattered cape.
+   msg T464: The door opens.
+   msg T467: You swap places with your little dog.
+   msg T476: You see here 5 gold pieces.
+   msg T479: You swap places with your little dog.
+   msg T485: The goblin hits!
+   msg T486: Pick a monster, object or location.
+   msg T486: o        an orc (goblin)
+   msg T486: You kill the goblin!
+   msg T487: You see here an orcish helm.
+   msg T513: The door resists!
+   msg T521: Pick a monster, object or location.
+   msg T521: b        a blob (acid blob)
+   msg T521: You kill the acid blob!
+   msg T522: You see here an acid blob corpse.
+   msg T536: You see here an orcish helm.
+   msg T545: You see here 5 gold pieces.
+   msg T552: You see here a tattered cape.
+   msg T555: You see here a lichen corpse.
+   msg T558: You try to move the boulder, but in vain.
+   msg T561: You see here a lichen corpse.
+   msg T562: The little dog drops a tattered cape.
+   msg T563: The little dog picks up a tattered cape.
+   msg T565: The little dog drops a tattered cape.
+   msg T566: You try to move the boulder, but in vain.
+   msg T566: You try to move the boulder, but in vain.
+   msg T567: You try to move the boulder, but in vain.
+   msg T568: You try to move the boulder, but in vain.
+   msg T573: You see here 5 gold pieces.
+   msg T579: You try to move the boulder, but in vain.
+   msg T581: With great effort you move the boulder.
+   msg T583: You hear a monster behind the boulder.
+   msg T583: Perhaps that's why you cannot move it.
+   msg T585: You swap places with your little dog.
+   msg T586: You see here an orcish helm.
+   msg T596: You hear water falling on coins.
+   msg T597: You see here an acid blob corpse.
+T599 D2: descend: You descend the stairs.
+T599 D2: arrived on new level 2
+   msg T599: There is a staircase down here.
+   msg T599: You descend the stairs.
+   msg T606: The jackal bites!
+   msg T607: Pick a monster, object or location.
+   msg T607: d        a dog or other canine (jackal)
+   msg T607: You kill the jackal!
+   msg T621: The shrieker shrieks.
+   msg T622: Pick a monster, object or location.
+   msg T622: F        a fungus or mold (shrieker)
+   msg T622: You hit the shrieker!
+   msg T623: Pick a monster, object or location.
+   msg T623: F        a fungus or mold (shrieker)
+   msg T623: You miss the shrieker.
+   msg T624: Pick a monster, object or location.
+   msg T624: F        a fungus or mold (shrieker)
+   msg T624: You miss the shrieker.
+   msg T625: Pick a monster, object or location.
+   msg T625: F        a fungus or mold (shrieker)
+   msg T625: You miss the shrieker.
+   msg T626: Pick a monster, object or location.
+   msg T626: F        a fungus or mold (shrieker)
+   msg T626: You hit the shrieker.
+   msg T627: Pick a monster, object or location.
+   msg T627: F        a fungus or mold (shrieker)
+   msg T627: You kill the shrieker!
+   msg T637: You see here a drum.
+   msg T658: You see here a cram ration.
+   msg T668: The door opens.
+   msg T678: You see here a cram ration.
+   msg T699: You see here a drum.
+   msg T723: Pick a monster, object or location.
+   msg T723: F        a fungus or mold (lichen)
+   msg T723: You kill the lichen!
+   msg T724: You are beginning to feel hungry.
+T728 D2: eat -> True: This lichen corpse tastes okay. / You finish eating the lichen corpse.
+   msg T728: This lichen corpse tastes okay.
+   msg T728: You finish eating the lichen corpse.
+   msg T730: There is a doorway here.
+   msg T730: You see here a blue gem.
+   msg T732: There is a doorway here.
+   msg T732: You see here a blue gem.
+   msg T734: You see here a pair of riding gloves.
+   msg T760: The door resists!
+   msg T799: You see here 3 gold pieces.
+   msg T800: The door opens.
+   msg T801: You see here 3 gold pieces.
+   msg T831: The door opens.
+T863 D3: descend: You descend the stairs.
+T863 D3: arrived on new level 3
+   msg T863: There is a staircase down here.
+   msg T863: You descend the stairs.
+   msg T864: The gnome lord wields a bow!
+   msg T865: The gnome lord shoots an arrow!
+   msg T865: An arrow misses you.
+   msg T866: The gnome lord shoots an arrow!
+   msg T866: An arrow misses you.
+   msg T867: The gnome lord shoots 2 arrows!
+   msg T867: You are hit by the 1st arrow.
+   msg T867: You are hit by the 2nd arrow.
+   msg T873: A cloud of gas puts you to sleep!
+   msg T873: You wake up.
+   msg T875: You see here 2 arrows.
+   msg T875: The dwarf suddenly falls asleep!
+   msg T877: Pick a monster, object or location.
+   msg T877: h        a humanoid (dwarf, can't move (paralyzed or sleeping or busy))
+   msg T877: You kill the dwarf!
+   msg T878: You see here 2 arrows.
+   msg T878: The gnome throws a dart!
+   msg T878: You are almost hit by a dart.
+   msg T879: You see here an arrow.
+   msg T880: Pick a monster, object or location.
+   msg T880: G        a gnome (gnome lord)
+   msg T880: You kill the gnome lord!
+   msg T880: Welcome to experience level 4.
+   msg T880: The gnome throws a dart!
+   msg T880: You are hit by a dart.
+   msg T882: Pick a monster, object or location.
+   msg T882: G        a gnome (gnome)
+   msg T882: You hit the gnome!
+   msg T883: Pick a monster, object or location.
+   msg T883: G        a gnome (gnome)
+   msg T883: You kill the gnome!
+   msg T883: The gnome lord picks up a dart.
+   msg T886: You materialize in a different location!
+   msg T887: The gnome zaps a runed wand!
+   msg T887: The wand misses you.
+   msg T889: The gnome wields a bow!
+   msg T906: The gnome throws a dart!
+   msg T906: The dart hits the gnome.
+   msg T907: Pick a monster, object or location.
+   msg T907: G        a gnome (gnome)
+   msg T907: You kill the gnome!
+   msg T907: The gnome throws a dart!
+   msg T907: You are hit by a dart.
+   msg T908: The gnome hits!
+   msg T909: Pick a monster, object or location.
+   msg T909: G        a gnome (gnome)
+   msg T909: You kill the gnome!
+   msg T910: The gnome zaps a runed wand!
+   msg T910: The wand misses you.
+   msg T911: The gnome wields an aklys!
+   msg T911: The gnome secures the tether on the aklys.
+   msg T911: The gnome zaps a runed wand!
+   msg T911: The wand hits you!
+T912 D3: engraved Elbereth
+   msg T915: You write in the dust with your fingertip.
+   msg T915: The gnome throws a dart!
+   msg T915: The dart misses the gnome.
+   msg T915: You are hit by a dart.
+   msg T915: The gnome throws a dart!
+   msg T915: You are hit by a dart.
+   msg T915: You stop searching.
+   msg T915: The gnome swings his aklys.
+   msg T915: The gnome hits!
+   msg T915: The gnome zaps a wand of striking!
+   msg T915: The wand hits you!
+   msg T915: You die...
+   msg T915: Tombstone: Agent, 0 Au, killed by a wand
+   msg T915: Farvel Agent the Valkyrie...
+   msg T915: You died in The Gnomish Mines on dungeon level 3 with 528 points, and 0 pieces of gold, after 915 moves.
+   msg T915: You were level 4 with a maximum of 43 hit points when you died.
