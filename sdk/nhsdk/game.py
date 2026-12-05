@@ -251,10 +251,16 @@ class Game:
                restore_in: Path | None = None,
                transcript: IO[str] | None = None,
                timeout: float = DEFAULT_TIMEOUT,
-               max_idle: int | None = None) -> Game:
-        """Start a fresh episode owned by this process."""
+               max_idle: int | None = None,
+               seed: int | None = None) -> Game:
+        """Start a fresh episode owned by this process.
+
+        With ``seed`` the game is reproducible: the same seed and the same
+        actions give the same game (see ``doc/nh-sdk/design.md``).
+        """
         t = LauncherTransport(lay or layout(), save_out=save_out,
-                              restore_in=restore_in, transcript=transcript)
+                              restore_in=restore_in, transcript=transcript,
+                              seed=seed)
         return cls(t, timeout, max_idle)
 
     @classmethod

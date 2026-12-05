@@ -159,6 +159,11 @@ into view, a door, a message. `stopped` is not failure; look at
 - `nhsdk start BOT` restores the bot's saved game if it has one, otherwise
   starts a new character. Character creation is ordinary menus; see
   `learnings/character-creation.md`.
+- `nhsdk start BOT --seed N` starts a new game from a seed. The same seed and
+  the same actions give the same game, and a level is built from the same
+  random numbers whenever and however you reach it (monster difficulty still
+  follows your experience level). A saved game keeps its seed. Use seeds to
+  compare two versions of a script on the same dungeon.
 - `nhsdk stop BOT` saves the game (`S`) and ends the session. It must be at a
   command prompt. `nhsdk stop BOT --abandon` ends it without saving.
 - Restoring removes the save: a character has one life, as in NetHack. When
