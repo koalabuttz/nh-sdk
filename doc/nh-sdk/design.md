@@ -18,6 +18,10 @@ how the pieces fit. Update it when a decision changes.
 - The player's view only. Observations carry what a human at the terminal
   could see, and nothing more: no seeds, no object ids, no hidden map layers.
   The game should be hard for game reasons, not because the format is awkward.
+  This is read loosely (see Decisions): a fact the display layer already
+  computes for every player, such as "this letter is your pet", may be
+  published as data instead of only as a highlight, but a hidden fact never
+  is.
 - Independent of any model provider, agent framework or gameplay policy.
 
 ## Principles (from RS-SDK and Max Bittker's talk)
@@ -44,6 +48,8 @@ how the pieces fit. Update it when a decision changes.
 | 2026-12-05 | The SDK is fully typed, and scripts pass a strict type check (`mypy --strict`) before they touch a live game | working direction |
 | 2026-12-05 | No NeoHack code is integrated, because its library has no licence. Its ideas may inform the design | decided |
 | 2026-12-05 | Reuse the earlier experiment selectively. Its autonomous strategy and reflex player (`tools/agent`) is left behind | working direction |
+| 2026-12-05 | The port may report whether the last command took game time, from the engine's own flag (`svc.context.move`) rather than the turn counter. A human can tell from the turn count, and a Fast hero sometimes acts without the counter moving, so the counter alone reads real actions as no-ops | decided (David) |
+| 2026-12-05 | "The player's view" is read loosely: the port may publish per-cell facts that the display layer computes for every player (pet, object pile, statue, detected monster). Hidden facts are never published. Whether a monster is peaceful is not in the display layer and stays with farlook | decided (David) |
 
 ## Architecture
 
