@@ -6,6 +6,9 @@
 /* various code that was replicated in *main.c */
 
 #include "hack.h"
+#ifdef AGENT_GRAPHICS
+#include "winagent.h"
+#endif
 
 #ifndef NO_SIGNAL
 #include <signal.h>
@@ -200,6 +203,9 @@ moveloop_core(void)
 
     if (svc.context.move) {
         /* actual time passed */
+#ifdef AGENT_GRAPHICS
+        agent_note_time_passed();
+#endif
         u.umovement -= NORMAL_SPEED;
 
         do { /* hero can't move this turn loop */

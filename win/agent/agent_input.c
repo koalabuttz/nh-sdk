@@ -115,19 +115,52 @@ ag_finish(void)
         ag_fatal("could not record the accepted action");
 }
 
+/* ---- whether the last command took time ------------------------- */
+
+/* The engine's own answer, not the turn counter: moveloop_core() calls
+ * agent_note_time_passed() whenever svc.context.move says the hero's last
+ * action used a move, which a Fast hero can do without the turn counter
+ * advancing.  The state is UNKNOWN until the first key is accepted at the
+ * command prompt, NONE from each accepted command key, and TOOK once any
+ * move passes before the next command prompt (a counted search, a travel or
+ * an occupation spans many). */
+static int ag_cmd_time = AG_TIME_UNKNOWN;
+
+void
+agent_note_time_passed(void)
+{
+    if (ag_cmd_time != AG_TIME_UNKNOWN)
+        ag_cmd_time = AG_TIME_TOOK;
+}
+
+/* The command prompt proper is the read parse() makes with the command input
+ * state set; other unprompted key reads (a count's later digits, "press any
+ * key") carry no time-taken flag. */
+static boolean
+ag_at_command_prompt(enum agent_need_kind kind)
+{
+    return kind == AG_NEED_COMMAND
+           && program_state.input_state == commandInp;
+}
+
 /* ---- nhgetch ------------------------------------------------------- */
 
 int
 agent_input_key(enum agent_need_kind kind, const char *prompt)
 {
     struct agent_need need;
+    boolean at_cmd = ag_at_command_prompt(kind);
 
     memset(&need, 0, sizeof need);
     need.kind = kind;
     need.id = agent_port_alloc_request();
     need.prompt = prompt;
+    if (at_cmd)
+        need.took_time = ag_cmd_time;
     (void) ag_request(&need);
     ag_finish();
+    if (at_cmd)
+        ag_cmd_time = AG_TIME_NONE;
     return (int) ag_action.key;
 }
 
@@ -138,10 +171,13 @@ agent_input_poskey(coordxy *x, coordxy *y, int *mod)
 {
     struct agent_need need;
     boolean in_getpos = (program_state.input_state == getposInp);
+    boolean at_cmd = !in_getpos && ag_at_command_prompt(AG_NEED_COMMAND);
 
     memset(&need, 0, sizeof need);
     need.kind = in_getpos ? AG_NEED_POSITION : AG_NEED_COMMAND;
     need.id = agent_port_alloc_request();
+    if (at_cmd)
+        need.took_time = ag_cmd_time;
     if (in_getpos) {
         /* the legal public map rectangle (plan section 4.5) */
         need.x0 = AG_MAP_MIN_X;
@@ -164,6 +200,8 @@ agent_input_poskey(coordxy *x, coordxy *y, int *mod)
         int ch = (int) ag_action.key;
 
         ag_finish();
+        if (at_cmd)
+            ag_cmd_time = AG_TIME_NONE;
         return ch;
     }
 }

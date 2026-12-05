@@ -7,6 +7,7 @@ record (``raw``) so a script can always drop down to the exact wire value.
 
 from __future__ import annotations
 
+import enum
 import json
 from dataclasses import dataclass, field
 from typing import Any, Final, Literal, Mapping, Sequence, TypeAlias, Union, cast
@@ -29,6 +30,23 @@ ITALIC: Final = 4
 UNDERLINE: Final = 8
 BLINK: Final = 16
 INVERSE: Final = 32
+
+
+class Fact(enum.IntFlag):
+    """Display facts the game computes for a map cell (section 2.4 of the wire).
+
+    These are what the display layer already knows for every player, published
+    as data instead of only as the inverse highlight: the hero, a pet, a
+    statue (drawn with a monster letter), a pile of more than one object
+    stack, and a monster shown by detection rather than sight.  Whether a
+    monster is peaceful is not a display fact; farlook (``;``) says so.
+    """
+
+    HERO = 1
+    PET = 2
+    STATUE = 4
+    PILE = 8
+    DETECTED = 16
 
 
 class WireError(Exception):
@@ -85,11 +103,19 @@ class Window:
 
 @dataclass(frozen=True, slots=True)
 class KeyNeed:
-    """The game wants one key: a command, a single key, or a direction."""
+    """The game wants one key: a command, a single key, or a direction.
+
+    At the command prompt ``took_time`` says whether the previous command
+    took game time, from the game's own flag: False for a refused move, a
+    bump into a wall or a free action such as ``i``.  It is None before the
+    first command and on other key requests.  Prefer it to the turn counter:
+    a Fast hero sometimes acts without the counter moving.
+    """
 
     id: int
     kind: Literal["command", "key", "direction"]
     prompt: str | None = None
+    took_time: bool | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -289,6 +315,7 @@ class Obs:
 
     seq: int
     cells: tuple[tuple[Cell, ...], ...]
+    facts: Mapping[tuple[int, int], Fact]
     cursor: tuple[int, int] | None
     status: Mapping[str, StatusValue]
     conditions: tuple[StatusValue, ...]
@@ -309,6 +336,22 @@ class Obs:
         """Every ``(x, y)`` showing ``char``."""
         return [(x, y) for y, row in enumerate(self.cells)
                 for x, c in enumerate(row) if c.char == char]
+
+    def fact(self, x: int, y: int) -> Fact:
+        """The display facts of one cell (``Fact(0)`` when it has none)."""
+        return self.facts.get((x, y), Fact(0))
+
+    def where(self, fact: Fact) -> list[tuple[int, int]]:
+        """Every ``(x, y)`` carrying ``fact``: ``obs.where(Fact.PET)``."""
+        return [xy for xy, f in sorted(self.facts.items(),
+                                       key=lambda kv: (kv[0][1], kv[0][0]))
+                if f & fact]
+
+    @property
+    def hero(self) -> tuple[int, int] | None:
+        """Where the hero is drawn, or None when the map does not show it."""
+        at = self.where(Fact.HERO)
+        return at[0] if at else None
 
     def status_text(self, name: str) -> str | None:
         v = self.status.get(name)
@@ -368,7 +411,9 @@ def parse_need(v: Mapping[str, Any] | None) -> Need | None:
     kind = v["kind"]
     i = int(v["id"])
     if kind in ("command", "key", "direction"):
-        return KeyNeed(i, kind, v.get("prompt"))
+        took = v.get("took_time")
+        return KeyNeed(i, kind, v.get("prompt"),
+                       bool(took) if took is not None else None)
     if kind == "position":
         return PositionNeed(i, v["prompt"], v["x0"], v["y0"], v["x1"], v["y1"])
     if kind == "yn":
@@ -405,10 +450,14 @@ def parse_obs(rec: JSON) -> Obs:
         if not (0 <= x < MAP_W and 0 <= y < MAP_H):
             raise WireError("map coordinate out of range: %r" % ((x, y),))
         grid[y][x] = pal[pid]
+    facts: dict[tuple[int, int], Fact] = {}
+    for x, y, bits in rec.get("flags", ()):
+        facts[(int(x), int(y))] = Fact(int(bits))
     cur = rec.get("cur")
     return Obs(
         seq=int(rec["seq"]),
         cells=tuple(tuple(row) for row in grid),
+        facts=facts,
         cursor=(int(cur[0]), int(cur[1])) if cur else None,
         status={k: _status(v) for k, v in rec["s"].items() if v is not None},
         conditions=tuple(_status(c) for c in rec["cond"]),
@@ -491,7 +540,8 @@ def _rebuild(rid: int, chunks: Mapping[int, str]) -> JSON:
     head: dict[str, Any] = {}
     status: dict[str, Any] = {}
     lists: dict[str, list[Any]] = {k: [] for k in
-                                   ("cond", "pal", "map", "msg", "hist", "win")}
+                                   ("cond", "pal", "map", "flag", "msg",
+                                    "hist", "win")}
     single: dict[str, Any] = {"cur": None, "need": None}
     texts: dict[tuple[str, Any, Any, str], list[tuple[int, str, bool]]] = {}
     for i in range(len(chunks)):
@@ -515,7 +565,7 @@ def _rebuild(rid: int, chunks: Mapping[int, str]) -> JSON:
         "v": head.get("v"), "ch": head.get("ch"), "type": "obs", "d": rid,
         "seq": head.get("seq"), "base": head.get("base"), "s": status,
         "cond": lists["cond"], "pal": lists["pal"], "map": lists["map"],
-        "cur": single["cur"], "msg": lists["msg"], "hist": lists["hist"],
+        "flags": lists["flag"], "cur": single["cur"], "msg": lists["msg"], "hist": lists["hist"],
         "windows": lists["win"], "need": single["need"],
     }
     for (kind, ev, wid, _f), slices in texts.items():

@@ -689,9 +689,14 @@ ag_validate_view(const struct agent_view *v, const struct agent_need *need)
             return false;
     }
     for (j = 0; j < AG_MAP_ROWS; ++j)
-        for (k = 0; k < AG_MAP_COLS; ++k)
+        for (k = 0; k < AG_MAP_COLS; ++k) {
             if (v->map[j][k] >= v->npal)
                 return false;
+            /* a fact describes a displayed cell, never a blank one */
+            if ((v->flags[j][k] & ~AG_CELL_FLAGS_ALL)
+                || (v->flags[j][k] && v->map[j][k] == 0))
+                return false;
+        }
     if (v->has_cursor
         && (v->cur_x < AG_MAP_MIN_X || v->cur_x > AG_MAP_MAX_X
             || v->cur_y < AG_MAP_MIN_Y || v->cur_y > AG_MAP_MAX_Y))
@@ -729,6 +734,10 @@ ag_validate_view(const struct agent_view *v, const struct agent_need *need)
             return false;
         if ((need->kind == AG_NEED_LINE || need->kind == AG_NEED_EXTCMD)
             && (need->max < 0 || need->max > AG_LINE_INPUT_MAX))
+            return false;
+        if (need->took_time < AG_TIME_UNKNOWN || need->took_time > AG_TIME_TOOK
+            || (need->took_time != AG_TIME_UNKNOWN
+                && need->kind != AG_NEED_COMMAND))
             return false;
     }
     return true;
@@ -1568,6 +1577,7 @@ enum ag_part_kind {
     AG_P_COND,
     AG_P_PAL,
     AG_P_MAP,
+    AG_P_FLAG,
     AG_P_MSG,
     AG_P_HIST,
     AG_P_WIN,
@@ -1711,6 +1721,8 @@ ag_emit_fields(struct ag_buf *o, const struct ag_parts *ps, uint64_t d,
         || !ag_emit_obj_members(o, ps, AG_P_PAL, "pal", false)
         || !ag_putc(o, ',')
         || !ag_emit_obj_members(o, ps, AG_P_MAP, "map", false)
+        || !ag_putc(o, ',')
+        || !ag_emit_obj_members(o, ps, AG_P_FLAG, "flags", false)
         || !ag_putc(o, ','))
         return false;
 
@@ -1885,6 +1897,24 @@ ag_build_parts(struct ag_parts *ps, const struct agent_view *v,
             AG_EMIT_SIMPLE(AG_P_MAP, (const char *) 0);
         }
     }
+    /* Cell facts, sparse and row-major like the map: only displayed cells
+     * that carry at least one fact are enumerated. */
+    for (j = AG_MAP_MIN_Y; j <= AG_MAP_MAX_Y && ok; ++j) {
+        for (i = AG_MAP_MIN_X; i <= AG_MAP_MAX_X && ok; ++i) {
+            uint8_t f = v->flags[j][i];
+
+            if (f == 0)
+                continue;
+            ag_putc(&b, '[');
+            ag_put_u64(&b, i);
+            ag_putc(&b, ',');
+            ag_put_u64(&b, j);
+            ag_putc(&b, ',');
+            ag_put_u64(&b, f);
+            ag_putc(&b, ']');
+            AG_EMIT_SIMPLE(AG_P_FLAG, (const char *) 0);
+        }
+    }
     if (v->has_cursor) {
         /* the cursor follows the same convention: no offset is applied */
         ag_putc(&b, '[');
@@ -2049,6 +2079,11 @@ ag_build_parts(struct ag_parts *ps, const struct agent_view *v,
              * supplies no separate prompt and an empty one is published. */
             ag_puts(&b, ",\"prompt\":\"\"");
         }
+        if (need->kind == AG_NEED_COMMAND
+            && need->took_time != AG_TIME_UNKNOWN) {
+            ag_puts(&b, ",\"took_time\":");
+            ag_puts(&b, need->took_time == AG_TIME_TOOK ? "true" : "false");
+        }
         if (need->kind == AG_NEED_POSITION) {
             ag_puts(&b, ",\"x0\":");
             ag_put_i64(&b, need->x0);
@@ -2150,6 +2185,9 @@ ag_render_part_frags(const struct ag_parts *ps, const struct ag_part *p,
         break;
     case AG_P_MAP:
         tag = "map";
+        break;
+    case AG_P_FLAG:
+        tag = "flag";
         break;
     case AG_P_MSG:
         tag = "msg";

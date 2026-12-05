@@ -101,6 +101,19 @@
       "description": "[x, y, palette_id]. The adapter stores the native map array by native coordinate and emits the stored coordinate unchanged, so a published x is always 1..79 and a published y always 0..20; native column zero is never emitted. Blank cells (palette id 0) are omitted."
     },
 
+    "flag_triple": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 3,
+      "prefixItems": [
+        { "$ref": "#/$defs/map_x" },
+        { "$ref": "#/$defs/map_y" },
+        { "type": "integer", "minimum": 1, "maximum": 31 }
+      ],
+      "items": false,
+      "description": "[x, y, facts]: display facts for one displayed cell, the OR of hero=1, pet=2, statue=4, pile=8, detected=16 (section 2.4). Only cells with at least one fact appear, and a fact never names a blank cell."
+    },
+
     "status_field_name": {
       "enum": [
         "title", "strength", "dexterity", "constitution", "intelligence",
@@ -218,7 +231,8 @@
           "properties": {
             "id": { "$ref": "#/$defs/counter" },
             "kind": { "enum": ["command", "key", "direction"] },
-            "prompt": { "type": "string", "maxLength": 1048576 }
+            "prompt": { "type": "string", "maxLength": 1048576 },
+            "took_time": { "type": "boolean", "description": "command requests at the command prompt only: whether the previous command took game time, from the engine's own flag rather than the turn counter; absent before the first command of a process" }
           }
         },
         {
@@ -437,7 +451,7 @@
 
     "obs": {
       "type": "object",
-      "required": ["v", "ch", "type", "d", "seq", "base", "s", "cond", "pal", "map", "cur", "msg", "hist", "windows", "need"],
+      "required": ["v", "ch", "type", "d", "seq", "base", "s", "cond", "pal", "map", "flags", "cur", "msg", "hist", "windows", "need"],
       "additionalProperties": false,
       "properties": {
         "v": { "$ref": "#/$defs/version" },
@@ -478,6 +492,11 @@
           "maxItems": 65535,
           "items": { "$ref": "#/$defs/map_triple" }
         },
+        "flags": {
+          "type": "array",
+          "maxItems": 65535,
+          "items": { "$ref": "#/$defs/flag_triple" }
+        },
         "cur": {
           "oneOf": [
             {
@@ -496,7 +515,7 @@
           "description": "null at a final boundary; a tagged request otherwise"
         }
       },
-      "description": "A full observation always carries the complete fixed field set s, cond, pal, map, cur, msg, hist, windows, need; an empty collection is present and empty. Unpainted map cells are omitted (sparse): a cell absent from map is the declared blank appearance, palette id 0."
+      "description": "A full observation always carries the complete fixed field set s, cond, pal, map, flags, cur, msg, hist, windows, need; an empty collection is present and empty. Unpainted map cells are omitted (sparse): a cell absent from map is the declared blank appearance, palette id 0."
     },
 
     "act": {
@@ -623,6 +642,12 @@
           "required": ["p", "val"],
           "additionalProperties": false,
           "properties": { "p": { "const": "map" }, "val": { "$ref": "#/$defs/map_triple" } }
+        },
+        {
+          "type": "object",
+          "required": ["p", "val"],
+          "additionalProperties": false,
+          "properties": { "p": { "const": "flag" }, "val": { "$ref": "#/$defs/flag_triple" } }
         },
         {
           "type": "object",

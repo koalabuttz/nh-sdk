@@ -5,8 +5,8 @@ from __future__ import annotations
 import pytest
 
 from nhsdk import (
-    AckNeed, ChoiceError, Game, InvalidAction, KeyNeed, MenuNeed, MenuRow, YnNeed,
-    key_byte, pick_row,
+    AckNeed, ChoiceError, Fact, Game, InvalidAction, KeyNeed, MenuNeed, MenuRow,
+    YnNeed, key_byte, pick_row,
 )
 from nhsdk.paths import layout
 from nhsdk.wire import ChunkAssembler, Stats, StatusValue, WireError, parse_obs
@@ -28,6 +28,16 @@ def test_parse_obs() -> None:
     assert o.status_text("time") == "7"
     assert o.need == KeyNeed(4, "command")
     assert len(o.rows()) == 21 and len(o.rows()[0]) == 80
+    assert o.hero is None and o.fact(5, 3) == Fact(0)
+
+
+def test_parse_facts_and_took_time() -> None:
+    rec = dict(OBS, flags=[[5, 3, 1], [6, 3, 2 | 16]],
+               need={"id": 4, "kind": "command", "took_time": False})
+    o = parse_obs(rec)
+    assert o.hero == (5, 3)
+    assert o.where(Fact.PET) == [(6, 3)] and Fact.DETECTED in o.fact(6, 3)
+    assert isinstance(o.need, KeyNeed) and o.need.took_time is False
 
 
 def _sv(text: str) -> StatusValue:
@@ -131,10 +141,16 @@ def test_live_game() -> None:
             else:
                 g.select([r for r in rows if r.selectable][:1])
         assert isinstance(g.need, KeyNeed) and g.need.kind == "command"
-        assert g.obs.find("@")
+        assert g.need.took_time is None  # no command yet
+        assert g.obs.find("@") and g.obs.hero == g.obs.cursor
+        assert g.obs.where(Fact.PET)  # a Valkyrie starts with a kitten
         t0 = int(g.obs.status_text("time") or 0)
-        g.keys("ss")
+        g.keys("msms")  # 'm' forces the search even beside the kitten
         assert int(g.obs.status_text("time") or 0) > t0
+        assert isinstance(g.need, KeyNeed) and g.need.took_time is True
+        g.press("i")
+        g.cancel()
+        assert isinstance(g.need, KeyNeed) and g.need.took_time is False
         g.press("i")
         assert isinstance(g.need, MenuNeed)
         assert "a - " in g.text()
