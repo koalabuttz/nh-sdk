@@ -32,13 +32,79 @@ class InvalidAction(Exception):
     """The game refused the action. The same request is still open; no turn passed.
 
     ``code`` is one of ``schema``, ``stale``, ``kind``, ``range``,
-    ``incomplete`` (see doc/agent-interface.md section 8).
+    ``incomplete`` (see doc/agent-interface.md section 8), or ``choice`` for a
+    :class:`ChoiceError`, which the SDK raises before sending anything.
     """
 
-    def __init__(self, code: str, action: JSON) -> None:
-        super().__init__("game refused %r: %s" % (action, code))
+    def __init__(self, code: str, action: JSON, message: str | None = None) -> None:
+        super().__init__(message or "game refused %r: %s" % (action, code))
         self.code = code
         self.action = action
+
+
+class ChoiceError(InvalidAction):
+    """``select`` could not pick exactly one row, so nothing was sent.
+
+    Raised for a header row, a letter or text that matches no selectable row,
+    or text that matches several.  ``choices`` lists the selectable rows as
+    ``"a - text"`` lines.  The menu is still open and no turn passed.
+    """
+
+    def __init__(self, what: str, choices: Sequence[str]) -> None:
+        super().__init__("choice", {"select": what},
+                         "%s; the selectable rows are:\n  %s"
+                         % (what, "\n  ".join(choices) or "(none)"))
+        self.choices = list(choices)
+
+
+def _norm(text: str) -> str:
+    t = " ".join(text.lower().split())
+    for article in ("a ", "an ", "the "):
+        if t.startswith(article):
+            return t[len(article):]
+    return t
+
+
+def _row_label(r: MenuRow) -> str:
+    return "%s - %s" % (r.letter, r.text) if r.letter else "(r%d) %s" % (r.r, r.text)
+
+
+def pick_row(rows: Sequence[MenuRow], want: MenuRow | int | str) -> MenuRow:
+    """Resolve one ``select`` argument to exactly one selectable row.
+
+    ``want`` may be a row, a row id, an item letter (one character), or text.
+    Text matches case-insensitively, ignoring a leading article: a row whose
+    whole text equals it wins, otherwise it must be part of exactly one row.
+    Anything else raises :class:`ChoiceError`; there is no default.
+    """
+    sel = [r for r in rows if r.selectable]
+    labels = [_row_label(r) for r in sel]
+    if isinstance(want, MenuRow):
+        if not want.selectable or want not in sel:
+            raise ChoiceError("%r is a header or not in this menu" % want.text,
+                              labels)
+        return want
+    if isinstance(want, int):
+        hit = [r for r in sel if r.r == want]
+        if not hit:
+            raise ChoiceError("row id %d is not a selectable row" % want, labels)
+        return hit[0]
+    if len(want) == 1:
+        hit = [r for r in sel if r.letter == want]
+        if len(hit) != 1:
+            raise ChoiceError("no selectable row has the letter %r" % want, labels)
+        return hit[0]
+    n = _norm(want)
+    exact = [r for r in sel if _norm(r.text) == n]
+    if len(exact) == 1:
+        return exact[0]
+    part = [r for r in sel if n in _norm(r.text)]
+    if len(part) == 1:
+        return part[0]
+    if not part:
+        raise ChoiceError("no selectable row matches %r" % want, labels)
+    raise ChoiceError("%r matches %d rows" % (want, len(part)),
+                      [_row_label(r) for r in part])
 
 
 def key_byte(key: str | int) -> int:
@@ -143,7 +209,12 @@ class Game:
         return rows
 
     def menu_rows(self) -> list[MenuRow]:
-        """The selectable-or-header entries of the current menu."""
+        """Every entry of the current menu, headers included.
+
+        Check ``row.selectable``: headers (such as "Valkyrie <race> female
+        <alignment>" over the creation menus) cannot be selected, and
+        ``select`` refuses them.  ``row.letter`` is the item letter as text.
+        """
         return [r for r in self.pages() if isinstance(r, MenuRow)]
 
     def text(self) -> str:
@@ -224,13 +295,22 @@ class Game:
         """Answer a counted yes/no prompt (for example how many to drop)."""
         return self.act({"yn": key_byte(key), "count": n})
 
-    def select(self, rows: Iterable[MenuRow | int], count: int = -1) -> Obs:
-        """Commit the final selection for the current menu. ``[]`` selects nothing."""
+    def select(self, rows: Iterable[MenuRow | int | str] | str,
+               count: int = -1) -> Obs:
+        """Commit the final selection for the current menu. ``[]`` selects nothing.
+
+        Name each row by the row itself, its row id, its item letter
+        (``"a"``), or its text (``"Valkyrie"``, ``"no, just start play"``); a
+        single string names one row.  Text is case-insensitive and ignores a
+        leading article.  Each name must pick exactly one selectable row, or
+        :class:`ChoiceError` lists the rows and nothing is sent.
+        """
         need = self._require()
         if not isinstance(need, MenuNeed):
             raise InvalidAction("kind", {"menu": None})
-        self.pages()
-        ids = [r.r if isinstance(r, MenuRow) else r for r in rows]
+        menu = self.menu_rows()
+        wants = [rows] if isinstance(rows, str) else list(rows)
+        ids = [pick_row(menu, w).r for w in wants]
         return self.act({"menu": need.menu, "commit": [[r, count] for r in ids]})
 
     def position(self, x: int, y: int) -> Obs:
@@ -284,4 +364,5 @@ class Game:
             rec = None
 
 
-__all__ = ["Game", "GameOver", "InvalidAction", "key_byte", "ESC", "TextRow"]
+__all__ = ["Game", "GameOver", "InvalidAction", "ChoiceError", "pick_row",
+           "key_byte", "ESC", "TextRow"]

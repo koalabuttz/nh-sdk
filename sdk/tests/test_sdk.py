@@ -4,9 +4,12 @@ from __future__ import annotations
 
 import pytest
 
-from nhsdk import AckNeed, Game, InvalidAction, KeyNeed, MenuNeed, YnNeed, key_byte
+from nhsdk import (
+    AckNeed, ChoiceError, Game, InvalidAction, KeyNeed, MenuNeed, MenuRow, YnNeed,
+    key_byte, pick_row,
+)
 from nhsdk.paths import layout
-from nhsdk.wire import ChunkAssembler, WireError, parse_obs
+from nhsdk.wire import ChunkAssembler, Stats, StatusValue, WireError, parse_obs
 
 OBS = {
     "v": 1, "ch": "player", "type": "obs", "d": 3, "seq": 2, "base": None,
@@ -25,6 +28,46 @@ def test_parse_obs() -> None:
     assert o.status_text("time") == "7"
     assert o.need == KeyNeed(4, "command")
     assert len(o.rows()) == 21 and len(o.rows()[0]) == 80
+
+
+def _sv(text: str) -> StatusValue:
+    return StatusValue(text, "none", 0)
+
+
+def test_stats_are_typed() -> None:
+    st = Stats.parse({"hitpoints": _sv("12"), "hitpoints-max": _sv("16"),
+                      "dungeon-level": _sv("Dlvl:3"), "hunger": _sv("Weak"),
+                      "gold": _sv("$:42"), "armor-class": _sv("-2"),
+                      "strength": _sv("18/50"), "time": _sv("901")})
+    assert (st.hp, st.hp_max, st.depth, st.gold, st.ac, st.time) == (
+        12, 16, 3, 42, -2, 901)
+    assert st.hunger == "Weak" and st.strength == "18/50"
+    assert st.xl is None and st.encumbrance is None
+    named = Stats.parse({"dungeon-level": _sv("Home 1")})
+    assert named.depth is None and named.level == "Home 1"
+
+
+def _row(r: int, text: str, letter: str | None, selectable: bool = True) -> MenuRow:
+    return MenuRow(r, text, selectable, ord(letter) if letter else None, None,
+                   None, 0, "none", None)
+
+
+def test_pick_row() -> None:
+    rows = [_row(1, "Valkyrie <race> female <alignment>", None, False),
+            _row(2, "a Priest", "p"), _row(3, "a Priestess", "P"),
+            _row(4, "a Valkyrie", "v"), _row(5, "an Archeologist", "a")]
+    assert pick_row(rows, "valkyrie").r == 4
+    assert pick_row(rows, "Archeologist").r == 5
+    assert pick_row(rows, "priest").r == 2  # whole-text match wins
+    assert pick_row(rows, "v").r == 4 and pick_row(rows, 5).r == 5
+    assert rows[3].letter == "v"
+    for bad in ("Wizard", rows[0], "priestes s", "x", 1):
+        with pytest.raises(ChoiceError) as e:
+            pick_row(rows, bad)
+        assert "v - a Valkyrie" in str(e.value) or "matches" in str(e.value)
+    with pytest.raises(ChoiceError) as e:
+        pick_row(rows + [_row(6, "a Valkyrie of Odin", "o")], "valk")
+    assert e.value.choices == ["v - a Valkyrie", "o - a Valkyrie of Odin"]
 
 
 def test_key_byte() -> None:
@@ -75,9 +118,18 @@ def test_live_game() -> None:
             if isinstance(g.need, AckNeed):
                 g.ack()
                 continue
-            rows = [r for r in g.menu_rows() if r.selectable]
-            pick = [r for r in rows if r.text.startswith(("a Valkyrie", "No, just"))]
-            g.select((pick or rows)[:1])
+            rows = g.menu_rows()
+            headers = [r for r in rows if not r.selectable]
+            if headers:
+                with pytest.raises(ChoiceError):
+                    g.select([headers[0]])
+            texts = " ".join(r.text for r in rows if r.selectable)
+            if "Valkyrie" in texts:
+                g.select("valkyrie")
+            elif "No, just start play" in texts:
+                g.select("no, just start play")
+            else:
+                g.select([r for r in rows if r.selectable][:1])
         assert isinstance(g.need, KeyNeed) and g.need.kind == "command"
         assert g.obs.find("@")
         t0 = int(g.obs.status_text("time") or 0)

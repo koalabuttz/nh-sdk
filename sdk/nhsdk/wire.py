@@ -169,6 +169,11 @@ class MenuRow:
     color: Color
     icon: Cell | None
 
+    @property
+    def letter(self) -> str | None:
+        """The item letter shown before the row (``key`` as text), if any."""
+        return chr(self.key) if self.key is not None else None
+
 
 @dataclass(frozen=True, slots=True)
 class TextRow:
@@ -179,6 +184,93 @@ class TextRow:
 
 
 Row: TypeAlias = Union[MenuRow, TextRow]
+
+
+# ---------------------------------------------------------------- status
+
+Hunger: TypeAlias = Literal["Satiated", "Hungry", "Weak", "Fainting",
+                            "Fainted", "Starved"]
+Encumbrance: TypeAlias = Literal["Burdened", "Stressed", "Strained",
+                                 "Overtaxed", "Overloaded"]
+
+_HUNGER: Final[frozenset[str]] = frozenset(
+    ("Satiated", "Hungry", "Weak", "Fainting", "Fainted", "Starved"))
+_ENCUMBRANCE: Final[frozenset[str]] = frozenset(
+    ("Burdened", "Stressed", "Strained", "Overtaxed", "Overloaded"))
+
+
+def _int(text: str | None) -> int | None:
+    if text is None:
+        return None
+    try:
+        return int(text)
+    except ValueError:
+        return None
+
+
+@dataclass(frozen=True, slots=True)
+class Stats:
+    """Typed values read from the displayed status lines.
+
+    A field is None when the status lines do not show it: ``xl`` while
+    polymorphed (``hd`` is shown instead), ``depth`` on a level the game names
+    instead of numbering (``level`` then holds the name, such as
+    ``"Home 1"`` or ``"Fort Ludios"``), ``hunger`` when not hungry and
+    ``encumbrance`` when unencumbered.  ``strength`` stays text because the
+    game shows values such as ``"18/50"`` and ``"18/**"``.
+    """
+
+    hp: int | None
+    hp_max: int | None
+    pw: int | None
+    pw_max: int | None
+    ac: int | None
+    xl: int | None
+    hd: int | None
+    time: int | None
+    gold: int | None
+    depth: int | None
+    level: str | None
+    hunger: Hunger | None
+    encumbrance: Encumbrance | None
+    strength: str | None
+    dexterity: int | None
+    constitution: int | None
+    intelligence: int | None
+    wisdom: int | None
+    charisma: int | None
+    alignment: str | None
+    title: str | None
+
+    @classmethod
+    def parse(cls, status: Mapping[str, StatusValue]) -> Stats:
+        def t(name: str) -> str | None:
+            v = status.get(name)
+            return v.text.strip() if v is not None else None
+
+        level = t("dungeon-level")
+        depth = None
+        if level is not None and level.startswith("Dlvl:"):
+            depth = _int(level[5:])
+        gold = t("gold")
+        if gold is not None and ":" in gold:
+            gold = gold.split(":", 1)[1]
+        hunger = t("hunger")
+        enc = t("carrying-capacity")
+        return cls(
+            hp=_int(t("hitpoints")), hp_max=_int(t("hitpoints-max")),
+            pw=_int(t("power")), pw_max=_int(t("power-max")),
+            ac=_int(t("armor-class")), xl=_int(t("experience-level")),
+            hd=_int(t("HD")), time=_int(t("time")), gold=_int(gold),
+            depth=depth, level=level,
+            hunger=cast(Hunger, hunger) if hunger in _HUNGER else None,
+            encumbrance=cast(Encumbrance, enc) if enc in _ENCUMBRANCE else None,
+            strength=t("strength"), dexterity=_int(t("dexterity")),
+            constitution=_int(t("constitution")),
+            intelligence=_int(t("intelligence")), wisdom=_int(t("wisdom")),
+            charisma=_int(t("charisma")), alignment=t("alignment"),
+            title=t("title"),
+        )
 
 
 # ---------------------------------------------------------------- records
@@ -221,6 +313,11 @@ class Obs:
     def status_text(self, name: str) -> str | None:
         v = self.status.get(name)
         return v.text if v is not None else None
+
+    @property
+    def stats(self) -> Stats:
+        """The status lines as typed values (``obs.stats.hp``, ``.hunger``)."""
+        return Stats.parse(self.status)
 
     def window(self, content: str) -> Window | None:
         for w in self.windows:
