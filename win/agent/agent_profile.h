@@ -43,6 +43,7 @@ static const struct agent_pin agent_pins[] = {
     { "terrainstatus", "off", 1 },
     { "tiled_map", "off", 0 },
     { "time", "on", 1 },
+    { "tips", "off", 1 },
     { "use_inverse", "on", 1 },
     { "use_truecolor", "off", 1 },
     { "weaponstatus", "off", 1 },

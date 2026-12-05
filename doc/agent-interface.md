@@ -154,6 +154,8 @@ Policy summary (details and per-row rationale in the manifest):
   false).
 * Primary/Rogue built-in ASCII symbols; color on; inverse on; pet and pile
   highlighting on with pet attribute inverse.
+* Interface tips off: a tip menu would otherwise replace the first travel or
+  farlook position prompt.
 * No custom symbols or colors, no Unicode glyph handlers, no tiles, no hidden
   background terrain layer, no permanent inventory, no mouse, no sound, no
   shell/suspend/pager/editor/mail/Lua user hooks, no alternate-meta
@@ -250,7 +252,11 @@ overflow. It never exposes the hidden suffix.
 ### 4.3 Status
 
 Only **enabled, displayed** fields are published, as normalized strings plus
-visible style. Native enablement logic is preserved:
+visible style. Normalization removes the leading and trailing spaces that
+`botl.c` adds for column alignment (`"Weak    "` is published as `"Weak"`,
+`"Dlvl:1 "` as `"Dlvl:1"`); a value that is only spaces, such as the hunger
+field when the hero is not hungry, is not published. Native enablement logic is
+preserved:
 
 ```
 BL_SCORE   -> showscore          BL_TIME -> time

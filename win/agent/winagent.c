@@ -2901,7 +2901,19 @@ agent_status_update(int idx, genericptr_t ptr, int chg, int percent,
         return;
     if (strlen(text) >= sizeof ag_w_status[idx].text)
         agent_private_fatal("status field exceeds the public bound");
+    /* botl.c pads some values for column alignment ("Weak    ",
+     * "Dlvl:1 "); the padding is layout, not content, so publish the value
+     * without it.  An all-blank value (the "Not hungry" slot) becomes empty
+     * and is not published, exactly like a field with no value. */
+    while (*text == ' ')
+        ++text;
     Strcpy(ag_w_status[idx].text, text);
+    {
+        size_t n = strlen(ag_w_status[idx].text);
+
+        while (n > 0 && ag_w_status[idx].text[n - 1] == ' ')
+            ag_w_status[idx].text[--n] = '\0';
+    }
     ag_w_status[idx].have = TRUE;
     ag_w_status[idx].color = ag_color_slot(color & 0x00ff);
     ag_w_status[idx].style = 0;
