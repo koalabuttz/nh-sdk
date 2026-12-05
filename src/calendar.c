@@ -42,7 +42,33 @@ getlt(void)
 {
     time_t date = getnow();
 
+    if (fixed_seed()) {
+        /* A reproducible game (rnd.c) plays on a fixed day: noon on
+           Wednesday 12 January 2000, a first-quarter moon, so no lunar
+           luck, no Friday the 13th and no night. */
+        static struct tm fixed_day;
+
+        fixed_day.tm_year = 100; /* 2000 */
+        fixed_day.tm_mon = 0;
+        fixed_day.tm_mday = 12;
+        fixed_day.tm_hour = 12;
+        fixed_day.tm_min = fixed_day.tm_sec = 0;
+        fixed_day.tm_wday = 3;   /* Wednesday */
+        fixed_day.tm_yday = 11;
+        fixed_day.tm_isdst = 0;
+        return &fixed_day;
+    }
     return localtime((LOCALTIME_type) &date);
+}
+
+/* The hero's birthday in a reproducible game: a second of the year 2000
+   chosen by the seed, so shop prices still vary from seed to seed. */
+time_t
+fixed_birthday(void)
+{
+    return (time_t) (946684800L
+                     + (long) (derived_seed(SEED_BIRTHDAY, 0L, 0L)
+                               % 31536000UL));
 }
 
 int

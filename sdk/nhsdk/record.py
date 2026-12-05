@@ -9,13 +9,17 @@ game refused without a word.
   several of them share one turn.
 * :class:`Outcome` compares the state before and after one action call (or a
   span of calls between :meth:`Game.mark` and :meth:`Game.since`).
+* :func:`ending_lines` reads the windows the game shows as it ends (the
+  tombstone, "Goodbye ...") into plain lines, so the log keeps what killed
+  the hero.
 """
 
 from __future__ import annotations
 
+import re
 from collections import deque
 from dataclasses import dataclass
-from typing import Iterator
+from typing import Iterator, Sequence
 
 from .wire import Need, Stats
 
@@ -173,3 +177,60 @@ class RunawayLoop(BaseException):
     It derives from ``BaseException`` so ``except Exception`` does not swallow
     it.
     """
+
+
+# ---------------------------------------------------------------- endings
+
+_STONE_ROW = re.compile(r"^\s*\*?\|(.*)\|\s*\*?\s*$")
+_GOLD = re.compile(r"^\d+ Au$")
+_YEAR = re.compile(r"^\d{4}$")
+_ART = re.compile(r"^[\s\-/\\|_*()]*$")
+
+
+def _tombstone(lines: Sequence[str]) -> str | None:
+    """The words on a tombstone, as one line: "Agent, 0 Au, killed by a jackal"."""
+    inner = [m.group(1).strip() for m in map(_STONE_ROW.match, lines) if m]
+    words = [w for w in inner if w and not _ART.match(w)
+             and w not in ("REST", "IN", "PEACE")]
+    if len(words) < 2 or not any(_GOLD.match(w) for w in words):
+        return None
+    name, rest = words[0], words[1:]
+    gold = ""
+    if rest and _GOLD.match(rest[0]):
+        gold, rest = rest[0], rest[1:]
+    cause: list[str] = []
+    for w in rest:
+        if _YEAR.match(w) or set(w) <= {"*", " "}:
+            break
+        cause.append(w)
+    parts = [name] + ([gold] if gold else []) + [" ".join(cause)] if cause else []
+    return "Tombstone: " + ", ".join(p for p in parts if p) if parts else None
+
+
+def ending_lines(windows: Sequence[str]) -> list[str]:
+    """Plain lines from the text windows the game showed as the episode ended.
+
+    The tombstone becomes one line ("Tombstone: Agent, 0 Au, killed by
+    falling down a mine shaft"); its drawing is dropped.  Other lines are
+    kept as shown, with a line that ends in a comma joined to the next
+    ("You died in ... with 50 points, and 0 pieces of gold, after 43
+    moves.").
+    """
+    out: list[str] = []
+    for text in windows:
+        lines = text.split("\n")
+        stone = _tombstone(lines)
+        if stone is not None:
+            out.append(stone)
+        for line in lines:
+            t = line.strip()
+            if not t or _STONE_ROW.match(line) or _ART.match(t):
+                continue
+            if stone is not None and t.startswith("/") and t.endswith("\\"):
+                continue                    # the stone's top: REST IN PEACE
+            if out and out[-1].endswith(","):
+                out[-1] += " " + t
+            else:
+                out.append(t)
+    return out
+

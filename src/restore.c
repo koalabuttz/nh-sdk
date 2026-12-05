@@ -1003,6 +1003,7 @@ dorecover(NHFILE *nhfp)
     }
     u.usteed_mid = u.ustuck_mid = 0;
     program_state.beyond_savefile_load = 1;
+    reseed_rngs(RESEED_RESTORE); /* only reseeds a game with a fixed seed */
 
     docrt();
     clear_nhwindow(WIN_MESSAGE);

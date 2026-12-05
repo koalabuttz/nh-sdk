@@ -309,13 +309,77 @@ set_random(unsigned long seed,
 extern unsigned long sys_random_seed(void);
 
 /*
+ * Reproducible games.
+ *
+ * A trusted launcher may fix a seed before the options are read (the agent
+ * window port does so from its bootstrap handshake; see
+ * win/agent/agent_bootstrap.c).  From then on every seeding in this file is
+ * derived from that seed instead of from the system:
+ *
+ *   - the start of the game (init_random);
+ *   - the start of each new level, from the seed and the level alone, so a
+ *     level is built from the same random numbers however the hero reached
+ *     it (reseed_rngs(RESEED_NEWLEVEL));
+ *   - the end of level creation, the reload of a visited level, and the
+ *     restore of a save, from the seed, the turn and a count of reseeds.
+ *
+ * The same seed and the same input then give the same game.  The calendar
+ * and the hero's birthday are fixed too (calendar.c), since the moon, Friday
+ * the 13th, the time of day and the birthday all change play.
+ */
+static boolean seed_is_fixed = FALSE;
+static uint64_t seed_base = 0;
+static unsigned long seed_reseeds = 0;
+
+staticfn uint64_t seed_mix(uint64_t);
+
+/* splitmix64's finalizer: a good 64-bit mixing function */
+staticfn uint64_t
+seed_mix(uint64_t z)
+{
+    z += 0x9e3779b97f4a7c15ULL;
+    z = (z ^ (z >> 30)) * 0xbf58476d1ce4e5b9ULL;
+    z = (z ^ (z >> 27)) * 0x94d049bb133111ebULL;
+    return z ^ (z >> 31);
+}
+
+void
+set_fixed_seed(uint64_t seed)
+{
+    seed_is_fixed = TRUE;
+    seed_base = seed;
+    seed_reseeds = 0;
+}
+
+boolean
+fixed_seed(void)
+{
+    return seed_is_fixed;
+}
+
+/* A value derived from the fixed seed for one purpose (SEED_* or RESEED_*)
+   and two numbers that place it; only meaningful when fixed_seed(). */
+unsigned long
+derived_seed(int what, long a, long b)
+{
+    uint64_t h = seed_mix(seed_base ^ seed_mix((uint64_t) what));
+
+    h = seed_mix(h ^ (uint64_t) a);
+    h = seed_mix(h ^ (uint64_t) b);
+    return (unsigned long) h;
+}
+
+/*
  * Initializes the random number generator.
  * Only call once.
  */
 void
 init_random(int (*fn)(int))
 {
-    set_random(sys_random_seed(), fn);
+    if (seed_is_fixed)
+        set_random(derived_seed(SEED_START, 0L, fn == rn2 ? 0L : 1L), fn);
+    else
+        set_random(sys_random_seed(), fn);
 }
 
 /* Reshuffles the random number generator. */
@@ -326,6 +390,33 @@ reseed_random(int (*fn)(int))
     * by the players. */
     if (has_strong_rngseed)
         init_random(fn);
+}
+
+/* Reshuffle both generators at one of the points the game reseeds them
+   (RESEED_*).  Without a fixed seed this is reseed_random() on each, as
+   before, and nothing at a restore. */
+void
+reseed_rngs(int where)
+{
+    long a, b;
+
+    if (!seed_is_fixed) {
+        if (where != RESEED_RESTORE) {
+            reseed_random(rn2);
+            reseed_random(rn2_on_display_rng);
+        }
+        return;
+    }
+    ++seed_reseeds;
+    if (where == RESEED_NEWLEVEL) {
+        a = (long) u.uz.dnum;
+        b = (long) u.uz.dlevel;
+    } else {
+        a = svm.moves;
+        b = (long) seed_reseeds;
+    }
+    set_random(derived_seed(where, a, b * 2L), rn2);
+    set_random(derived_seed(where, a, b * 2L + 1L), rn2_on_display_rng);
 }
 
 /* randomize the given list of numbers  0 <= i < count */

@@ -49,6 +49,7 @@ how the pieces fit. Update it when a decision changes.
 | 2026-12-05 | No NeoHack code is integrated, because its library has no licence. Its ideas may inform the design | decided |
 | 2026-12-05 | Reuse the earlier experiment selectively. Its autonomous strategy and reflex player (`tools/agent`) is left behind | working direction |
 | 2026-12-05 | The port may report whether the last command took game time, from the engine's own flag (`svc.context.move`) rather than the turn counter. A human can tell from the turn count, and a Fast hero sometimes acts without the counter moving, so the counter alone reads real actions as no-ops | decided (David) |
+| 2026-12-05 | Seeded episodes. The trusted launcher passes a seed in the bootstrap handshake, never on the player channel, and keeps it with the save. Every seeding of the generators derives from it; each new level from the seed and the level alone, so a level does not depend on when or how the hero got there (only on the game state that NetHack itself uses, such as experience level). A seeded game plays on a fixed calendar day and takes the hero's birthday from the seed | working direction |
 | 2026-12-05 | "The player's view" is read loosely: the port may publish per-cell facts that the display layer computes for every player (pet, object pile, statue, detected monster). Hidden facts are never published. Whether a monster is peaceful is not in the display layer and stays with farlook | decided (David) |
 
 ## Architecture
@@ -93,6 +94,23 @@ previous command used game time, set from `svc.context.move` in
 directory with staged, read-only game data, and is the only party that handles
 save files. Conformance tests live in `test/agent/`.
 
+Seeds (`nethack-agent --seed N`, `nhsdk start BOT --seed N`) make a game
+reproducible: the same seed and the same input give the same game, snapshot
+for snapshot, across a save and restore too. NetHack already reseeds its
+generators from the system before and after building each level; a seeded
+game derives those seeds instead (`src/rnd.c`). The seed for building a new
+level depends only on the seed and the level, so a level is built from the
+same random numbers whether the hero arrives on turn 200 or 2,000, by stairs
+or through a hole. The result still follows the game's state, as it does in
+NetHack: monster difficulty depends on the hero's experience level, so a hero
+who arrives at a different level can meet different monsters, and on levels
+that place monsters while building rooms (themed rooms, some special levels)
+the rest of the layout can change with them. Two runs that reach a level in
+the same state get the same level. A seeded game also plays on a fixed calendar day, takes the hero's birthday
+(which sets some shop prices and names) from the seed, and seeds Lua's
+`math.random`, which some quest levels use. `sdk/tests/test_seed.py` checks
+all of this in live games.
+
 Build: `nhsdk build`, or by hand as in `test/agent/README.md`.
 
 ### SDK tier (Python, `sdk/nhsdk`)
@@ -115,7 +133,11 @@ Build: `nhsdk build`, or by hand as in `test/agent/README.md`.
   which was 28 to 73% of command actions in the second play batch. The
   session's messages go into a `MessageLog` numbered by sequence, not by
   turn, because many actions take no turn and one turn can print many
-  messages (RS-SDK learned the same, commit 87c2f6fd).
+  messages (RS-SDK learned the same, commit 87c2f6fd). When an episode ends,
+  the last text window acknowledged (the tombstone and "Goodbye", or the
+  quit summary) is added as plain lines and kept in `game.ending`, because
+  most characters die and that window is the only place the game names the
+  cause.
 - `helpers.py`: the helper tier (below).
 - `cli.py`: `nhsdk build | new | start | state | check | run | stop |
   bug-report`. `run` stops a script after 500 actions in a row that pass no
@@ -174,14 +196,13 @@ refusals.
 
 - Choosing the tutorial at character creation closes the episode. Answer
   "No, just start play" until this is fixed in the window port.
-- No seed control yet, so games are not reproducible. Needed before any
-  benchmark.
+- Seeds are plain numbers that the agent can see. A benchmark needs a held-out
+  set derived from a secret key, as NetHackers does, and a launcher that does
+  not reveal it.
 - No MCP `execute_code` server yet; agents use `nhsdk run` from a shell.
 - No live spectating yet. The session writes a transcript to
   `.nhsdk/bots/BOT/transcript.jsonl`.
 - Only one controller per session, and `nhsdk state` takes control while it
   reads. An observe-only connection would let a person watch a script.
 - No interactive `nhsdk keys` or REPL for driving a game by hand yet.
-- The message log holds what the game prints as messages. Text that the game
-  shows only in a window at the end (the tombstone, "Goodbye") is not in it.
 - The knowledge base is small: character creation, prayer, combat, interface.

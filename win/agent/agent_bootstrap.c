@@ -255,8 +255,10 @@ agent_bootstrap_probe(int *argc, char ***argvp)
         agent_private_fatal("bad handshake magic");
     if (hs.version != AG_HS_VERSION)
         agent_private_fatal("unsupported handshake version");
-    if (hs.reserved != 0u)
-        agent_private_fatal("handshake reserved field not zero");
+    if ((hs.flags & ~AG_HS_F_ALL) != 0u)
+        agent_private_fatal("handshake flags not recognized");
+    if (!(hs.flags & AG_HS_F_SEEDED) && hs.seed != 0u)
+        agent_private_fatal("handshake seed without the seeded flag");
     if (hs.mode != AG_HS_MODE_NEW && hs.mode != AG_HS_MODE_RESTORE
 #ifdef AGENT_TEST_IMPOSSIBLE
         /* Test-only launch modes (see agent_handshake.h): the matrix drives
@@ -337,6 +339,10 @@ agent_bootstrap_after_globals(void)
         && (stat(agent_hs.sysconf_path, &st) != 0 || !S_ISREG(st.st_mode)
             || access(agent_hs.sysconf_path, R_OK) != 0))
         agent_private_fatal("trusted sysconf is missing or unreadable");
+    /* A seeded episode: fixed before initoptions() seeds the generators,
+     * so every seeding in the game derives from it (src/rnd.c). */
+    if (agent_hs.flags & AG_HS_F_SEEDED)
+        set_fixed_seed((uint64_t) agent_hs.seed);
 }
 
 /* Make the launcher's roots authoritative for the engine's path prefixes.

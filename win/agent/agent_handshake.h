@@ -18,7 +18,7 @@
 #include <stddef.h>
 
 #define AG_HS_MAGIC 0x4741484eu /* "NHAG" in little-endian byte order */
-#define AG_HS_VERSION 1u
+#define AG_HS_VERSION 2u
 #define AG_HS_MAX_BYTES 4096u
 
 /* launch mode */
@@ -56,6 +56,10 @@
 #define AG_HS_MODE_TEST_GATEPROBE 68u
 #endif /* AGENT_TEST_IMPOSSIBLE */
 
+/* flags: unknown bits are refused */
+#define AG_HS_F_SEEDED 0x1u /* the episode's generators follow 'seed' */
+#define AG_HS_F_ALL 0x1u
+
 #define AG_HS_PROFILE_MAX 64
 #define AG_HS_ROOT_MAX 512
 
@@ -63,12 +67,15 @@ struct agent_handshake {
     uint32_t magic;      /* AG_HS_MAGIC */
     uint32_t version;    /* AG_HS_VERSION */
     uint32_t mode;       /* AG_HS_MODE_* */
-    uint32_t reserved;   /* must be zero */
+    uint32_t flags;      /* AG_HS_F_* */
     char profile[AG_HS_PROFILE_MAX];      /* e.g. "normal-ascii-color-v1" */
     char data_root[AG_HS_ROOT_MAX];       /* immutable game data */
     char config_root[AG_HS_ROOT_MAX];     /* trusted system config */
     char writable_root[AG_HS_ROOT_MAX];   /* private per-episode root */
     char sysconf_path[AG_HS_ROOT_MAX];    /* trusted sysconf file */
+    uint64_t seed;       /* with AG_HS_F_SEEDED: the game's seed; else 0.
+                          * The seed reaches the engine only here, never on
+                          * the player channel. */
 };
 
 /* The handshake must fit the documented bound with room to spare. */

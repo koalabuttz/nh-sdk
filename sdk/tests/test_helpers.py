@@ -10,11 +10,49 @@ from typing import Iterator
 import pytest
 
 from nhsdk import (
-    AckNeed, ChoiceError, Fact, Game, KeyNeed, MenuNeed, MessageLog, RunawayLoop,
-    YnNeed, here, look, settle, travel, travel_to,
+    AckNeed, ChoiceError, Fact, Game, GameOver, KeyNeed, MenuNeed, MessageLog,
+    RunawayLoop, YnNeed, here, look, settle, travel, travel_to,
 )
 from nhsdk.paths import layout
+from nhsdk.record import ending_lines
 from nhsdk.wire import offered_letters
+
+TOMBSTONE = """
+                       ----------
+                      /          \\
+                     /    REST    \\
+                    /      IN      \\
+                   /     PEACE      \\
+                  /                  \\
+                  |      Agent       |
+                  |       0 Au       |
+                  |    killed by     |
+                  |  falling down a  |
+                  |    mine shaft    |
+                  |                  |
+                  |       2026       |
+                 *|     *  *  *      | *
+        _________)/\\\\_//(\\/(/\\)/\\//\\/|_)_______
+
+
+Goodbye Agent the Archeologist...
+
+You died in The Dungeons of Doom on dungeon level 2 with 50 points,
+and 0 pieces of gold, after 43 moves.
+You were level 1 with a maximum of 13 hit points when you died.
+"""
+
+
+def test_ending_lines() -> None:
+    assert ending_lines(["", TOMBSTONE]) == [
+        "Tombstone: Agent, 0 Au, killed by falling down a mine shaft",
+        "Goodbye Agent the Archeologist...",
+        "You died in The Dungeons of Doom on dungeon level 2 with 50 points,"
+        " and 0 pieces of gold, after 43 moves.",
+        "You were level 1 with a maximum of 13 hit points when you died.",
+    ]
+    assert ending_lines(["Farvel Agent the Valkyrie...\n\nYou quit."]) == [
+        "Farvel Agent the Valkyrie...", "You quit."]
 
 
 def test_offered_letters() -> None:
@@ -159,3 +197,25 @@ def test_runaway_cap() -> None:
         assert isinstance(g.need, KeyNeed)
     finally:
         g.close()
+
+
+@live
+def test_ending_is_logged(valk: Game) -> None:
+    g = valk
+    g.press("#")
+    g.type("quit")
+    screens: list[str] = []
+    while g.need is not None:
+        if isinstance(g.need, YnNeed):
+            g.press("y" if "quit" in g.need.prompt else "n")
+        else:
+            screens.append(g.screen())  # shows a waiting text window
+            g.ack()
+    assert any("--- text window ---" in x and "You quit in" in x
+               for x in screens)
+    assert g.ending and g.ending[0].endswith("Agent the Valkyrie...")
+    assert any(e.startswith("You quit in The Dungeons of Doom") for e in g.ending)
+    assert [m.text for m in g.log.last(len(g.ending))] == list(g.ending)
+    with pytest.raises(GameOver, match="You quit in"):
+        g.press("s")
+

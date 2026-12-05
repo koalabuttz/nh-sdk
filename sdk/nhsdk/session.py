@@ -12,6 +12,10 @@ snapshot, so the new controller starts from exactly what is on screen.
 Saved games: if ``.nhsdk/bots/<bot>/save`` holds a save, the session restores
 it and removes it (NetHack has one life per character).  When the player saves
 with ``S``, the launcher writes the new save there.
+
+Seeds: a new game may be started with a seed.  The launcher keeps the seed
+with the save, so a restored game stays seeded; ``.nhsdk/bots/<bot>/seed``
+records it for people, and is removed when an unseeded game starts.
 """
 
 from __future__ import annotations
@@ -38,6 +42,18 @@ def runtime_dir(lay: Layout, bot: str) -> Path:
     return lay.state / "bots" / bot
 
 
+def seed_file(lay: Layout, bot: str) -> Path:
+    return runtime_dir(lay, bot) / "seed"
+
+
+def recorded_seed(lay: Layout, bot: str) -> int | None:
+    """The seed the bot's current or saved game was started with, if any."""
+    try:
+        return int(seed_file(lay, bot).read_text().strip())
+    except (OSError, ValueError):
+        return None
+
+
 def has_save(lay: Layout, bot: str) -> bool:
     d = runtime_dir(lay, bot) / "save"
     return d.is_dir() and any(p.name != "META" and not p.name.startswith(".")
@@ -45,7 +61,7 @@ def has_save(lay: Layout, bot: str) -> bool:
 
 
 class Session:
-    def __init__(self, lay: Layout, bot: str) -> None:
+    def __init__(self, lay: Layout, bot: str, seed: int | None = None) -> None:
         self.lay = lay
         self.bot = bot
         rt = runtime_dir(lay, bot)
@@ -56,9 +72,14 @@ class Session:
             restore = rt / "restoring"
             shutil.rmtree(restore, ignore_errors=True)
             save.rename(restore)
+            seed = None  # the launcher reads it from the save
+        elif seed is not None:
+            seed_file(lay, bot).write_text("%d\n" % seed)
+        else:
+            seed_file(lay, bot).unlink(missing_ok=True)
         self.transcript: IO[str] = open(rt / "transcript.jsonl", "a")
         self.game = LauncherTransport(lay, save_out=save, restore_in=restore,
-                                      transcript=self.transcript)
+                                      transcript=self.transcript, seed=seed)
         self.lock = threading.Lock()
         self.hello: JSON | None = None
         self.last_obs: JSON | None = None
@@ -74,7 +95,12 @@ class Session:
                 rec = self.game.recv(timeout=10 ** 9)
                 with self.lock:
                     if rec is None:
+                        # The launcher's stream ended without a closing
+                        # record; note the end in the transcript too.
                         rec = {"v": 1, "ch": "control", "type": "closed"}
+                        self.transcript.write("< %s\n" % json.dumps(
+                            rec, separators=(",", ":")))
+                        self.transcript.flush()
                     t = rec.get("type")
                     if t == "hello":
                         self.hello = rec
@@ -142,7 +168,12 @@ class Session:
             if self.hello is not None:
                 self._send(self.hello)
             if self.last_obs is not None:
-                self._send(self.last_obs)
+                if self.done.is_set():
+                    # The episode is over: show its last screen, but as
+                    # waiting on nothing, so the client reads on to closed.
+                    self._send(dict(self.last_obs, need=None))
+                else:
+                    self._send(self.last_obs)
             if self.done.is_set():
                 self._send({"v": 1, "ch": "control", "type": "closed"})
         threading.Thread(target=self.pump_client, args=(conn,), daemon=True).start()
@@ -180,10 +211,14 @@ class Session:
 
 
 def main(argv: list[str]) -> int:
+    seed: int | None = None
+    if len(argv) == 3 and argv[1] == "--seed" and argv[2].isdigit():
+        seed = int(argv[2])
+        argv = argv[:1]
     if len(argv) != 1:
-        print("usage: python -m nhsdk.session BOT", file=sys.stderr)
+        print("usage: python -m nhsdk.session BOT [--seed N]", file=sys.stderr)
         return 2
-    return Session(layout(), argv[0]).serve()
+    return Session(layout(), argv[0], seed).serve()
 
 
 if __name__ == "__main__":

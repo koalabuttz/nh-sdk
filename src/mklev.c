@@ -1582,8 +1582,7 @@ level_finalize_topology(void)
 void
 mklev(void)
 {
-    reseed_random(rn2);
-    reseed_random(rn2_on_display_rng);
+    reseed_rngs(RESEED_NEWLEVEL);
 
     init_mapseen(&u.uz);
     if (getbones())
@@ -1594,8 +1593,7 @@ mklev(void)
 
     level_finalize_topology();
 
-    reseed_random(rn2);
-    reseed_random(rn2_on_display_rng);
+    reseed_rngs(RESEED_MADELEVEL);
 }
 
 void

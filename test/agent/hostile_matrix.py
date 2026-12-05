@@ -64,11 +64,12 @@ sys.path.insert(0, HERE)
 import schema_check  # noqa: E402  (test-side validator)
 
 # struct agent_handshake (win/agent/agent_handshake.h), engine-free wire form
-_HS = struct.Struct("<IIII64s512s512s512s512s")
+_HS = struct.Struct("<IIII64s512s512s512s512sQ")
 HS_MAGIC = 0x4741484E
-HS_VERSION = 1
+HS_VERSION = 2
 HS_MODE_NEW = 0
 HS_MODE_RESTORE = 1
+HS_F_SEEDED = 0x1
 HS_PROFILE = "normal-ascii-color-v1"
 
 # Test-only launch modes, accepted ONLY by a worker built with
@@ -131,15 +132,22 @@ def _field(text, size):
 def build_handshake(data_root, sysconf, writable_root, kind="full"):
     magic, version, profile = HS_MAGIC, HS_VERSION, HS_PROFILE
     mode = TEST_MODE_KINDS.get(kind, HS_MODE_NEW)
+    flags, seed = 0, 0
     if kind == "badmagic":
         magic = 0xDEADBEEF
     elif kind == "badprofile":
         profile = "unicode-tiles-v9"
+    elif kind == "seeded":
+        flags, seed = HS_F_SEEDED, 12345
+    elif kind == "seed-no-flag":
+        seed = 12345
+    elif kind == "unknown-flag":
+        flags = 0x80
     blob = _HS.pack(
-        magic, version, mode, 0,
+        magic, version, mode, flags,
         _field(profile, 64), _field(data_root or "", 512),
         _field("", 512), _field(writable_root, 512),
-        _field(sysconf or "", 512),
+        _field(sysconf or "", 512), seed,
     )
     if kind == "short":
         return blob[:8]
@@ -483,6 +491,7 @@ def run_runner_races(args, label, env, rounds=6):
 def build_cases():
     cases = [
         dict(name="baseline", handshake="full", expect="normal"),
+        dict(name="seeded", handshake="seeded", expect="normal"),
         dict(name="hostile-home-rc", handshake="full", expect="normal",
              hostile_home=True),
         dict(name="hostile-env", handshake="full", expect="normal",
@@ -522,6 +531,11 @@ def build_cases():
              diag_min="bad handshake magic"),
         dict(name="bad-profile", handshake="badprofile", expect="reject",
              diag_min="unsupported rendering profile"),
+        dict(name="seed-without-flag", handshake="seed-no-flag",
+             expect="reject",
+             diag_min="handshake seed without the seeded flag"),
+        dict(name="unknown-flag", handshake="unknown-flag", expect="reject",
+             diag_min="handshake flags not recognized"),
         # A test-only launch mode must be refused by a PRODUCTION worker: the
         # selector exists only in a matrix build.
         dict(name="prod-test-mode", handshake="test-display", expect="reject",

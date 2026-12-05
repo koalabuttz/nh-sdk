@@ -1725,8 +1725,7 @@ goto_level(
             /* we'll reach here if running in wizard mode */
             error("Cannot continue this game.");
         }
-        reseed_random(rn2);
-        reseed_random(rn2_on_display_rng);
+        reseed_rngs(RESEED_OLDLEVEL);
         getlev(nhfp, svh.hackpid, new_ledger);
         close_nhfile(nhfp);
         oinit(); /* reassign level dependent obj probabilities */

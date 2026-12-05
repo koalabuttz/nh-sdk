@@ -2922,6 +2922,14 @@ UNSAFEIO:
         /* XXX Note that math.random uses Lua's built-in xoshiro256**
          * algorithm regardless of what the rest of the game uses.
          * Fixing this would require changing lmathlib.c. */
+        if (fixed_seed()) {
+            /* A reproducible game (rnd.c): Lua seeds math.random from the
+             * clock and addresses, which some quest levels use, so seed it
+             * from the game's own generator instead. */
+            lua_getfield(L, -1, "randomseed");
+            lua_pushinteger(L, (lua_Integer) rn2(0x7fffffff));
+            lua_call(L, 1, 0);
+        }
         lua_pop(L, 1);
     }
     if (lflags & NHL_SB_UTF8) {

@@ -26,9 +26,12 @@ from pathlib import Path
 
 from .game import Game, GameOver
 from .paths import Layout, layout
-from .record import RunawayLoop
-from .session import has_save, runtime_dir
-from .wire import AckNeed, ChunkAssembler, KeyNeed, Obs, WireError, YnNeed, parse_record
+from .record import RunawayLoop, ending_lines
+from .session import has_save, recorded_seed, runtime_dir
+from .wire import (
+    AckNeed, ChunkAssembler, Closed, KeyNeed, Obs, Page, WireError, YnNeed,
+    parse_record,
+)
 
 DEFAULT_MAX_IDLE = 500
 
@@ -115,11 +118,28 @@ def cmd_start(lay: Layout, args: argparse.Namespace) -> int:
     rt = runtime_dir(lay, bot)
     rt.mkdir(parents=True, exist_ok=True)
     restoring = has_save(lay, bot)
+    seed: int | None = args.seed
+    if seed is not None and not 0 <= seed < 2 ** 64:
+        print("a seed is a whole number from 0 to 2**64-1", file=sys.stderr)
+        return 2
+    if restoring:
+        saved = recorded_seed(lay, bot)
+        if seed is not None and seed != saved:
+            print("%s has a saved game, which restores with %s; start it "
+                  "without --seed, or `nhsdk stop %s --abandon` after "
+                  "restoring to begin a new one"
+                  % (bot, "seed %d" % saved if saved is not None
+                     else "no seed", bot), file=sys.stderr)
+            return 2
+        seed = saved
     log = open(rt / "session.log", "a")
     env = dict(os.environ, NHSDK_ROOT=str(lay.root))
     env["PYTHONPATH"] = os.pathsep.join(
         [str(Path(__file__).resolve().parent.parent), env.get("PYTHONPATH", "")])
-    subprocess.Popen([sys.executable, "-m", "nhsdk.session", bot],
+    cmd = [sys.executable, "-m", "nhsdk.session", bot]
+    if seed is not None and not restoring:
+        cmd += ["--seed", str(seed)]
+    subprocess.Popen(cmd,
                      stdin=subprocess.DEVNULL, stdout=log, stderr=log,
                      start_new_session=True, env=env)
     sock = lay.socket(bot)
@@ -130,7 +150,9 @@ def cmd_start(lay: Layout, args: argparse.Namespace) -> int:
     else:
         print("session did not start; see %s" % (rt / "session.log"), file=sys.stderr)
         return 1
-    print("%s: %s session started" % (bot, "restored" if restoring else "new"))
+    print("%s: %s session started%s"
+          % (bot, "restored" if restoring else "new",
+             "" if seed is None else ", seed %d" % seed))
     return cmd_state(lay, args)
 
 
@@ -161,6 +183,9 @@ def final_messages(lay: Layout, bot: str, count: int = 15) -> list[str]:
             recs.append(rec)
     seen: set[int] = set()
     texts: list[str] = []
+    windows: dict[str, list[str]] = {}   # text pages since the command prompt
+    order: list[str] = []
+    closed = False
     asm = ChunkAssembler()
     for rec in recs:
         try:
@@ -178,6 +203,20 @@ def final_messages(lay: Layout, bot: str, count: int = 15) -> list[str]:
                     if m.e not in seen:
                         seen.add(m.e)
                         texts.append(m.text)
+                need = parsed.need
+                if isinstance(need, KeyNeed) and need.kind == "command":
+                    windows, order = {}, []
+            elif isinstance(parsed, Page):
+                if parsed.content not in windows:
+                    order.append(parsed.content)
+                windows.setdefault(parsed.content, []).extend(
+                    r.text for r in parsed.rows)
+            elif isinstance(parsed, Closed):
+                closed = True
+    if closed:
+        shown = ["\n".join(windows[c]) for c in order
+                 if "\n".join(windows[c]).strip()]
+        texts += ending_lines(shown[-1:])
     return texts[-count:]
 
 
@@ -198,9 +237,13 @@ def cmd_state(lay: Layout, args: argparse.Namespace) -> int:
     except ConnectionError:
         return _no_session(lay, args.bot)
     with g:
-        if g.closed:
-            print("(the episode has closed)")
         print(g.screen())
+        if g.closed:
+            last = final_messages(lay, args.bot)
+            if last:
+                print("The episode has closed. Its final messages:")
+                for t in last:
+                    print("  | " + t)
     return 0
 
 
@@ -340,8 +383,13 @@ def main(argv: list[str] | None = None) -> int:
     sub = p.add_subparsers(dest="cmd", required=True)
     b = sub.add_parser("build")
     b.add_argument("--force", action="store_true")
-    for name in ("new", "start", "state"):
+    for name in ("new", "state"):
         sub.add_parser(name).add_argument("bot")
+    st = sub.add_parser("start")
+    st.add_argument("bot")
+    st.add_argument("--seed", type=int, default=None,
+                    help="start a new game from this seed (0 to 2**64-1); "
+                    "the same seed and the same actions give the same game")
     c = sub.add_parser("check")
     c.add_argument("script")
     r = sub.add_parser("run")

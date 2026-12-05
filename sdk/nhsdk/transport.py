@@ -68,12 +68,22 @@ class LineReader:
         return line
 
 
+def check_seed(seed: int) -> int:
+    """A game seed: a whole number from 0 to 2**64 - 1."""
+    if isinstance(seed, bool) or not isinstance(seed, int) \
+            or not 0 <= seed < 2 ** 64:
+        raise ValueError("a seed is a whole number from 0 to 2**64-1: %r"
+                         % (seed,))
+    return seed
+
+
 class LauncherTransport:
     """Run one episode through the trusted launcher."""
 
     def __init__(self, lay: Layout, *, save_out: Path | None = None,
                  restore_in: Path | None = None,
-                 transcript: IO[str] | None = None) -> None:
+                 transcript: IO[str] | None = None,
+                 seed: int | None = None) -> None:
         if not lay.is_built():
             raise RuntimeError("no agent build; run `nhsdk build` first")
         if not lay.is_staged():
@@ -88,6 +98,8 @@ class LauncherTransport:
             argv += ["--save-out", str(save_out)]
         if restore_in is not None:
             argv += ["--mode", "restore", "--restore-in", str(restore_in)]
+        if seed is not None:
+            argv += ["--seed", str(check_seed(seed))]
         self.proc = subprocess.Popen(argv, stdin=subprocess.PIPE,
                                      stdout=subprocess.PIPE,
                                      stderr=subprocess.DEVNULL)

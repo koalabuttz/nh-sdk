@@ -14,7 +14,7 @@ from types import TracebackType
 from typing import IO, Callable, Concatenate, Iterable, ParamSpec, Sequence, TypeVar
 
 from .paths import Layout, layout
-from .record import LogMessage, Mark, MessageLog, Outcome, RunawayLoop
+from .record import LogMessage, Mark, MessageLog, Outcome, RunawayLoop, ending_lines
 from .transport import LauncherTransport, SocketTransport, Transport
 from .wire import (
     JSON, AckNeed, Closed, Hello, Invalid, KeyNeed, LineNeed, MenuNeed,
@@ -221,6 +221,10 @@ class Game:
     ``max_idle`` bounds runaway loops: once that many actions in a row pass
     no game time, the next action raises :class:`RunawayLoop` (``nhsdk run``
     sets 500).  None means no bound.
+
+    When the episode ends, the text the game showed on the way out (the
+    tombstone, "Goodbye ...", the score) is added to ``log`` as plain lines
+    and kept in ``ending``, if this game was the one that acknowledged it.
     """
 
     def __init__(self, transport: Transport, timeout: float = DEFAULT_TIMEOUT,
@@ -242,6 +246,8 @@ class Game:
         self._runaway = False
         self._depth = 0
         self._span: Mark | None = None
+        self._closing: list[str] = []   # text windows since the command prompt
+        self.ending: tuple[str, ...] = ()
         self._wait()
 
     # ------------------------------------------------------------ opening
@@ -251,10 +257,16 @@ class Game:
                restore_in: Path | None = None,
                transcript: IO[str] | None = None,
                timeout: float = DEFAULT_TIMEOUT,
-               max_idle: int | None = None) -> Game:
-        """Start a fresh episode owned by this process."""
+               max_idle: int | None = None,
+               seed: int | None = None) -> Game:
+        """Start a fresh episode owned by this process.
+
+        With ``seed`` the game is reproducible: the same seed and the same
+        actions give the same game (see ``doc/nh-sdk/design.md``).
+        """
         t = LauncherTransport(lay or layout(), save_out=save_out,
-                              restore_in=restore_in, transcript=transcript)
+                              restore_in=restore_in, transcript=transcript,
+                              seed=seed)
         return cls(t, timeout, max_idle)
 
     @classmethod
@@ -378,7 +390,9 @@ class Game:
         Map rows carry their ``y`` on the left and a ruler marks every tenth
         ``x``, so coordinates can be read off; blank rows are left out unless
         ``full``.  The last line names what the game is waiting for and the
-        call that answers it.  ``obs.rows()`` is the raw 21 x 80 map.
+        call that answers it.  When the game shows a text window (the
+        tombstone, a "Things that are here" list), its text comes just
+        before that line.  ``obs.rows()`` is the raw 21 x 80 map.
         """
         o = self.obs
         out = [m.text for m in o.messages]
@@ -388,6 +402,10 @@ class Game:
             if full or row.strip():
                 out.append(("%2d " % y + row).rstrip())
         out += status_lines(o)
+        if isinstance(self.need, AckNeed) and self.need.pages:
+            body = self.text().strip("\n")
+            if body.strip():
+                out += ["--- text window ---", body, "---"]
         out.append(waiting_line(self.need, self._closed))
         return "\n".join(out)
 
@@ -406,6 +424,10 @@ class Game:
                     m.text for m in self.log.last(5)) or "(none)"))
         before = self._obs.stats.time if self._obs is not None else None
         yes = self._time_yes
+        if isinstance(need, AckNeed) and action.get("ack") is True:
+            rows = self._pages.get((need.id, need.content))
+            if rows:
+                self._closing.append("\n".join(r.text for r in rows))
         self._t.send({"v": 1, "type": "act", "id": need.id, "action": action})
         self._actions += 1
         try:
@@ -552,20 +574,39 @@ class Game:
     def _require(self) -> Need:
         need = self.need
         if need is None:
-            raise GameOver("the episode has closed")
+            raise GameOver("the episode has closed" + (
+                ": " + " / ".join(self.ending) if self.ending else ""))
         return need
 
     def _recv(self) -> Hello | Obs | Page | Invalid | Closed:
         raw = self._t.recv(self.timeout)
         if raw is None:
+            if not self._closed:
+                self._end()
             self._closed = True
             return Closed()
         rec = parse_record(raw)
         if isinstance(rec, Closed):
+            if not self._closed:
+                self._end()
             self._closed = True
         elif isinstance(rec, Hello):
             self.hello = rec
         return rec if rec is not None else self._recv()
+
+    def _end(self) -> None:
+        """The episode closed: log the text it showed on the way out.
+
+        That is the last text window acknowledged: the tombstone and
+        "Goodbye" share one.  Earlier ones (attributes, conduct, overview)
+        were answers to the end-of-game questions and stay out of the log.
+        """
+        shown = [w for w in self._closing if w.strip()]
+        lines = ending_lines(shown[-1:])
+        turn = self._obs.stats.time if self._obs is not None else None
+        for line in lines:
+            self.log.add(line, turn)
+        self.ending = tuple(lines)
 
     def _observe(self, o: Obs) -> None:
         """Keep the messages and the time-taken answer of every snapshot."""
@@ -575,6 +616,8 @@ class Game:
                 self._seen_e = m.e
                 self.log.add(m.text, turn)
         need = o.need
+        if isinstance(need, KeyNeed) and need.kind == "command":
+            self._closing = []
         if isinstance(need, KeyNeed) and need.took_time is not None:
             if need.took_time:
                 self._time_yes += 1

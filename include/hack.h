@@ -109,6 +109,17 @@ enum misc_arti_nums {
 /* related to breadcrumb struct */
 enum bcargs {override_restriction = -1};
 
+/* Uses of a fixed seed (rnd.c): where the generators are seeded or reseeded,
+   and the other values a reproducible game derives from its seed. */
+enum seed_uses {
+    SEED_START = 1,       /* the generators at the start of the process */
+    RESEED_NEWLEVEL,      /* before a new level is made */
+    RESEED_MADELEVEL,     /* after a new level is made */
+    RESEED_OLDLEVEL,      /* a visited level is loaded again */
+    RESEED_RESTORE,       /* a saved game has been restored */
+    SEED_BIRTHDAY         /* the hero's birthday (calendar.c) */
+};
+
 struct breadcrumbs {
     const char *funcnm;
     int linenum;

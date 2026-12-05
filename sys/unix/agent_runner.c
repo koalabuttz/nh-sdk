@@ -76,6 +76,8 @@ struct runner_config {
     const char *restore_in;  /* seed the episode's save dir from here */
     int restore;
     int deadline;
+    int seeded;              /* the episode's generators follow 'seed' */
+    unsigned long long seed;
 };
 
 static void
@@ -96,7 +98,7 @@ usage(void)
     fputs("usage: nethack-agent --worker PATH [--data DIR] [--config DIR]\n"
           "       [--sysconf FILE] [--private-root DIR] [--profile NAME]\n"
           "       [--mode new|restore] [--restore-in DIR] [--save-out DIR]\n"
-          "       [--deadline SECONDS]\n", stderr);
+          "       [--deadline SECONDS] [--seed N]\n", stderr);
 }
 
 /* Recursively remove a tree we created, never following symlinks. */
@@ -156,6 +158,29 @@ static int r_meta_write(const char *dir, const char *body, size_t len);
 static const char *r_meta_get(const char *body, size_t len, const char *key,
                               char *out, size_t cap);
 static int r_single_artifact(const char *dir, char *name, size_t cap);
+
+/* A seed is a decimal unsigned 64-bit number with no sign or spaces. */
+static int
+r_parse_seed(const char *text, unsigned long long *out)
+{
+    unsigned long long v = 0;
+    const char *p = text;
+
+    if (!text || !*text || strlen(text) > 20)
+        return -1;
+    for (; *p; ++p) {
+        unsigned d;
+
+        if (*p < '0' || *p > '9')
+            return -1;
+        d = (unsigned) (*p - '0');
+        if (v > (~0ULL - d) / 10ULL)
+            return -1; /* overflow */
+        v = v * 10ULL + d;
+    }
+    *out = v;
+    return 0;
+}
 
 static int
 r_copy_tree(const char *src, const char *dst, const char *skip)
@@ -425,7 +450,7 @@ r_export_tree(const struct runner_config *cfg, const char *src,
  * BEFORE any worker is launched.  This is not a substitute for the native
  * restored-flags validation; it is the per-save provenance half. */
 static int
-r_meta_verify(const struct runner_config *cfg, const char *dir,
+r_meta_verify(struct runner_config *cfg, const char *dir,
               char *artifact, size_t cap)
 {
     char path[RUNNER_PATH_MAX], full[RUNNER_PATH_MAX], want[65], got[65];
@@ -525,6 +550,27 @@ r_meta_verify(const struct runner_config *cfg, const char *dir,
         || strcmp(want, got) != 0) {
         r_diag("restore: the save bytes do not match the artifact"
                " provenance");
+        return -1;
+    }
+    /* A seeded game stays seeded: the seed travels with the save, so the
+     * restored episode reseeds from it (src/rnd.c, RESEED_RESTORE).  A
+     * caller's --seed must agree with it, and cannot seed an unseeded
+     * save. */
+    if (r_meta_get(body, (size_t) n, "seed", val, sizeof val)) {
+        unsigned long long saved;
+
+        if (r_parse_seed(val, &saved) != 0) {
+            r_diag("restore: the artifact's seed is malformed");
+            return -1;
+        }
+        if (cfg->seeded && cfg->seed != saved) {
+            r_diag("restore: --seed differs from the artifact's seed");
+            return -1;
+        }
+        cfg->seeded = 1;
+        cfg->seed = saved;
+    } else if (cfg->seeded) {
+        r_diag("restore: the artifact was not seeded; --seed cannot apply");
         return -1;
     }
     return 0;
@@ -930,6 +976,13 @@ r_meta_build(const struct runner_config *cfg, const char *savename,
     if (cfg->sysconf && r_meta_digest(&m, "sysconf-sha256",
                                       cfg->sysconf) != 0)
         goto bad;
+    if (cfg->seeded) {
+        char num[32];
+
+        (void) snprintf(num, sizeof num, "%llu", cfg->seed);
+        if (r_meta_add(&m, "seed", num) != 0)
+            goto bad;
+    }
     if (r_meta_add(&m, "save-name", savename) != 0)
         goto bad;
     if (!r_dir_join(full, sizeof full, savedir, savename))
@@ -1136,6 +1189,15 @@ main(int argc, char **argv)
         }
         if (strcmp(a, "--deadline") == 0 && v) {
             cfg.deadline = atoi(v);
+            ++i;
+            continue;
+        }
+        if (strcmp(a, "--seed") == 0 && v) {
+            if (r_parse_seed(v, &cfg.seed) != 0) {
+                r_diag("--seed takes a decimal number below 2^64");
+                return 2;
+            }
+            cfg.seeded = 1;
             ++i;
             continue;
         }
@@ -1361,7 +1423,8 @@ main(int argc, char **argv)
     hs.magic = AG_HS_MAGIC;
     hs.version = AG_HS_VERSION;
     hs.mode = cfg.restore ? AG_HS_MODE_RESTORE : AG_HS_MODE_NEW;
-    hs.reserved = 0u;
+    hs.flags = cfg.seeded ? AG_HS_F_SEEDED : 0u;
+    hs.seed = cfg.seeded ? (uint64_t) cfg.seed : 0u;
     r_copy_bounded(hs.profile, sizeof hs.profile, cfg.profile);
     r_copy_bounded(hs.data_root, sizeof hs.data_root, cfg.data_root);
     r_copy_bounded(hs.config_root, sizeof hs.config_root, cfg.config_root);
