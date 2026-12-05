@@ -232,7 +232,8 @@ SCHED = {
     "tiled_map": ("unavailable-external", "tiles disabled", "off"),
     "time": ("locked-presentation", "displayed game time on", "on"),
     "timed_delay": ("locked-presentation", "port never sleeps; value inert", None),
-    "tips": ("locked-presentation", "compiled default pinned", None),
+    "tips": ("locked-presentation", "interface tips off: a tip menu would"
+             " replace the first travel or farlook prompt", "off"),
     "tombstone": ("locked-presentation", "compiled default pinned", None),
     "toptenwin": ("locked-presentation", "compiled default pinned", None),
     "traps": ("locked-presentation", "trap symbol set pinned", None),

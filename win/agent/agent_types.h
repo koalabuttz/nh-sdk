@@ -125,6 +125,16 @@ enum agent_color {
 
 #define AG_BLANK_CHAR ' '
 
+/* Per-cell display facts (doc/agent-interface.md section 2.4): facts the
+ * display layer computes for every player, published beside the cell tuple
+ * rather than folded into it.  Never a hidden fact. */
+#define AG_CELL_HERO 0x01u     /* the hero */
+#define AG_CELL_PET 0x02u      /* a pet */
+#define AG_CELL_STATUE 0x04u   /* a statue drawn with a monster letter */
+#define AG_CELL_PILE 0x08u     /* more than one object stack */
+#define AG_CELL_DETECTED 0x10u /* a monster shown by detection, not sight */
+#define AG_CELL_FLAGS_ALL 0x1fu
+
 /* A public cell: [char, foreground, style, frame]. */
 struct agent_cell {
     uint8_t ch;
@@ -183,7 +193,14 @@ struct agent_need {
     int mode;              /* AG_NEED_MENU: an agent_menu_mode value */
     const char *content;   /* "cN" */
     int pages;
+    int took_time;         /* AG_NEED_COMMAND: an AG_TIME_* value */
 };
+
+/* Whether the previous command took game time (section 11.1).  UNKNOWN is
+ * the zero value, so a request built with memset publishes nothing. */
+#define AG_TIME_UNKNOWN 0
+#define AG_TIME_NONE 1
+#define AG_TIME_TOOK 2
 
 /* ---- parsed action ---- */
 enum agent_action_kind {
@@ -254,6 +271,7 @@ struct agent_view {
     struct agent_cell pal[AG_VIEW_MAX_PALETTE]; /* id 0 is the blank tuple */
     size_t npal;
     uint16_t map[AG_MAP_ROWS][AG_MAP_COLS];     /* palette ids, row-major */
+    uint8_t flags[AG_MAP_ROWS][AG_MAP_COLS];    /* AG_CELL_* per cell */
     bool has_cursor;
     int cur_x, cur_y;
     struct agent_status status[AG_VIEW_MAX_STATUS];

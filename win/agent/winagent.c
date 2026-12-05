@@ -241,6 +241,7 @@ struct ag_winrec {
 /* the working map, indexed by native coordinate; column 0 is unused */
 static struct agent_cell ag_w_map[AG_MAP_ROWS][AG_MAP_COLS];
 static boolean ag_w_painted[AG_MAP_ROWS][AG_MAP_COLS];
+static uint8_t ag_w_flags[AG_MAP_ROWS][AG_MAP_COLS]; /* AG_CELL_* facts */
 static boolean ag_w_cursor;
 static int ag_w_cx, ag_w_cy;
 
@@ -404,6 +405,31 @@ agent_render_glyph(const glyph_info *glyphinfo, const glyph_info *bkglyphinfo,
     }
 }
 
+/* The display facts of one map glyph (doc/agent-interface.md section 2.4).
+ * These are the display layer's own per-glyph flags, computed for every
+ * player whatever the highlighting options: the hero, a pet, a statue drawn
+ * with a monster letter, a pile of more than one object stack, and a
+ * monster shown by detection rather than sight.  Nothing else in the mask
+ * (gender, ridden, corpse, accessibility reasons) crosses the boundary. */
+static uint8_t
+agent_cell_facts(const glyph_info *glyphinfo)
+{
+    unsigned special = glyphinfo ? glyphinfo->gm.glyphflags : 0;
+    uint8_t f = 0;
+
+    if (special & MG_HERO)
+        f |= AG_CELL_HERO;
+    if (special & MG_PET)
+        f |= AG_CELL_PET;
+    if (special & MG_STATUE)
+        f |= AG_CELL_STATUE;
+    if (special & MG_OBJPILE)
+        f |= AG_CELL_PILE;
+    if (special & MG_DETECT)
+        f |= AG_CELL_DETECTED;
+    return f;
+}
+
 /* ---- commit ---- */
 
 static int
@@ -445,6 +471,7 @@ ag_build_view(struct agent_view *v)
             if (id < 0)
                 return FALSE;
             v->map[y][x] = (uint16_t) id;
+            v->flags[y][x] = ag_w_flags[y][x];
         }
     }
 
@@ -2025,6 +2052,7 @@ agent_clear_nhwindow(winid window)
             for (x = 0; x < AG_MAP_COLS; ++x) {
                 ag_w_map[y][x] = ag_blank_cell();
                 ag_w_painted[y][x] = FALSE;
+                ag_w_flags[y][x] = 0;
             }
         ag_w_cursor = FALSE;
         ag_w_cx = ag_w_cy = 0;
@@ -2660,6 +2688,7 @@ agent_print_glyph(winid window, coordxy x, coordxy y,
     agent_render_glyph(glyphinfo, bkglyphinfo, AG_RC_MAP, &c);
     ag_w_map[y][x] = c;
     ag_w_painted[y][x] = TRUE;
+    ag_w_flags[y][x] = ag_cell_is_blank(&c) ? 0 : agent_cell_facts(glyphinfo);
 }
 
 /* ------------------------------------------------------------------ */
@@ -2901,7 +2930,19 @@ agent_status_update(int idx, genericptr_t ptr, int chg, int percent,
         return;
     if (strlen(text) >= sizeof ag_w_status[idx].text)
         agent_private_fatal("status field exceeds the public bound");
+    /* botl.c pads some values for column alignment ("Weak    ",
+     * "Dlvl:1 "); the padding is layout, not content, so publish the value
+     * without it.  An all-blank value (the "Not hungry" slot) becomes empty
+     * and is not published, exactly like a field with no value. */
+    while (*text == ' ')
+        ++text;
     Strcpy(ag_w_status[idx].text, text);
+    {
+        size_t n = strlen(ag_w_status[idx].text);
+
+        while (n > 0 && ag_w_status[idx].text[n - 1] == ' ')
+            ag_w_status[idx].text[--n] = '\0';
+    }
     ag_w_status[idx].have = TRUE;
     ag_w_status[idx].color = ag_color_slot(color & 0x00ff);
     ag_w_status[idx].style = 0;

@@ -18,6 +18,10 @@ how the pieces fit. Update it when a decision changes.
 - The player's view only. Observations carry what a human at the terminal
   could see, and nothing more: no seeds, no object ids, no hidden map layers.
   The game should be hard for game reasons, not because the format is awkward.
+  This is read loosely (see Decisions): a fact the display layer already
+  computes for every player, such as "this letter is your pet", may be
+  published as data instead of only as a highlight, but a hidden fact never
+  is.
 - Independent of any model provider, agent framework or gameplay policy.
 
 ## Principles (from RS-SDK and Max Bittker's talk)
@@ -44,6 +48,8 @@ how the pieces fit. Update it when a decision changes.
 | 2026-12-05 | The SDK is fully typed, and scripts pass a strict type check (`mypy --strict`) before they touch a live game | working direction |
 | 2026-12-05 | No NeoHack code is integrated, because its library has no licence. Its ideas may inform the design | decided |
 | 2026-12-05 | Reuse the earlier experiment selectively. Its autonomous strategy and reflex player (`tools/agent`) is left behind | working direction |
+| 2026-12-05 | The port may report whether the last command took game time, from the engine's own flag (`svc.context.move`) rather than the turn counter. A human can tell from the turn count, and a Fast hero sometimes acts without the counter moving, so the counter alone reads real actions as no-ops | decided (David) |
+| 2026-12-05 | "The player's view" is read loosely: the port may publish per-cell facts that the display layer computes for every player (pet, object pile, statue, detected monster). Hidden facts are never published. Whether a monster is peaceful is not in the display layer and stays with farlook | decided (David) |
 
 ## Architecture
 
@@ -51,8 +57,11 @@ how the pieces fit. Update it when a decision changes.
 script.py (main(game))          your code
    |  nhsdk run BOT script.py   strict type check, then run
    v
-nhsdk.Game                      raw tier: screen, keys, prompts, menus
-   |  Unix socket
+nhsdk helpers                   helper tier: settle, travel, look, here
+   |  plain Game calls
+   v
+nhsdk.Game                      raw tier: screen, keys, prompts, menus,
+   |  Unix socket                 and an outcome record for every action
    v
 nhsdk session (nhsdk start)     keeps the game alive between scripts,
    |  JSON lines                 saves and restores the character
@@ -73,6 +82,13 @@ yes/no answer, a line of text, a menu selection, a position, or an
 acknowledgement. The wire is specified in `doc/agent-interface.md` and
 validated by `doc/agent-v1.schema.json`.
 
+Two additions follow David's decisions above. Each map cell may carry display
+facts (`flags`: hero, pet, statue, object pile, detected monster), taken from
+the glyph flags the display layer computes for every player. A command
+request at the ordinary command prompt carries `took_time`: whether the
+previous command used game time, set from `svc.context.move` in
+`moveloop_core`.
+
 `sys/unix/agent_runner.c` is the launcher. It runs one episode in a private
 directory with staged, read-only game data, and is the only party that handles
 save files. Conformance tests live in `test/agent/`.
@@ -92,16 +108,58 @@ Build: `nhsdk build`, or by hand as in `test/agent/README.md`.
   replaces the old one. Saving (`S`) writes the save to `.nhsdk/bots/BOT/save`,
   and the next `nhsdk start` restores it and removes it, so a character has one
   life.
-- `cli.py`: `nhsdk build | new | start | state | check | run | stop`.
+- `record.py`: what each action did. Every `Game` action records an
+  `Outcome` in `game.last`: whether the game says it took time, hero position
+  and typed status before and after, the messages it produced, and the open
+  request. `quiet` marks the silent no-op (no time, no movement, no message),
+  which was 28 to 73% of command actions in the second play batch. The
+  session's messages go into a `MessageLog` numbered by sequence, not by
+  turn, because many actions take no turn and one turn can print many
+  messages (RS-SDK learned the same, commit 87c2f6fd).
+- `helpers.py`: the helper tier (below).
+- `cli.py`: `nhsdk build | new | start | state | check | run | stop |
+  bug-report`. `run` stops a script after 500 actions in a row that pass no
+  game time (`RunawayLoop`; `--max-idle`), and prints the last messages when
+  the episode closes.
 
-There is no helper tier yet. It should grow out of real runs (principle 3).
+### Helper tier (Python, `sdk/nhsdk/helpers.py`)
+
+Helpers were chosen from what burned time in two batches of agent play
+(14 bots, about 800 runs). Each is a few raw calls, returns a `Result` with a
+typed `reason` and the `Outcome` of everything it sent, claims success only on
+evidence, has a bound, and never runs implicitly:
+
+| Helper | Problem it answers |
+|---|---|
+| `settle` | `--More--` chains between scripts. It acknowledges display only and stops at every question, because a default answer cancelled prayers and refused prompts in batch 2 |
+| `travel`, `travel_to` | hand-written walking and pathing; the game's own `_` travel finds the path, and the stop contract follows RS-SDK's `walkTo` (`arrived`, `stopped`, `no_progress`) |
+| `look`, `here` | farlook and `:` needed a position prompt and a text window each time |
+
+Refused, and why: autoexplore, monster classification, and fight, rest, dig
+or eat loops decide how to play (principle 4). What agents learn about them
+goes in `learnings/` as markdown. Prayer is a three-call snippet in
+`learnings/prayer.md`, not a helper.
+
+Raw-tier fixes made at the same time: status values without padding, typed
+`obs.stats`, `select` by row text or letter (and at item prompts),
+`count` as the command-prompt count prefix, `keys(..., stop_at_prompt=True)`,
+and the `tips` option off so a tip menu never replaces the first travel or
+farlook prompt.
+
+### Bug reports
+
+`nhsdk bug-report "..."` appends one dated line, with the commit and bot, to
+`reports/inbox.md`. A person triages it into `reports/triage.md` (see
+`reports/README.md`), fixing or refusing each one, and writes down the
+refusals.
 
 ### Files for agents
 
 - `CLAUDE.md`: the guide an agent reads before playing.
 - `bots/BOT/`: one folder per bot with `lab_log.md` and its scripts.
-- `learnings/`: markdown knowledge, written by agents and people, verified in
-  play.
+- `learnings/`: markdown knowledge, written by agents and people. Each entry
+  is dated and says whether it was played, read in the source, or guessed.
+- `reports/`: the bug-report inbox and its triage.
 
 ## What came from where
 
@@ -123,4 +181,7 @@ There is no helper tier yet. It should grow out of real runs (principle 3).
   `.nhsdk/bots/BOT/transcript.jsonl`.
 - Only one controller per session, and `nhsdk state` takes control while it
   reads. An observe-only connection would let a person watch a script.
-- The knowledge base is empty.
+- No interactive `nhsdk keys` or REPL for driving a game by hand yet.
+- The message log holds what the game prints as messages. Text that the game
+  shows only in a window at the end (the tombstone, "Goodbye") is not in it.
+- The knowledge base is small: character creation, prayer, combat, interface.

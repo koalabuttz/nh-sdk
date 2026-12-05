@@ -7,6 +7,7 @@ record (``raw``) so a script can always drop down to the exact wire value.
 
 from __future__ import annotations
 
+import enum
 import json
 from dataclasses import dataclass, field
 from typing import Any, Final, Literal, Mapping, Sequence, TypeAlias, Union, cast
@@ -29,6 +30,23 @@ ITALIC: Final = 4
 UNDERLINE: Final = 8
 BLINK: Final = 16
 INVERSE: Final = 32
+
+
+class Fact(enum.IntFlag):
+    """Display facts the game computes for a map cell (section 2.4 of the wire).
+
+    These are what the display layer already knows for every player, published
+    as data instead of only as the inverse highlight: the hero, a pet, a
+    statue (drawn with a monster letter), a pile of more than one object
+    stack, and a monster shown by detection rather than sight.  Whether a
+    monster is peaceful is not a display fact; farlook (``;``) says so.
+    """
+
+    HERO = 1
+    PET = 2
+    STATUE = 4
+    PILE = 8
+    DETECTED = 16
 
 
 class WireError(Exception):
@@ -85,11 +103,19 @@ class Window:
 
 @dataclass(frozen=True, slots=True)
 class KeyNeed:
-    """The game wants one key: a command, a single key, or a direction."""
+    """The game wants one key: a command, a single key, or a direction.
+
+    At the command prompt ``took_time`` says whether the previous command
+    took game time, from the game's own flag: False for a refused move, a
+    bump into a wall or a free action such as ``i``.  It is None before the
+    first command and on other key requests.  Prefer it to the turn counter:
+    a Fast hero sometimes acts without the counter moving.
+    """
 
     id: int
     kind: Literal["command", "key", "direction"]
     prompt: str | None = None
+    took_time: bool | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -105,9 +131,50 @@ class PositionNeed:
     kind: Literal["position"] = "position"
 
 
+def offered_letters(prompt: str) -> str | None:
+    """The item letters an item prompt offers, from its ``[...]`` suffix.
+
+    ``"What do you want to eat? [de or ?*]"`` gives ``"de"``, and ``"[a-c or
+    ?*]"`` gives ``"abc"``.  ``-`` (bare hands, for example) and ``$`` are
+    kept; the ``?`` and ``*`` list keys are not.  None when the prompt shows
+    no item list (an item list always offers ``*``, so ``"[ynq]"`` is not
+    one).
+    """
+    end = prompt.rfind("]")
+    start = prompt.rfind("[", 0, end)
+    if start < 0 or end < 0:
+        return None
+    inner = prompt[start + 1:end]
+    if "*" not in inner:
+        return None  # "[ynq]" is a question's answer list, not an item list
+    head = inner.split(" or ", 1)[0] if " or " in inner else inner
+    if head.strip() in ("?*", "*", "?"):
+        return ""
+    out: list[str] = []
+    for token in head.split():
+        i = 0
+        while i < len(token):
+            c = token[i]
+            if (i + 2 < len(token) and token[i + 1] == "-"
+                    and c.isalpha() and token[i + 2].isalpha()):
+                out.extend(chr(b) for b in range(ord(c), ord(token[i + 2]) + 1))
+                i += 3
+                continue
+            if c.isalnum() or c in "-$#":
+                out.append(c)
+            elif c not in "?*":
+                return None
+            i += 1
+    return "".join(dict.fromkeys(out))
+
+
 @dataclass(frozen=True, slots=True)
 class YnNeed:
-    """A yes/no style question. ``choices`` is None when any key is allowed."""
+    """A yes/no style question. ``choices`` is None when any key is allowed.
+
+    Item prompts ("What do you want to eat? [de or ?*]") have ``choices``
+    None; ``letters`` reads the offered item letters from the prompt.
+    """
 
     id: int
     prompt: str
@@ -115,6 +182,13 @@ class YnNeed:
     default: int | None
     numeric: bool
     kind: Literal["yn"] = "yn"
+
+    @property
+    def letters(self) -> str | None:
+        """The item letters offered in the prompt's ``[...]``, if it has one."""
+        if self.choices is not None:
+            return None
+        return offered_letters(self.prompt)
 
 
 @dataclass(frozen=True, slots=True)
@@ -169,6 +243,11 @@ class MenuRow:
     color: Color
     icon: Cell | None
 
+    @property
+    def letter(self) -> str | None:
+        """The item letter shown before the row (``key`` as text), if any."""
+        return chr(self.key) if self.key is not None else None
+
 
 @dataclass(frozen=True, slots=True)
 class TextRow:
@@ -179,6 +258,93 @@ class TextRow:
 
 
 Row: TypeAlias = Union[MenuRow, TextRow]
+
+
+# ---------------------------------------------------------------- status
+
+Hunger: TypeAlias = Literal["Satiated", "Hungry", "Weak", "Fainting",
+                            "Fainted", "Starved"]
+Encumbrance: TypeAlias = Literal["Burdened", "Stressed", "Strained",
+                                 "Overtaxed", "Overloaded"]
+
+_HUNGER: Final[frozenset[str]] = frozenset(
+    ("Satiated", "Hungry", "Weak", "Fainting", "Fainted", "Starved"))
+_ENCUMBRANCE: Final[frozenset[str]] = frozenset(
+    ("Burdened", "Stressed", "Strained", "Overtaxed", "Overloaded"))
+
+
+def _int(text: str | None) -> int | None:
+    if text is None:
+        return None
+    try:
+        return int(text)
+    except ValueError:
+        return None
+
+
+@dataclass(frozen=True, slots=True)
+class Stats:
+    """Typed values read from the displayed status lines.
+
+    A field is None when the status lines do not show it: ``xl`` while
+    polymorphed (``hd`` is shown instead), ``depth`` on a level the game names
+    instead of numbering (``level`` then holds the name, such as
+    ``"Home 1"`` or ``"Fort Ludios"``), ``hunger`` when not hungry and
+    ``encumbrance`` when unencumbered.  ``strength`` stays text because the
+    game shows values such as ``"18/50"`` and ``"18/**"``.
+    """
+
+    hp: int | None
+    hp_max: int | None
+    pw: int | None
+    pw_max: int | None
+    ac: int | None
+    xl: int | None
+    hd: int | None
+    time: int | None
+    gold: int | None
+    depth: int | None
+    level: str | None
+    hunger: Hunger | None
+    encumbrance: Encumbrance | None
+    strength: str | None
+    dexterity: int | None
+    constitution: int | None
+    intelligence: int | None
+    wisdom: int | None
+    charisma: int | None
+    alignment: str | None
+    title: str | None
+
+    @classmethod
+    def parse(cls, status: Mapping[str, StatusValue]) -> Stats:
+        def t(name: str) -> str | None:
+            v = status.get(name)
+            return v.text.strip() if v is not None else None
+
+        level = t("dungeon-level")
+        depth = None
+        if level is not None and level.startswith("Dlvl:"):
+            depth = _int(level[5:])
+        gold = t("gold")
+        if gold is not None and ":" in gold:
+            gold = gold.split(":", 1)[1]
+        hunger = t("hunger")
+        enc = t("carrying-capacity")
+        return cls(
+            hp=_int(t("hitpoints")), hp_max=_int(t("hitpoints-max")),
+            pw=_int(t("power")), pw_max=_int(t("power-max")),
+            ac=_int(t("armor-class")), xl=_int(t("experience-level")),
+            hd=_int(t("HD")), time=_int(t("time")), gold=_int(gold),
+            depth=depth, level=level,
+            hunger=cast(Hunger, hunger) if hunger in _HUNGER else None,
+            encumbrance=cast(Encumbrance, enc) if enc in _ENCUMBRANCE else None,
+            strength=t("strength"), dexterity=_int(t("dexterity")),
+            constitution=_int(t("constitution")),
+            intelligence=_int(t("intelligence")), wisdom=_int(t("wisdom")),
+            charisma=_int(t("charisma")), alignment=t("alignment"),
+            title=t("title"),
+        )
 
 
 # ---------------------------------------------------------------- records
@@ -197,6 +363,7 @@ class Obs:
 
     seq: int
     cells: tuple[tuple[Cell, ...], ...]
+    facts: Mapping[tuple[int, int], Fact]
     cursor: tuple[int, int] | None
     status: Mapping[str, StatusValue]
     conditions: tuple[StatusValue, ...]
@@ -218,9 +385,30 @@ class Obs:
         return [(x, y) for y, row in enumerate(self.cells)
                 for x, c in enumerate(row) if c.char == char]
 
+    def fact(self, x: int, y: int) -> Fact:
+        """The display facts of one cell (``Fact(0)`` when it has none)."""
+        return self.facts.get((x, y), Fact(0))
+
+    def where(self, fact: Fact) -> list[tuple[int, int]]:
+        """Every ``(x, y)`` carrying ``fact``: ``obs.where(Fact.PET)``."""
+        return [xy for xy, f in sorted(self.facts.items(),
+                                       key=lambda kv: (kv[0][1], kv[0][0]))
+                if f & fact]
+
+    @property
+    def hero(self) -> tuple[int, int] | None:
+        """Where the hero is drawn, or None when the map does not show it."""
+        at = self.where(Fact.HERO)
+        return at[0] if at else None
+
     def status_text(self, name: str) -> str | None:
         v = self.status.get(name)
         return v.text if v is not None else None
+
+    @property
+    def stats(self) -> Stats:
+        """The status lines as typed values (``obs.stats.hp``, ``.hunger``)."""
+        return Stats.parse(self.status)
 
     def window(self, content: str) -> Window | None:
         for w in self.windows:
@@ -271,7 +459,9 @@ def parse_need(v: Mapping[str, Any] | None) -> Need | None:
     kind = v["kind"]
     i = int(v["id"])
     if kind in ("command", "key", "direction"):
-        return KeyNeed(i, kind, v.get("prompt"))
+        took = v.get("took_time")
+        return KeyNeed(i, kind, v.get("prompt"),
+                       bool(took) if took is not None else None)
     if kind == "position":
         return PositionNeed(i, v["prompt"], v["x0"], v["y0"], v["x1"], v["y1"])
     if kind == "yn":
@@ -308,10 +498,14 @@ def parse_obs(rec: JSON) -> Obs:
         if not (0 <= x < MAP_W and 0 <= y < MAP_H):
             raise WireError("map coordinate out of range: %r" % ((x, y),))
         grid[y][x] = pal[pid]
+    facts: dict[tuple[int, int], Fact] = {}
+    for x, y, bits in rec.get("flags", ()):
+        facts[(int(x), int(y))] = Fact(int(bits))
     cur = rec.get("cur")
     return Obs(
         seq=int(rec["seq"]),
         cells=tuple(tuple(row) for row in grid),
+        facts=facts,
         cursor=(int(cur[0]), int(cur[1])) if cur else None,
         status={k: _status(v) for k, v in rec["s"].items() if v is not None},
         conditions=tuple(_status(c) for c in rec["cond"]),
@@ -394,7 +588,8 @@ def _rebuild(rid: int, chunks: Mapping[int, str]) -> JSON:
     head: dict[str, Any] = {}
     status: dict[str, Any] = {}
     lists: dict[str, list[Any]] = {k: [] for k in
-                                   ("cond", "pal", "map", "msg", "hist", "win")}
+                                   ("cond", "pal", "map", "flag", "msg",
+                                    "hist", "win")}
     single: dict[str, Any] = {"cur": None, "need": None}
     texts: dict[tuple[str, Any, Any, str], list[tuple[int, str, bool]]] = {}
     for i in range(len(chunks)):
@@ -418,7 +613,7 @@ def _rebuild(rid: int, chunks: Mapping[int, str]) -> JSON:
         "v": head.get("v"), "ch": head.get("ch"), "type": "obs", "d": rid,
         "seq": head.get("seq"), "base": head.get("base"), "s": status,
         "cond": lists["cond"], "pal": lists["pal"], "map": lists["map"],
-        "cur": single["cur"], "msg": lists["msg"], "hist": lists["hist"],
+        "flags": lists["flag"], "cur": single["cur"], "msg": lists["msg"], "hist": lists["hist"],
         "windows": lists["win"], "need": single["need"],
     }
     for (kind, ev, wid, _f), slices in texts.items():

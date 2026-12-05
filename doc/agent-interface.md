@@ -140,6 +140,30 @@ Precedence follows the tty renderer's *displayed* result, not its reasons:
 Two different raw inputs that display identically must produce byte-identical
 public tuples. This is a P1 gate vector.
 
+### 2.4 Cell facts
+
+Beside the cell tuple, the map carries a small set of *display facts*: facts
+the display layer computes for every player from the glyph it draws, whatever
+the highlighting options. They are published as data so a client need not
+infer them from the `inverse` bit, which several of them share. The decision
+behind them (2026-12-05, recorded in `doc/nh-sdk/design.md`) reads "the
+player's view" loosely: a fact the display already computes may be published,
+a hidden fact never is.
+
+| Fact | Bit | Native source |
+|---|---|---|
+| hero | 1 | `MG_HERO` |
+| pet | 2 | `MG_PET` |
+| statue | 4 | `MG_STATUE` (a statue drawn with a monster letter) |
+| pile | 8 | `MG_OBJPILE` (more than one object stack) |
+| detected | 16 | `MG_DETECT` (a monster shown by detection, not sight) |
+
+No other glyph flag crosses the boundary: gender, ridden, corpse, black-and-
+white and accessibility reasons stay private. Whether a monster is peaceful is
+not a display fact and is available only through farlook. Facts describe a
+displayed cell; a blank cell never carries one. They do not change the cell
+tuple or palette identity, so section 2.3's gate vector still holds.
+
 ## 3. Profile and delivery policy
 
 The rendering profile is exactly `normal-ascii-color-v1`. The default delivery
@@ -154,6 +178,8 @@ Policy summary (details and per-row rationale in the manifest):
   false).
 * Primary/Rogue built-in ASCII symbols; color on; inverse on; pet and pile
   highlighting on with pet attribute inverse.
+* Interface tips off: a tip menu would otherwise replace the first travel or
+  farlook position prompt.
 * No custom symbols or colors, no Unicode glyph handlers, no tiles, no hidden
   background terrain layer, no permanent inventory, no mouse, no sound, no
   shell/suspend/pager/editor/mail/Lua user hooks, no alternate-meta
@@ -250,7 +276,11 @@ overflow. It never exposes the hidden suffix.
 ### 4.3 Status
 
 Only **enabled, displayed** fields are published, as normalized strings plus
-visible style. Native enablement logic is preserved:
+visible style. Normalization removes the leading and trailing spaces that
+`botl.c` adds for column alignment (`"Weak    "` is published as `"Weak"`,
+`"Dlvl:1 "` as `"Dlvl:1"`); a value that is only spaces, such as the hunger
+field when the hero is not hungry, is not published. Native enablement logic is
+preserved:
 
 ```
 BL_SCORE   -> showscore          BL_TIME -> time
@@ -336,10 +366,10 @@ compatible startup or restore readiness and before any player payload.
 
 ### 5.2 obs (player)
 
-Fields: `v, ch, type, d, seq, base, s, cond, pal, map, cur, msg, hist, windows, need`.
+Fields: `v, ch, type, d, seq, base, s, cond, pal, map, flags, cur, msg, hist, windows, need`.
 
 ```json
-{"v":1,"ch":"player","type":"obs","d":2,"seq":1,"base":null,"s":{"time":{"text":"42","color":"none","style":0},"hitpoints":{"text":"11","color":"none","style":0}},"cond":[{"text":"Blind","color":"none","style":0}],"pal":[[0," ","none",0,"none"],[1,"@","white",32,"none"],[2,".","gray",0,"none"]],"map":[[8,10,1],[8,11,2]],"cur":[8,11],"msg":[{"e":1,"text":"You hear someone counting money.","style":0}],"hist":[],"windows":[],"need":{"id":1,"kind":"command"}}
+{"v":1,"ch":"player","type":"obs","d":2,"seq":1,"base":null,"s":{"time":{"text":"42","color":"none","style":0},"hitpoints":{"text":"11","color":"none","style":0}},"cond":[{"text":"Blind","color":"none","style":0}],"pal":[[0," ","none",0,"none"],[1,"@","white",32,"none"],[2,".","gray",0,"none"]],"map":[[8,10,1],[8,11,2]],"flags":[[8,10,1]],"cur":[8,11],"msg":[{"e":1,"text":"You hear someone counting money.","style":0}],"hist":[],"windows":[],"need":{"id":1,"kind":"command"}}
 ```
 
 * `seq` versions durable presentation; the first `seq` is 1 and it increments
@@ -374,6 +404,9 @@ Fields: `v, ch, type, d, seq, base, s, cond, pal, map, cur, msg, hist, windows, 
   offset. Native column zero is unused and is never emitted, so a published
   `x` is always in `1..79` and a published `y` always in `0..20`. The cursor
   follows the same convention; a cursor outside those ranges is refused.
+* `flags` is an array of `[x,y,facts]` triples, row-major and sparse like
+  `map`: only displayed cells that carry at least one display fact appear, and
+  `facts` is the OR of the bits in section 2.4.
 * `cur` is `[x,y]` or `null`. Cursor removal is explicit.
 * `msg` is an ordered array of message/presentation events `{e,text,style}`.
   `e` is a presentation-derived event id, never an engine identifier.
@@ -383,7 +416,7 @@ Fields: `v, ch, type, d, seq, base, s, cond, pal, map, cur, msg, hist, windows, 
 * `need` is `null` at a final boundary or a tagged request (section 11.1).
 
 Every full observation carries the complete fixed field set
-`s, cond, pal, map, cur, msg, hist, windows, need`, in that order. An empty
+`s, cond, pal, map, flags, cur, msg, hist, windows, need`, in that order. An empty
 collection is present and empty (`"s":{}`, `"map":[]`), never omitted; a
 chunked full snapshot that enumerates no element of an array means that array
 is empty. `need:null` is legal in both the plain and the chunked form.
@@ -466,6 +499,7 @@ Enumerated part paths for v1 (no arbitrary JSON-pointer patch language):
 | `cond` | `{"p":"cond","val":{...}}` | one condition entry | array element, never split |
 | `pal` | `{"p":"pal","val":[...]}` | one palette definition | array element |
 | `map` | `{"p":"map","val":[x,y,id]}` | one map triple | array element |
+| `flag` | `{"p":"flag","val":[x,y,facts]}` | one cell-fact triple | array element |
 | `msg` | `{"p":"msg","val":{...}}` | one message event | array element |
 | `hist` | `{"p":"hist","val":{...}}` | one history event | array element |
 | `win` | `{"p":"win","val":{...}}` | one window descriptor | array element |
@@ -477,8 +511,8 @@ Header parts carry **only** `v`, `ch`, `type`, `seq`, and `base`. The logical
 record's own delivery counter is not a header part: it is `rid`, the delivery
 counter of the first chunk. Each physical chunk has its own `d`.
 
-Header scalars appear in part 0. `map`, `pal`, `msg`, `hist`, `cond`, `s`, and
-`win` arrays are split only *between* elements. Splits never cut a UTF-8
+Header scalars appear in part 0. `map`, `flag`, `pal`, `msg`, `hist`, `cond`,
+`s`, and `win` arrays are split only *between* elements. Splits never cut a UTF-8
 sequence or a scalar value ambiguously.
 
 ### 7.1 Long-text parts
@@ -645,6 +679,13 @@ Request common fields: `{id, kind}`. Types:
 
 * `command`, `key`, `direction` — optional displayed prompt; byte answers only
   in Phase 2. Direction is a context label, not direct engine mutation.
+  A `command` request at the command prompt proper (the read `parse()` makes)
+  also carries `took_time`: whether the previous command used game time,
+  from the engine's own flag (`svc.context.move`, accumulated over every move
+  of a multi-turn command) rather than the turn counter, which a Fast hero
+  can act without advancing. It is absent before the first command of a
+  process and on every other key request. David decided on 2026-12-05 that
+  this may be published, because a human can tell from the turn count.
 * `position` — displayed prompt and legal map bounds; answer byte or explicit
   position primitive only where the native `getpos` accepts it.
 * `yn` — prompt, visible choices (prefix before Escape; `null` for

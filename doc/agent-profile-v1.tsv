@@ -202,7 +202,7 @@ tile_width	always	-	unavailable-external	set_gameview	-	tiles disabled
 tiled_map	always	off (override)	unavailable-external	set_in_game	&iflags.wc_tiled_map	tiles disabled
 time	always	on (override)	locked-presentation	set_in_game	&flags.time	displayed game time on
 timed_delay	ifdef TIMED_DELAY	on	locked-presentation	set_in_game	&flags.nap	port never sleeps; value inert
-tips	always	on	locked-presentation	set_in_game	&flags.tips	compiled default pinned
+tips	always	off (override)	locked-presentation	set_in_game	&flags.tips	interface tips off: a tip menu would replace the first travel or farlook prompt
 tombstone	always	on	locked-presentation	set_in_game	&flags.tombstone	compiled default pinned
 toptenwin	always	off	locked-presentation	set_in_game	&iflags.toptenwin	compiled default pinned
 traps	always	(built-in default symbol set)	locked-presentation	set_in_config	-	trap symbol set pinned

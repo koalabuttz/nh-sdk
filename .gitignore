@@ -31,6 +31,7 @@ core
 # We generate makefiles by shell script
 **/Makefile
 !nhlua/**/Makefile
+!test/agent/Makefile
 
 # Win32-specific ignores
 Debug/
@@ -105,6 +106,10 @@ nethack-???-src.zip
 
 # NH-SDK working state (staged data, episodes, saves, transcripts)
 /.nhsdk/
+/test/agent/test_view
+/test/agent/test_menu
+/test/agent/test_protocol
+/test/agent/test_state
 __pycache__/
 *.egg-info/
 .mypy_cache/

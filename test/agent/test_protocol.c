@@ -722,6 +722,70 @@ test_commit_shape(void)
     }
 }
 
+/* ---- cell facts and the took-time flag (sections 2.4, 11.1) ---- */
+static void
+test_cell_facts_and_took_time(void)
+{
+    struct agent_need need;
+    struct agent_view v;
+    static char arr[4096];
+
+    build_view(4);
+    view.flags[0][1] = AG_CELL_HERO;
+    view.flags[0][3] = AG_CELL_PET | AG_CELL_PILE;
+    need_cmd(&need, 1);
+    need.took_time = AG_TIME_TOOK;
+    reset_io();
+    CHECK(agent_commit(&sess, &view, &need) == AG_OK);
+    /* sparse, row-major, between map and cur */
+    CHECK(strstr(outstr(), "\"map\":[[1,0,2],[2,0,1],[3,0,1],[4,0,1]],"
+                           "\"flags\":[[1,0,1],[3,0,10]],\"cur\":")
+          != NULL);
+    CHECK(strstr(outstr(), "{\"id\":1,\"kind\":\"command\","
+                           "\"took_time\":true}") != NULL);
+
+    need.took_time = AG_TIME_NONE;
+    reset_io();
+    CHECK(agent_commit(&sess, &view, &need) == AG_OK);
+    CHECK(strstr(outstr(), "\"took_time\":false") != NULL);
+
+    /* unknown (the zero value) publishes nothing, and no facts is [] */
+    build_view(4);
+    need_cmd(&need, 1);
+    reset_io();
+    CHECK(agent_commit(&sess, &view, &need) == AG_OK);
+    CHECK(strstr(outstr(), "took_time") == NULL);
+    CHECK(strstr(outstr(), "\"flags\":[]") != NULL);
+
+    /* the chunk path carries the same facts as flag parts */
+    view.flags[0][2] = AG_CELL_STATUE;
+    reset_io();
+    agent_session_init(&sess, rd, wr, &io);
+    sess.force_chunk = true;
+    CHECK(agent_commit(&sess, &view, &need) == AG_OK);
+    CHECK(collect_parts(outstr(), "flag", arr, sizeof arr));
+    CHECK(strcmp(arr, "[2,0,4]") == 0);
+    agent_session_init(&sess, rd, wr, &io);
+
+    /* fail closed, with no output: a fact on a blank cell, an unknown fact
+     * bit, and a took-time flag on anything but a command request */
+    v = view;
+    v.flags[5][5] = AG_CELL_PET;
+    reset_io();
+    CHECK(agent_commit(&sess, &v, &need) != AG_OK);
+    CHECK(io.outlen == 0);
+    v = view;
+    v.flags[0][1] = 0x20;
+    reset_io();
+    CHECK(agent_commit(&sess, &v, &need) != AG_OK);
+    CHECK(io.outlen == 0);
+    need.kind = AG_NEED_KEY;
+    need.took_time = AG_TIME_NONE;
+    reset_io();
+    CHECK(agent_commit(&sess, &view, &need) != AG_OK);
+    CHECK(io.outlen == 0);
+}
+
 /* ---- finding 1: two-phase acceptance ---- */
 static void
 test_two_phase_acceptance(void)
@@ -1646,6 +1710,31 @@ dump_vectors(void)
         fwrite(io.out, 1, io.outlen, stdout);
     }
 
+    /* cell facts and the took-time flag, plain and chunked, so schema_check
+     * sees real encoder output for both */
+    {
+        struct agent_need need3;
+
+        build_view(3);
+        view.flags[AG_MAP_MIN_Y][AG_MAP_MIN_X] = AG_CELL_HERO;
+        view.flags[AG_MAP_MIN_Y][AG_MAP_MIN_X + 1] = AG_CELL_PET
+                                                     | AG_CELL_DETECTED;
+        need_cmd(&need3, 1);
+        need3.took_time = AG_TIME_TOOK;
+        sess.force_chunk = false;
+        reset_io();
+        CHECK(agent_commit(&sess, &view, &need3) == AG_OK);
+        fwrite(io.out, 1, io.outlen, stdout);
+        reset_io();
+        sess.force_chunk = true;
+        /* a fresh session would reuse rid 1 for different content, which a
+         * whole-stream assembler rightly rejects */
+        sess.next_delivery = 40;
+        need3.took_time = AG_TIME_NONE;
+        CHECK(agent_commit(&sess, &view, &need3) == AG_OK);
+        fwrite(io.out, 1, io.outlen, stdout);
+    }
+
     /* a menu row's icon is the game's display glyph, so it needs the same
      * escaping; schema_check parses this line too */
     if (build_icon_page())
@@ -2337,6 +2426,7 @@ main(int argc, char **argv)
     test_escaping();
     test_hello_and_closed_once();
     test_commit_shape();
+    test_cell_facts_and_took_time();
     test_two_phase_acceptance();
     test_action_grammar();
     test_aux_strict();

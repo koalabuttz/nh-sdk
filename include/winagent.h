@@ -116,6 +116,11 @@ boolean agent_policy_option(int optidx, int req);
 void agent_policy_begin_trusted_init(void);
 void agent_policy_end_trusted_init(void);
 
+/* Called by moveloop_core() each time the hero's last action used a move
+ * (svc.context.move), so the next command request can say whether the
+ * previous command took game time.  Harmless outside agent mode. */
+void agent_note_time_passed(void);
+
 /* Command policy at dispatch.  A denied command is never invoked. */
 boolean agent_policy_command(int (*fn)(void));
 boolean agent_policy_command_flags(unsigned long cmdflags);
