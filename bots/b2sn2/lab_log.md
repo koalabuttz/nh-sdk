@@ -1,0 +1,14 @@
+# sn2 lab log
+- Life 1 (Valk): wrote lib.py (bfs/passable) + explore.py (autoexplore/fight/descend). ~14 runs.
+  - mypy --strict also applies to imported lib.py; 3 failed runs on type errors (INTERFACE-ish, cheap).
+  - MenuRow.key is an int (ord), not str; YnNeed.choices is None for "What do you want to eat? [d or ?*]" -> parse prompt. (INTERFACE, 1 run)
+  - Hero '@' covers '>' so BFS never "arrived" on stairs: stood on stairs ~100 turns. (SELF)
+  - Standing in doorway, diagonal move refused silently, hero stuck 800 turns (SELF; open door glyph | - indistinguishable from wall except color).
+  - "You don't have anything to eat" gives no prompt; my loop re-pressed e without time passing (SELF).
+  - DIED life 1 at Dlvl3, T~2485: starvation/prayer loop: prayed for Weak at T1777 (ok), prayed again repeatedly at Weak ~T2400 -> god angry, then death. No food: only 1 ration. (GAME + SELF)
+- Life 2 died Dlvl4 T2857: Fainted from hunger; prayed at T1703, again too soon. Explorer too slow (~700 turns/level) for 1 ration. (SELF/GAME). 'e' prompt also refused 's' as yn range.
+- Life 3 died Dlvl5 T2639 (XL5, HP 40 max) in a no-frontier/search phase; my script did not log the killer (SELF, added ring buffer of messages). Also SDK: after death, 'nhsdk run' gives ConnectionError traceback not a clear 'dead' message.
+- Life 4 died T46 Dlvl1: stepped on statue trap (statues display as monster letters), homunculus + giant ant; prayed at T46 (prayer timeout ~300 at start so prayer fails/anger) -> died. GAME knowledge gap: no prayer before ~T150-300. Ring buffer of messages worked, nice.
+- Life 5: 'Step into that vapor cloud?' prompt (harmless cloud drawn as # over map). My clear() cancelled it each loop => ~1700 turns stuck at a doorway, starved to Weak twice (SELF + INTERFACE: cloud glyph # is indistinguishable from corridor; no hint it is a region).
+- Life 5 died Dlvl5 T5163 XL6: Hungry-eat logic ate an OLD '%' pile item ('tainted', deathly sick) then ghoul paralysed me. GAME/SELF: only eat corpses I just killed; pray on FoodPois. Final life 6 gets that fix.
+- Life 6 (final, saved alive): Dlvl4 XL1 T~480, bones-level ghost ('Shadowhawk's ghost', drawn as blank) blocks corridor; can't hit it (AC -5). Ghost is shown as ' ' so adjacent_hostile misses it, and bfs steps into it with no time passing (SELF/INTERFACE: invisible-looking blocker). ~72 runs total.
