@@ -1,0 +1,175 @@
+"""What actions did: the message log and the action outcome record.
+
+These are raw-tier observations, not helpers.  They decide nothing; they keep
+what the game showed so a script can tell an action that worked from one the
+game refused without a word.
+
+* :class:`MessageLog` keeps every message shown, each with its own sequence
+  number.  Messages are not keyed by turn: many actions take no game time, so
+  several of them share one turn.
+* :class:`Outcome` compares the state before and after one action call (or a
+  span of calls between :meth:`Game.mark` and :meth:`Game.since`).
+"""
+
+from __future__ import annotations
+
+from collections import deque
+from dataclasses import dataclass
+from typing import Iterator
+
+from .wire import Need, Stats
+
+
+@dataclass(frozen=True, slots=True)
+class LogMessage:
+    """One message the game showed.
+
+    ``n`` is this message's sequence number in the log (0, 1, 2, ... in the
+    order shown); use it as a cursor.  ``turn`` is the turn counter on screen
+    when it appeared, kept as data: several messages, from several actions,
+    can share a turn.
+    """
+
+    n: int
+    text: str
+    turn: int | None
+
+
+class MessageLog:
+    """Every message the game showed while this ``Game`` was attached.
+
+    ``obs.messages`` holds only what is on screen at the latest prompt; this
+    keeps the ones in between (the hits before a death, the reason an action
+    was refused).  Read it with a cursor::
+
+        cur = game.log.cursor
+        game.keys("20s")
+        for m in game.log.since(cur):
+            print(m.n, m.turn, m.text)
+
+    Only the newest ``keep`` messages are kept; sequence numbers keep counting.
+    """
+
+    def __init__(self, keep: int = 10000) -> None:
+        self._items: deque[LogMessage] = deque(maxlen=keep)
+        self._next = 0
+
+    @property
+    def cursor(self) -> int:
+        """The sequence number the next message will get."""
+        return self._next
+
+    def since(self, cursor: int) -> list[LogMessage]:
+        """Messages with ``n >= cursor``, oldest first."""
+        return [m for m in self._items if m.n >= cursor]
+
+    def last(self, count: int = 10) -> list[LogMessage]:
+        """The newest ``count`` messages, oldest first."""
+        if count <= 0:
+            return []
+        return list(self._items)[-count:]
+
+    def add(self, text: str, turn: int | None) -> LogMessage:
+        m = LogMessage(self._next, text, turn)
+        self._next += 1
+        self._items.append(m)
+        return m
+
+    def __iter__(self) -> Iterator[LogMessage]:
+        return iter(list(self._items))
+
+    def __len__(self) -> int:
+        return len(self._items)
+
+
+@dataclass(frozen=True, slots=True)
+class Mark:
+    """A point to measure an :class:`Outcome` from (see ``Game.mark``)."""
+
+    stats: Stats
+    hero: tuple[int, int] | None
+    log_cursor: int
+    time_yes: int
+    time_no: int
+    actions: int
+
+
+@dataclass(frozen=True, slots=True)
+class Outcome:
+    """What an action call, or a span of calls, did.
+
+    It records evidence and decides nothing.  ``took_time`` is the game's own
+    answer to "did that use game time" (True if any command in the span did,
+    False if the game came back to the command prompt and none did, None if
+    it never came back to the command prompt).  ``quiet`` is the silent
+    no-op: no game time, no movement and no message.  A quiet outcome is a
+    strong hint that the game refused the action, not a diagnosis; read
+    ``messages`` and ``need`` for why.
+    """
+
+    before: Stats
+    after: Stats
+    hero_before: tuple[int, int] | None
+    hero_after: tuple[int, int] | None
+    took_time: bool | None
+    messages: tuple[LogMessage, ...]
+    need: Need | None
+    actions: int
+    closed: bool
+
+    @property
+    def moved(self) -> bool:
+        """The hero is drawn somewhere else than before."""
+        return (self.hero_before is not None and self.hero_after is not None
+                and self.hero_before != self.hero_after)
+
+    @property
+    def turns(self) -> int | None:
+        """How far the turn counter moved (None if it is not shown)."""
+        if self.before.time is None or self.after.time is None:
+            return None
+        return self.after.time - self.before.time
+
+    @property
+    def hp_change(self) -> int | None:
+        if self.before.hp is None or self.after.hp is None:
+            return None
+        return self.after.hp - self.before.hp
+
+    @property
+    def quiet(self) -> bool:
+        """Nothing observable happened: no time, no movement, no message."""
+        return (self.took_time is not True and not self.turns
+                and not self.moved and not self.messages and not self.closed)
+
+    @property
+    def text(self) -> str:
+        """The messages, one per line."""
+        return "\n".join(m.text for m in self.messages)
+
+    def __str__(self) -> str:
+        parts = ["took_time=%s" % self.took_time]
+        if self.turns:
+            parts.append("turns=%+d" % self.turns)
+        if self.moved:
+            parts.append("moved %s->%s" % (self.hero_before, self.hero_after))
+        if self.hp_change:
+            parts.append("hp %+d" % self.hp_change)
+        if self.closed:
+            parts.append("closed")
+        else:
+            parts.append("now %s" % (self.need.kind if self.need else None))
+        if self.quiet:
+            parts.append("QUIET")
+        line = " ".join(parts)
+        return line + "".join("\n  | " + m.text for m in self.messages)
+
+
+class RunawayLoop(BaseException):
+    """A run sent too many actions in a row without any game time passing.
+
+    ``nhsdk run`` sets the bound (``--max-idle``, 500 by default).  Once
+    raised, every later action raises it again, so a loop cannot spin on it.
+    It derives from ``BaseException`` so ``except Exception`` does not swallow
+    it.
+    """

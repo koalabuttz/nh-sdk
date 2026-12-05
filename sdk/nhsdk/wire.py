@@ -131,9 +131,47 @@ class PositionNeed:
     kind: Literal["position"] = "position"
 
 
+def offered_letters(prompt: str) -> str | None:
+    """The item letters an item prompt offers, from its ``[...]`` suffix.
+
+    ``"What do you want to eat? [de or ?*]"`` gives ``"de"``, and ``"[a-c or
+    ?*]"`` gives ``"abc"``.  ``-`` (bare hands, for example) and ``$`` are
+    kept; the ``?`` and ``*`` list keys are not.  None when the prompt shows
+    no such list.
+    """
+    end = prompt.rfind("]")
+    start = prompt.rfind("[", 0, end)
+    if start < 0 or end < 0:
+        return None
+    inner = prompt[start + 1:end]
+    head = inner.split(" or ", 1)[0] if " or " in inner else inner
+    if head.strip() in ("?*", "*", "?"):
+        return ""
+    out: list[str] = []
+    for token in head.split():
+        i = 0
+        while i < len(token):
+            c = token[i]
+            if (i + 2 < len(token) and token[i + 1] == "-"
+                    and c.isalpha() and token[i + 2].isalpha()):
+                out.extend(chr(b) for b in range(ord(c), ord(token[i + 2]) + 1))
+                i += 3
+                continue
+            if c.isalnum() or c in "-$#":
+                out.append(c)
+            elif c not in "?*":
+                return None
+            i += 1
+    return "".join(dict.fromkeys(out))
+
+
 @dataclass(frozen=True, slots=True)
 class YnNeed:
-    """A yes/no style question. ``choices`` is None when any key is allowed."""
+    """A yes/no style question. ``choices`` is None when any key is allowed.
+
+    Item prompts ("What do you want to eat? [de or ?*]") have ``choices``
+    None; ``letters`` reads the offered item letters from the prompt.
+    """
 
     id: int
     prompt: str
@@ -141,6 +179,13 @@ class YnNeed:
     default: int | None
     numeric: bool
     kind: Literal["yn"] = "yn"
+
+    @property
+    def letters(self) -> str | None:
+        """The item letters offered in the prompt's ``[...]``, if it has one."""
+        if self.choices is not None:
+            return None
+        return offered_letters(self.prompt)
 
 
 @dataclass(frozen=True, slots=True)

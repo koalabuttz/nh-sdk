@@ -8,17 +8,22 @@ the player again, so a script always acts on a fresh, complete snapshot.
 
 from __future__ import annotations
 
+import functools
 from pathlib import Path
 from types import TracebackType
-from typing import IO, Iterable, Sequence
+from typing import IO, Callable, Concatenate, Iterable, ParamSpec, Sequence, TypeVar
 
 from .paths import Layout, layout
+from .record import LogMessage, Mark, MessageLog, Outcome, RunawayLoop
 from .transport import LauncherTransport, SocketTransport, Transport
 from .wire import (
     JSON, AckNeed, Closed, Hello, Invalid, KeyNeed, LineNeed, MenuNeed,
-    MenuRow, Need, Obs, Page, PositionNeed, Row, TextRow, WireError, YnNeed,
-    parse_record,
+    MenuRow, Need, Obs, Page, PositionNeed, Row, Stats, TextRow, WireError,
+    YnNeed, parse_record,
 )
+
+P = ParamSpec("P")
+R = TypeVar("R")
 
 ESC = 27
 DEFAULT_TIMEOUT = 60.0
@@ -122,14 +127,58 @@ def key_byte(key: str | int) -> int:
     return b
 
 
+def _recorded(fn: Callable[Concatenate[Game, P], R]) -> Callable[Concatenate[Game, P], R]:
+    """Record ``game.last`` for the outermost action call."""
+
+    @functools.wraps(fn)
+    def wrapper(self: Game, /, *args: P.args, **kwargs: P.kwargs) -> R:
+        outer = self._depth == 0
+        if outer:
+            self._span = self.mark()
+        self._depth += 1
+        try:
+            return fn(self, *args, **kwargs)
+        finally:
+            self._depth -= 1
+            if outer and self._span is not None:
+                self.last = self.since(self._span)
+                self._span = None
+
+    return wrapper
+
+
 class Game:
-    def __init__(self, transport: Transport, timeout: float = DEFAULT_TIMEOUT) -> None:
+    """A live game.  Every action blocks until the game waits on the player.
+
+    Besides the latest snapshot (``obs``) a game keeps what happened in
+    between: ``log`` holds every message shown, ``last`` is the
+    :class:`Outcome` of the most recent action call, and ``mark()`` with
+    ``since()`` measures any span of calls.
+
+    ``max_idle`` bounds runaway loops: once that many actions in a row pass
+    no game time, the next action raises :class:`RunawayLoop` (``nhsdk run``
+    sets 500).  None means no bound.
+    """
+
+    def __init__(self, transport: Transport, timeout: float = DEFAULT_TIMEOUT,
+                 max_idle: int | None = None) -> None:
         self._t = transport
         self.timeout = timeout
+        self.max_idle = max_idle
         self.hello: Hello | None = None
         self._obs: Obs | None = None
         self._closed = False
         self._pages: dict[tuple[int, str], list[Row]] = {}
+        self.log = MessageLog()
+        self.last: Outcome | None = None
+        self._seen_e = 0
+        self._time_yes = 0
+        self._time_no = 0
+        self._actions = 0
+        self._idle = 0
+        self._runaway = False
+        self._depth = 0
+        self._span: Mark | None = None
         self._wait()
 
     # ------------------------------------------------------------ opening
@@ -138,17 +187,20 @@ class Game:
     def launch(cls, *, lay: Layout | None = None, save_out: Path | None = None,
                restore_in: Path | None = None,
                transcript: IO[str] | None = None,
-               timeout: float = DEFAULT_TIMEOUT) -> Game:
+               timeout: float = DEFAULT_TIMEOUT,
+               max_idle: int | None = None) -> Game:
         """Start a fresh episode owned by this process."""
         t = LauncherTransport(lay or layout(), save_out=save_out,
                               restore_in=restore_in, transcript=transcript)
-        return cls(t, timeout)
+        return cls(t, timeout, max_idle)
 
     @classmethod
     def connect(cls, bot: str, *, lay: Layout | None = None,
-                timeout: float = DEFAULT_TIMEOUT) -> Game:
+                timeout: float = DEFAULT_TIMEOUT,
+                max_idle: int | None = None) -> Game:
         """Attach to the running session for ``bot`` (see ``nhsdk start``)."""
-        return cls(SocketTransport((lay or layout()).socket(bot)), timeout)
+        return cls(SocketTransport((lay or layout()).socket(bot)), timeout,
+                   max_idle)
 
     def close(self) -> None:
         """Detach. For a launched game this ends the episode."""
@@ -178,6 +230,36 @@ class Game:
     def need(self) -> Need | None:
         """What the game is waiting for, or None once it has closed."""
         return None if self._closed or self._obs is None else self._obs.need
+
+    @property
+    def at_command(self) -> bool:
+        """The game is waiting for a command at the ordinary command prompt."""
+        need = self.need
+        return isinstance(need, KeyNeed) and need.kind == "command"
+
+    def mark(self) -> Mark:
+        """Remember the present, to measure an :class:`Outcome` from later."""
+        o = self._obs
+        return Mark(stats=o.stats if o is not None else Stats.parse({}),
+                    hero=o.hero if o is not None else None,
+                    log_cursor=self.log.cursor, time_yes=self._time_yes,
+                    time_no=self._time_no, actions=self._actions)
+
+    def since(self, mark: Mark) -> Outcome:
+        """What happened between ``mark`` and now."""
+        o = self._obs
+        after = o.stats if o is not None else Stats.parse({})
+        took: bool | None = None
+        if self._time_yes > mark.time_yes:
+            took = True
+        elif self._time_no > mark.time_no:
+            took = False
+        return Outcome(before=mark.stats, after=after, hero_before=mark.hero,
+                       hero_after=o.hero if o is not None else None,
+                       took_time=took,
+                       messages=tuple(self.log.since(mark.log_cursor)),
+                       need=self.need, actions=self._actions - mark.actions,
+                       closed=self._closed)
 
     def pages(self) -> list[Row]:
         """All rows of the menu or text the current request shows.
@@ -254,36 +336,77 @@ class Game:
 
     # ------------------------------------------------------------ actions
 
+    @_recorded
     def act(self, action: JSON) -> Obs:
         """Send one raw wire action for the current request (section 11.2)."""
         need = self._require()
+        if self._runaway or (self.max_idle is not None
+                             and self._idle >= self.max_idle):
+            self._runaway = True
+            raise RunawayLoop(
+                "%d actions in a row passed no game time; stopping the run. "
+                "Last messages: %s" % (self._idle, " / ".join(
+                    m.text for m in self.log.last(5)) or "(none)"))
+        before = self._obs.stats.time if self._obs is not None else None
+        yes = self._time_yes
         self._t.send({"v": 1, "type": "act", "id": need.id, "action": action})
-        while True:
-            rec = self._recv()
-            if isinstance(rec, Invalid):
-                raise InvalidAction(rec.code, action)
-            if isinstance(rec, Obs):
-                self._wait(first=rec)
-                return self.obs
-            if isinstance(rec, Closed):
-                return self.obs
+        self._actions += 1
+        try:
+            while True:
+                rec = self._recv()
+                if isinstance(rec, Invalid):
+                    raise InvalidAction(rec.code, action)
+                if isinstance(rec, Obs):
+                    self._wait(first=rec)
+                    return self.obs
+                if isinstance(rec, Closed):
+                    return self.obs
+        finally:
+            after = self._obs.stats.time if self._obs is not None else None
+            if self._time_yes > yes or (before is not None and after is not None
+                                        and after != before):
+                self._idle = 0
+            else:
+                self._idle += 1
 
+    @_recorded
     def press(self, key: str | int) -> Obs:
-        """Press one key: a command, a direction, a yes/no answer, or Escape."""
+        """Press one key: a command, a direction, a yes/no answer, or Escape.
+
+        The key answers whatever the game is asking.  At a yes/no prompt it is
+        the answer, so a ``y`` meant as a diagonal move says yes to a
+        "Really attack?" that opened unexpectedly.  Check ``game.need``, or
+        use ``keys(..., stop_at_prompt=True)``.
+        """
         need = self._require()
         b = key_byte(key)
         if isinstance(need, YnNeed):
             return self.act({"yn": b})
         return self.act({"key": b})
 
-    def keys(self, keys: str | Iterable[str | int]) -> Obs:
-        """Press several keys in order, each answering whatever is asked next."""
+    @_recorded
+    def keys(self, keys: str | Iterable[str | int],
+             stop_at_prompt: bool = False) -> Obs:
+        """Press several keys in order, each answering whatever is asked next.
+
+        With ``stop_at_prompt=True`` the call stops, without sending, before a
+        key would go to a yes/no, menu, line, position or ``--More--``
+        request that opened during the call, so ``keys("yyyy",
+        stop_at_prompt=True)`` walks but never says yes to a surprise
+        question.  ``game.last.need`` shows where it stopped.
+        """
+        first = True
         for k in keys:
             if self.closed:
                 break
+            if (stop_at_prompt and not first
+                    and not isinstance(self.need, KeyNeed)):
+                break
             self.press(k)
+            first = False
         return self.obs
 
+    @_recorded
     def type(self, text: str) -> Obs:
         """Answer a line or extended-command prompt."""
         need = self._require()
@@ -291,21 +414,41 @@ class Game:
             raise InvalidAction("kind", {"text": text})
         return self.act({"text": text})
 
+    @_recorded
     def count(self, key: str | int, n: int) -> Obs:
-        """Answer a counted yes/no prompt (for example how many to drop)."""
-        return self.act({"yn": key_byte(key), "count": n})
+        """Do something ``n`` times, or answer a counted prompt.
 
+        At the command prompt this is the game's count prefix:
+        ``game.count("s", 20)`` types ``20s`` and searches up to 20 turns;
+        the game stops early when something interrupts it (``game.last``
+        says what).  At a yes/no prompt that offers a count, such as how
+        many to drop, it answers with that count.
+        """
+        need = self._require()
+        if isinstance(need, YnNeed):
+            return self.act({"yn": key_byte(key), "count": n})
+        if isinstance(need, KeyNeed) and need.kind == "command":
+            if n < 1:
+                raise ValueError("a count is at least 1: %r" % n)
+            k = chr(key_byte(key))
+            return self.keys(str(n) + k)
+        raise InvalidAction("kind", {"count": n})
+
+    @_recorded
     def select(self, rows: Iterable[MenuRow | int | str] | str,
                count: int = -1) -> Obs:
         """Commit the final selection for the current menu. ``[]`` selects nothing.
 
         Name each row by the row itself, its row id, its item letter
         (``"a"``), or its text (``"Valkyrie"``, ``"no, just start play"``); a
-        single string names one row.  Text is case-insensitive and ignores a
+        single string names one row.  At an item prompt such as "What do you
+        want to eat? [de or ?*]" pass one offered letter (``need.letters``).  Text is case-insensitive and ignores a
         leading article.  Each name must pick exactly one selectable row, or
         :class:`ChoiceError` lists the rows and nothing is sent.
         """
         need = self._require()
+        if isinstance(need, YnNeed) and need.letters is not None:
+            return self._select_letter(need, rows)
         if not isinstance(need, MenuNeed):
             raise InvalidAction("kind", {"menu": None})
         menu = self.menu_rows()
@@ -313,15 +456,33 @@ class Game:
         ids = [pick_row(menu, w).r for w in wants]
         return self.act({"menu": need.menu, "commit": [[r, count] for r in ids]})
 
+    def _select_letter(self, need: YnNeed,
+                       rows: Iterable[MenuRow | int | str] | str) -> Obs:
+        """``select`` at an item prompt: one offered letter, pressed."""
+        wants = [rows] if isinstance(rows, str) else list(rows)
+        offered = need.letters or ""
+        listed = ["%s" % c for c in offered]
+        if len(wants) != 1 or not isinstance(wants[0], str) or len(wants[0]) != 1:
+            raise ChoiceError(
+                "an item prompt takes one item letter (it shows no item "
+                "names; 'i' lists the inventory, '?' the candidates)", listed)
+        if wants[0] not in offered:
+            raise ChoiceError("%r is not offered by %r" % (wants[0], need.prompt),
+                              listed)
+        return self.press(wants[0])
+
+    @_recorded
     def position(self, x: int, y: int) -> Obs:
         """Answer a position request with a map square."""
         return self.act({"position": [x, y], "mod": 0})
 
+    @_recorded
     def ack(self) -> Obs:
         """Acknowledge a text display (``--More--``, a text window)."""
         self.pages()
         return self.act({"ack": True})
 
+    @_recorded
     def cancel(self) -> Obs:
         """Escape out of the current menu, line or prompt."""
         need = self._require()
@@ -349,6 +510,20 @@ class Game:
             self.hello = rec
         return rec if rec is not None else self._recv()
 
+    def _observe(self, o: Obs) -> None:
+        """Keep the messages and the time-taken answer of every snapshot."""
+        turn = o.stats.time
+        for m in o.messages:
+            if m.e > self._seen_e:
+                self._seen_e = m.e
+                self.log.add(m.text, turn)
+        need = o.need
+        if isinstance(need, KeyNeed) and need.took_time is not None:
+            if need.took_time:
+                self._time_yes += 1
+            else:
+                self._time_no += 1
+
     def _wait(self, first: Obs | None = None) -> None:
         """Read until the game waits on the player or the episode closes."""
         rec: Hello | Obs | Page | Invalid | Closed | None = first
@@ -357,6 +532,7 @@ class Game:
                 rec = self._recv()
             if isinstance(rec, Obs):
                 self._obs = rec
+                self._observe(rec)
                 if rec.need is not None:
                     return
             elif isinstance(rec, Closed):
@@ -365,4 +541,5 @@ class Game:
 
 
 __all__ = ["Game", "GameOver", "InvalidAction", "ChoiceError", "pick_row",
-           "key_byte", "ESC", "TextRow"]
+           "key_byte", "ESC", "TextRow", "LogMessage", "Mark", "MessageLog",
+           "Outcome", "RunawayLoop"]
