@@ -1010,6 +1010,8 @@ u_init_misc(void)
 #else
     (void) time(&ubirthday);
 #endif
+    if (fixed_seed()) /* shop prices and names depend on the birthday */
+        ubirthday = fixed_birthday();
 
     /*
      *  For now, everyone starts out with a night vision range of 1 and

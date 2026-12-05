@@ -59,6 +59,16 @@ Privileged evaluator control (seeds, outcomes, saves, metrics, reset) is **not**
 a third `ch` value and is not reachable on this interface. It lives on a
 separate descriptor owned only by the trusted supervisor.
 
+Seeds are implemented this way. The launcher's `--seed N` (a decimal number
+below 2^64) sets `AG_HS_F_SEEDED` and `seed` in the bootstrap handshake
+(version 2, `win/agent/agent_handshake.h`); the worker refuses unknown flags
+and a seed without the flag. A seeded episode derives every seeding of its
+generators from the seed and plays on a fixed calendar day (`src/rnd.c`,
+`src/calendar.c`). The launcher records the seed in the save's provenance
+record, so a restore stays seeded without being told, and a different
+`--seed` cannot be forced onto it. Neither `hello` nor any player record
+carries the seed.
+
 The agent is untrusted. It receives only the projection defined here. It never
 receives engine objects, raw glyph ids, tile or species indices, background-map
 layers, native menu identifiers, RNG state, seeds, PIDs, or diagnostic text.

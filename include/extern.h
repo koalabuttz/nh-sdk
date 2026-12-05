@@ -315,6 +315,7 @@ extern int phase_of_the_moon(void);
 extern boolean friday_13th(void);
 extern int night(void);
 extern int midnight(void);
+extern time_t fixed_birthday(void);
 
 /* ### cfgfiles.c ### */
 
@@ -2812,8 +2813,12 @@ extern int rnd(int);
 extern int d(int, int);
 extern int rne(int);
 extern int rnz(int);
+extern void set_fixed_seed(uint64_t);
+extern boolean fixed_seed(void);
+extern unsigned long derived_seed(int, long, long);
 extern void init_random(int(*fn)(int));
 extern void reseed_random(int(*fn)(int));
+extern void reseed_rngs(int);
 extern void shuffle_int_array(int *, int) NONNULLARG1;
 
 /* ### role.c ### */
