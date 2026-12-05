@@ -28,3 +28,24 @@ Entries are dated. "Played" means seen in a live game through NH-SDK.
   (`src/display.c`, glyph flags; `win/agent/winagent.c`, `agent_cell_facts`).
   If you see a statue or a pile, check this and replace "source" with
   "played".
+
+## Death and quitting (played 2026-12-05, seed 42, Archeologist)
+
+- After "You die..." the game asks, in order: "Do you want your possessions
+  identified?", "Do you want to see what you had when you died?", "... your
+  attributes?", "... an account of creatures vanquished?", "... your conduct
+  and achievements?", "... the dungeon overview?" (each `ynq`). Then an empty
+  text window, then one text window with the tombstone and "Goodbye".
+  Answering `q` to a question skips the rest of the questions and the
+  tombstone too: with `q` at the first question nothing more was shown, so
+  the cause of death was lost. Answer `n` to skip one question.
+- The tombstone is the only place the game names the cause of death
+  ("killed by falling down a mine shaft"). Since 2026-12-05 the SDK
+  puts it in `game.log` and `game.ending`, and `nhsdk run` and `nhsdk state`
+  print it.
+- An Archeologist that digs down through a hole with a few hit points left
+  can die from the fall itself ("killed by falling down a mine shaft").
+- `#quit` asks "Really quit without saving?", the same questions without the
+  tombstone, then a text window: "Sayonara Agent the Samurai...", "You quit
+  in The Dungeons of Doom on dungeon level 1 with 0 points, ...".
+

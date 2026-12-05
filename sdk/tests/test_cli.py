@@ -46,6 +46,29 @@ def test_final_messages_reads_the_last_episode(tmp_path: Path) -> None:
     assert final_messages(lay, "nobody") == []
 
 
+def test_final_messages_include_the_ending(tmp_path: Path) -> None:
+    lay = Layout(tmp_path)
+    t = tmp_path / ".nhsdk" / "bots" / "b2" / "transcript.jsonl"
+    t.parent.mkdir(parents=True)
+
+    def page(content: str, lines: list[str]) -> str:
+        rec = {"v": 1, "ch": "control", "type": "page", "content": content,
+               "page": 0, "pages": 1,
+               "rows": [{"text": x, "style": 0} for x in lines]}
+        return "< " + json.dumps(rec) + "\n"
+
+    hello = '< {"v":1,"ch":"control","type":"hello","d":1,"profile":"p","policy":"q"}\n'
+    t.write_text(hello + _obs(1, [(1, "You die...")])
+                 + page("c3", ["Str:16 Dex:12"])          # an answered question
+                 + page("c4", ["      |  Agent   |", "      |  0 Au    |",
+                               "      | killed by|", "      | a jackal |",
+                               "", "Goodbye Agent the Valkyrie..."])
+                 + '< {"v":1,"ch":"control","type":"closed"}\n')
+    assert final_messages(lay, "b2") == [
+        "You die...", "Tombstone: Agent, 0 Au, killed by a jackal",
+        "Goodbye Agent the Valkyrie..."]
+
+
 def test_waiting_line_names_the_answer() -> None:
     assert "took NO time" in waiting_line(KeyNeed(1, "command", None, False), False)
     item = YnNeed(2, "What do you want to eat? [de or ?*]", None, None, False)

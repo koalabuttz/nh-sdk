@@ -133,7 +133,11 @@ Build: `nhsdk build`, or by hand as in `test/agent/README.md`.
   which was 28 to 73% of command actions in the second play batch. The
   session's messages go into a `MessageLog` numbered by sequence, not by
   turn, because many actions take no turn and one turn can print many
-  messages (RS-SDK learned the same, commit 87c2f6fd).
+  messages (RS-SDK learned the same, commit 87c2f6fd). When an episode ends,
+  the last text window acknowledged (the tombstone and "Goodbye", or the
+  quit summary) is added as plain lines and kept in `game.ending`, because
+  most characters die and that window is the only place the game names the
+  cause.
 - `helpers.py`: the helper tier (below).
 - `cli.py`: `nhsdk build | new | start | state | check | run | stop |
   bug-report`. `run` stops a script after 500 actions in a row that pass no
@@ -201,6 +205,4 @@ refusals.
 - Only one controller per session, and `nhsdk state` takes control while it
   reads. An observe-only connection would let a person watch a script.
 - No interactive `nhsdk keys` or REPL for driving a game by hand yet.
-- The message log holds what the game prints as messages. Text that the game
-  shows only in a window at the end (the tombstone, "Goodbye") is not in it.
 - The knowledge base is small: character creation, prayer, combat, interface.

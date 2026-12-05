@@ -26,9 +26,12 @@ from pathlib import Path
 
 from .game import Game, GameOver
 from .paths import Layout, layout
-from .record import RunawayLoop
+from .record import RunawayLoop, ending_lines
 from .session import has_save, recorded_seed, runtime_dir
-from .wire import AckNeed, ChunkAssembler, KeyNeed, Obs, WireError, YnNeed, parse_record
+from .wire import (
+    AckNeed, ChunkAssembler, Closed, KeyNeed, Obs, Page, WireError, YnNeed,
+    parse_record,
+)
 
 DEFAULT_MAX_IDLE = 500
 
@@ -180,6 +183,9 @@ def final_messages(lay: Layout, bot: str, count: int = 15) -> list[str]:
             recs.append(rec)
     seen: set[int] = set()
     texts: list[str] = []
+    windows: dict[str, list[str]] = {}   # text pages since the command prompt
+    order: list[str] = []
+    closed = False
     asm = ChunkAssembler()
     for rec in recs:
         try:
@@ -197,6 +203,20 @@ def final_messages(lay: Layout, bot: str, count: int = 15) -> list[str]:
                     if m.e not in seen:
                         seen.add(m.e)
                         texts.append(m.text)
+                need = parsed.need
+                if isinstance(need, KeyNeed) and need.kind == "command":
+                    windows, order = {}, []
+            elif isinstance(parsed, Page):
+                if parsed.content not in windows:
+                    order.append(parsed.content)
+                windows.setdefault(parsed.content, []).extend(
+                    r.text for r in parsed.rows)
+            elif isinstance(parsed, Closed):
+                closed = True
+    if closed:
+        shown = ["\n".join(windows[c]) for c in order
+                 if "\n".join(windows[c]).strip()]
+        texts += ending_lines(shown[-1:])
     return texts[-count:]
 
 
@@ -217,9 +237,13 @@ def cmd_state(lay: Layout, args: argparse.Namespace) -> int:
     except ConnectionError:
         return _no_session(lay, args.bot)
     with g:
-        if g.closed:
-            print("(the episode has closed)")
         print(g.screen())
+        if g.closed:
+            last = final_messages(lay, args.bot)
+            if last:
+                print("The episode has closed. Its final messages:")
+                for t in last:
+                    print("  | " + t)
     return 0
 
 

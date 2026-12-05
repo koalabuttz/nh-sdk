@@ -95,7 +95,12 @@ class Session:
                 rec = self.game.recv(timeout=10 ** 9)
                 with self.lock:
                     if rec is None:
+                        # The launcher's stream ended without a closing
+                        # record; note the end in the transcript too.
                         rec = {"v": 1, "ch": "control", "type": "closed"}
+                        self.transcript.write("< %s\n" % json.dumps(
+                            rec, separators=(",", ":")))
+                        self.transcript.flush()
                     t = rec.get("type")
                     if t == "hello":
                         self.hello = rec
@@ -163,7 +168,12 @@ class Session:
             if self.hello is not None:
                 self._send(self.hello)
             if self.last_obs is not None:
-                self._send(self.last_obs)
+                if self.done.is_set():
+                    # The episode is over: show its last screen, but as
+                    # waiting on nothing, so the client reads on to closed.
+                    self._send(dict(self.last_obs, need=None))
+                else:
+                    self._send(self.last_obs)
             if self.done.is_set():
                 self._send({"v": 1, "ch": "control", "type": "closed"})
         threading.Thread(target=self.pump_client, args=(conn,), daemon=True).start()

@@ -106,7 +106,8 @@ print many messages and many actions take no turn.
 ### Reading the screen
 
 - `game.screen()`: messages, the map with a column ruler and row numbers,
-  status, and what the game is waiting for, as text.
+  status, any text window the game is waiting on, and what the game is
+  waiting for, as text.
 - `game.obs.stats`: the status lines as typed values: `hp`, `hp_max`, `pw`,
   `pw_max`, `ac`, `xl`, `time`, `gold`, `depth` (from `Dlvl:N`), `level`,
   `hunger` (`"Hungry"`, `"Weak"` ... or None), `encumbrance`, `strength`
@@ -167,8 +168,13 @@ into view, a door, a message. `stopped` is not failure; look at
 - `nhsdk stop BOT` saves the game (`S`) and ends the session. It must be at a
   command prompt. `nhsdk stop BOT --abandon` ends it without saving.
 - Restoring removes the save: a character has one life, as in NetHack. When
-  the hero dies the episode closes, `nhsdk run` prints the last messages, and
-  the next `nhsdk start` makes a new character.
+  the hero dies the game asks a few questions ("Do you want your possessions
+  identified?" and so on; answer `n`, because `q` also skips the tombstone),
+  then shows the tombstone and "Goodbye" in a text window. Once that is
+  acknowledged the episode closes. Its words go into `game.log` and
+  `game.ending` ("Tombstone: Agent, 0 Au, killed by a jackal", "You died in
+  ..."), `nhsdk run` and `nhsdk state` print them, and the next
+  `nhsdk start` makes a new character.
 - Only one script controls a bot at a time. A new connection (including
   `nhsdk state`) takes over from the previous one.
 - `nhsdk run` stops a script that sends 500 actions in a row without any game
