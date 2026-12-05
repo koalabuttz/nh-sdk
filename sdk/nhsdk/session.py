@@ -1,0 +1,190 @@
+"""A long-lived game session for one bot.
+
+The session owns the launcher (and so the game) and listens on a Unix
+socket.  Scripts attach with ``Game.connect(bot)``, act, and detach; the game
+keeps waiting at the same prompt in between, which is what lets an agent
+alternate between looking, writing code and running it.
+
+Only one script controls the game at a time: a new connection replaces the
+previous one.  On connect the session replays the handshake and the latest
+snapshot, so the new controller starts from exactly what is on screen.
+
+Saved games: if ``.nhsdk/bots/<bot>/save`` holds a save, the session restores
+it and removes it (NetHack has one life per character).  When the player saves
+with ``S``, the launcher writes the new save there.
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import shutil
+import signal
+import socket
+import sys
+import threading
+import time
+from pathlib import Path
+from typing import IO
+
+from .paths import Layout, layout
+from .transport import LauncherTransport
+from .wire import JSON
+
+ALLOWED_FROM_CLIENT = frozenset({"act", "get_page"})
+
+
+def runtime_dir(lay: Layout, bot: str) -> Path:
+    return lay.state / "bots" / bot
+
+
+def has_save(lay: Layout, bot: str) -> bool:
+    d = runtime_dir(lay, bot) / "save"
+    return d.is_dir() and any(p.name != "META" and not p.name.startswith(".")
+                              for p in d.iterdir())
+
+
+class Session:
+    def __init__(self, lay: Layout, bot: str) -> None:
+        self.lay = lay
+        self.bot = bot
+        rt = runtime_dir(lay, bot)
+        rt.mkdir(parents=True, exist_ok=True)
+        save = rt / "save"
+        restore: Path | None = None
+        if has_save(lay, bot):
+            restore = rt / "restoring"
+            shutil.rmtree(restore, ignore_errors=True)
+            save.rename(restore)
+        self.transcript: IO[str] = open(rt / "transcript.jsonl", "a")
+        self.game = LauncherTransport(lay, save_out=save, restore_in=restore,
+                                      transcript=self.transcript)
+        self.lock = threading.Lock()
+        self.hello: JSON | None = None
+        self.last_obs: JSON | None = None
+        self.client: socket.socket | None = None
+        self.restore = restore
+        self.done = threading.Event()
+
+    # -- game -> client ------------------------------------------------
+
+    def pump_game(self) -> None:
+        try:
+            while True:
+                rec = self.game.recv(timeout=10 ** 9)
+                with self.lock:
+                    if rec is None:
+                        rec = {"v": 1, "ch": "control", "type": "closed"}
+                    t = rec.get("type")
+                    if t == "hello":
+                        self.hello = rec
+                        if self.restore is not None:
+                            # The save is now live in the episode: one life.
+                            shutil.rmtree(self.restore, ignore_errors=True)
+                            self.restore = None
+                    elif t == "obs":
+                        self.last_obs = rec
+                    self._send(rec)
+                    if t == "closed":
+                        if self.restore is not None:
+                            # Restore never started; keep the save.
+                            shutil.rmtree(runtime_dir(self.lay, self.bot) / "save",
+                                          ignore_errors=True)
+                            self.restore.rename(runtime_dir(self.lay, self.bot) / "save")
+                            self.restore = None
+                        return
+        finally:
+            self.done.set()
+
+    def _send(self, rec: JSON) -> None:
+        if self.client is None:
+            return
+        try:
+            self.client.sendall((json.dumps(rec, separators=(",", ":")) + "\n")
+                                .encode("utf-8"))
+        except OSError:
+            self.client = None
+
+    # -- client -> game ------------------------------------------------
+
+    def pump_client(self, conn: socket.socket) -> None:
+        buf = b""
+        try:
+            while True:
+                data = conn.recv(65536)
+                if not data:
+                    return
+                buf += data
+                while b"\n" in buf:
+                    line, buf = buf.split(b"\n", 1)
+                    if not line.strip():
+                        continue
+                    with self.lock:
+                        if conn is not self.client:
+                            return  # replaced by a newer controller
+                        try:
+                            rec = json.loads(line)
+                        except ValueError:
+                            continue
+                        if isinstance(rec, dict) and rec.get("type") in ALLOWED_FROM_CLIENT:
+                            self.game.send(rec)
+        except OSError:
+            return
+
+    def accept(self, conn: socket.socket) -> None:
+        with self.lock:
+            old, self.client = self.client, conn
+            if old is not None:
+                try:
+                    old.close()
+                except OSError:
+                    pass
+            if self.hello is not None:
+                self._send(self.hello)
+            if self.last_obs is not None:
+                self._send(self.last_obs)
+            if self.done.is_set():
+                self._send({"v": 1, "ch": "control", "type": "closed"})
+        threading.Thread(target=self.pump_client, args=(conn,), daemon=True).start()
+
+    # -- main ------------------------------------------------------------
+
+    def serve(self) -> int:
+        path = self.lay.socket(self.bot)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        if path.exists():
+            path.unlink()
+        srv = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+        srv.bind(str(path))
+        os.chmod(path, 0o600)
+        srv.listen(4)
+        srv.settimeout(0.5)
+        threading.Thread(target=self.pump_game, daemon=True).start()
+        signal.signal(signal.SIGTERM, lambda *_: self.done.set())
+        try:
+            while not self.done.is_set():
+                try:
+                    conn, _ = srv.accept()
+                except socket.timeout:
+                    continue
+                self.accept(conn)
+            # Give the last controller a moment to read the closing records.
+            time.sleep(0.5)
+        finally:
+            srv.close()
+            if path.exists():
+                path.unlink()
+            self.game.close()
+            self.transcript.close()
+        return 0
+
+
+def main(argv: list[str]) -> int:
+    if len(argv) != 1:
+        print("usage: python -m nhsdk.session BOT", file=sys.stderr)
+        return 2
+    return Session(layout(), argv[0]).serve()
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

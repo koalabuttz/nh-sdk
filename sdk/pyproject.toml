@@ -1,0 +1,29 @@
+[project]
+name = "nhsdk"
+version = "0.1.0"
+description = "NetHack for coding agents: a typed Python SDK over the NetHack agent window port"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "NGPL" }
+dependencies = []
+
+[project.optional-dependencies]
+# Scripts are type checked strictly before they touch a live game.
+check = ["mypy>=1.10"]
+dev = ["mypy>=1.10", "pytest>=8"]
+
+[project.scripts]
+nhsdk = "nhsdk.cli:main"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["nhsdk"]
+
+[tool.setuptools.package-data]
+nhsdk = ["py.typed"]
+
+[tool.mypy]
+strict = true
