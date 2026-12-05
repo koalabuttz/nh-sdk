@@ -8,12 +8,15 @@
     nhsdk run BOT SCRIPT     type check SCRIPT, then run its main(game) on BOT
     nhsdk stop BOT           save BOT's game (S) and end the session
     nhsdk stop BOT --abandon end the session without saving
+    nhsdk bug-report TEXT    report an SDK bug or rough edge (reports/inbox.md)
 """
 
 from __future__ import annotations
 
 import argparse
+import datetime
 import importlib.util
+import json
 import os
 import shutil
 import subprocess
@@ -23,8 +26,11 @@ from pathlib import Path
 
 from .game import Game, GameOver
 from .paths import Layout, layout
+from .record import RunawayLoop
 from .session import has_save, runtime_dir
-from .wire import AckNeed, KeyNeed, YnNeed
+from .wire import AckNeed, ChunkAssembler, KeyNeed, Obs, WireError, YnNeed, parse_record
+
+DEFAULT_MAX_IDLE = 500
 
 SCRIPT_TEMPLATE = '''"""{bot}: first script. Run with: nhsdk run {bot} bots/{bot}/script.py"""
 
@@ -32,15 +38,11 @@ from nhsdk import Game
 
 
 def main(game: Game) -> None:
+    # The last line of the screen says what the game is waiting for and
+    # which call answers it.  After any action, game.last says what it did
+    # (time taken, movement, messages); helpers such as settle(game) and
+    # travel(game, x, y) return a Result that says why they stopped.
     print(game.screen())
-    need = game.need
-    if need is None:
-        return
-    # The game is waiting on you. need.kind says what it wants:
-    # command/key/direction -> game.press("h"); yn -> game.press("y");
-    # menu -> game.select([...]) after game.menu_rows(); ack -> game.ack();
-    # line/extcmd -> game.type("..."); position -> game.position(x, y).
-    print("waiting for:", need)
 '''
 
 LAB_LOG_TEMPLATE = """# {bot} lab log
@@ -132,33 +134,99 @@ def cmd_start(lay: Layout, args: argparse.Namespace) -> int:
     return cmd_state(lay, args)
 
 
+def final_messages(lay: Layout, bot: str, count: int = 15) -> list[str]:
+    """The last messages of the bot's most recent episode, from its transcript.
+
+    Reads only the end of the transcript, so it stays quick for long runs.
+    """
+    path = runtime_dir(lay, bot) / "transcript.jsonl"
+    if not path.is_file():
+        return []
+    with open(path, "rb") as f:
+        f.seek(0, os.SEEK_END)
+        size = f.tell()
+        f.seek(max(0, size - 4 * 1024 * 1024))
+        tail = f.read().decode("utf-8", "replace").splitlines()
+    recs: list[dict[str, object]] = []
+    for line in tail:
+        if not line.startswith("< "):
+            continue
+        try:
+            rec = json.loads(line[2:])
+        except ValueError:
+            continue
+        if isinstance(rec, dict):
+            if rec.get("type") == "hello":
+                recs = []
+            recs.append(rec)
+    seen: set[int] = set()
+    texts: list[str] = []
+    asm = ChunkAssembler()
+    for rec in recs:
+        try:
+            done = asm.feed(rec)
+        except (WireError, KeyError, ValueError):
+            asm = ChunkAssembler()
+            continue
+        for whole in done:
+            try:
+                parsed = parse_record(whole)
+            except (WireError, KeyError, ValueError, TypeError):
+                continue
+            if isinstance(parsed, Obs):
+                for m in parsed.messages:
+                    if m.e not in seen:
+                        seen.add(m.e)
+                        texts.append(m.text)
+    return texts[-count:]
+
+
+def _no_session(lay: Layout, bot: str) -> int:
+    print("%s has no running session. `nhsdk start %s` restores its save or "
+          "makes a new character." % (bot, bot))
+    last = final_messages(lay, bot)
+    if last:
+        print("The last episode's final messages:")
+        for t in last:
+            print("  | " + t)
+    return 1
+
+
 def cmd_state(lay: Layout, args: argparse.Namespace) -> int:
-    with Game.connect(args.bot, lay=lay) as g:
+    try:
+        g = Game.connect(args.bot, lay=lay)
+    except ConnectionError:
+        return _no_session(lay, args.bot)
+    with g:
         if g.closed:
             print("(the episode has closed)")
         print(g.screen())
     return 0
 
 
-def typecheck(lay: Layout, script: Path) -> bool:
+def typecheck(lay: Layout, script: Path, cache_key: str) -> bool:
     if shutil.which("mypy") is None:
         print("mypy is not installed (pip install mypy), or pass --no-check",
               file=sys.stderr)
         return False
     env = dict(os.environ, MYPYPATH=str(lay.root / "sdk"))
+    # One cache per bot: two bots with a lib.py in one cache collide
+    # (b2op1 got 'Module "lib" has no attribute' after a clean check).
     r = subprocess.run(["mypy", "--strict", "--no-error-summary",
-                        "--cache-dir", str(lay.state / "mypy"), str(script)],
+                        "--cache-dir", str(lay.state / "mypy" / cache_key),
+                        str(script)],
                        env=env)
     return r.returncode == 0
 
 
 def cmd_check(lay: Layout, args: argparse.Namespace) -> int:
-    return 0 if typecheck(lay, Path(args.script)) else 1
+    script = Path(args.script).resolve()
+    return 0 if typecheck(lay, script, script.parent.name) else 1
 
 
 def cmd_run(lay: Layout, args: argparse.Namespace) -> int:
     script = Path(args.script).resolve()
-    if not args.no_check and not typecheck(lay, script):
+    if not args.no_check and not typecheck(lay, script, args.bot):
         print("type check failed; the game was not touched", file=sys.stderr)
         return 1
     spec = importlib.util.spec_from_file_location("nhsdk_script", script)
@@ -172,14 +240,57 @@ def cmd_run(lay: Layout, args: argparse.Namespace) -> int:
     if entry is None:
         print("%s defines no main(game)" % script, file=sys.stderr)
         return 2
-    with Game.connect(args.bot, lay=lay) as g:
+    try:
+        g = Game.connect(args.bot, lay=lay,
+                         max_idle=args.max_idle if args.max_idle > 0 else None)
+    except ConnectionError:
+        return _no_session(lay, args.bot)
+    status = 0
+    with g:
         try:
             entry(g)
         except GameOver as e:
             print("game over: %s" % e)
+        except RunawayLoop as e:
+            print("run stopped: %s" % e)
+            print("(raise the bound with --max-idle N, or 0 for none)")
+            status = 3
         finally:
             print("--- after the script ---")
-            print(g.screen())
+            if g.closed:
+                print("The episode has closed. Its last messages:")
+                for m in g.log.last(15):
+                    print("  | " + m.text)
+            else:
+                print(g.screen())
+    return status
+
+
+def _git_commit(root: Path) -> str:
+    try:
+        r = subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=root,
+                           capture_output=True, text=True, timeout=10)
+        return r.stdout.strip() or "unknown"
+    except (OSError, subprocess.SubprocessError):
+        return "unknown"
+
+
+def cmd_bug_report(lay: Layout, args: argparse.Namespace) -> int:
+    text = " ".join(args.text).strip()
+    if not text:
+        print("say what went wrong: nhsdk bug-report \"...\"", file=sys.stderr)
+        return 2
+    inbox = lay.root / "reports" / "inbox.md"
+    inbox.parent.mkdir(parents=True, exist_ok=True)
+    stamp = datetime.datetime.now(datetime.timezone.utc).strftime(
+        "%Y-%m-%d %H:%M UTC")
+    head = "- %s, commit %s%s:" % (stamp, _git_commit(lay.root),
+                                    ", bot %s" % args.bot if args.bot else "")
+    body = "\n".join("  " + line for line in text.splitlines())
+    # One write in append mode, so reports from parallel bots do not mix.
+    with open(inbox, "a", encoding="utf-8") as f:
+        f.write(head + "\n" + body + "\n")
+    print("reported to %s. Keep going with your goal." % inbox.relative_to(lay.root))
     return 0
 
 
@@ -237,6 +348,13 @@ def main(argv: list[str] | None = None) -> int:
     r.add_argument("bot")
     r.add_argument("script")
     r.add_argument("--no-check", action="store_true")
+    r.add_argument("--max-idle", type=int, default=DEFAULT_MAX_IDLE,
+                   help="stop the run after this many actions in a row pass "
+                        "no game time (0: no bound; default %d)"
+                        % DEFAULT_MAX_IDLE)
+    br = sub.add_parser("bug-report")
+    br.add_argument("text", nargs="+")
+    br.add_argument("--bot", default=None)
     s = sub.add_parser("stop")
     s.add_argument("bot")
     s.add_argument("--abandon", action="store_true")
@@ -244,7 +362,7 @@ def main(argv: list[str] | None = None) -> int:
     lay = layout()
     handler = {"build": cmd_build, "new": cmd_new, "start": cmd_start,
                "state": cmd_state, "check": cmd_check, "run": cmd_run,
-               "stop": cmd_stop}[args.cmd]
+               "stop": cmd_stop, "bug-report": cmd_bug_report}[args.cmd]
     return handler(lay, args)
 
 

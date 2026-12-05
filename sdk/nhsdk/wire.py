@@ -137,13 +137,16 @@ def offered_letters(prompt: str) -> str | None:
     ``"What do you want to eat? [de or ?*]"`` gives ``"de"``, and ``"[a-c or
     ?*]"`` gives ``"abc"``.  ``-`` (bare hands, for example) and ``$`` are
     kept; the ``?`` and ``*`` list keys are not.  None when the prompt shows
-    no such list.
+    no item list (an item list always offers ``*``, so ``"[ynq]"`` is not
+    one).
     """
     end = prompt.rfind("]")
     start = prompt.rfind("[", 0, end)
     if start < 0 or end < 0:
         return None
     inner = prompt[start + 1:end]
+    if "*" not in inner:
+        return None  # "[ynq]" is a question's answer list, not an item list
     head = inner.split(" or ", 1)[0] if " or " in inner else inner
     if head.strip() in ("?*", "*", "?"):
         return ""

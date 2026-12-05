@@ -127,6 +127,69 @@ def key_byte(key: str | int) -> int:
     return b
 
 
+def status_lines(o: Obs) -> list[str]:
+    """The two status lines, laid out as the terminal shows them."""
+    if not o.status:
+        return []
+    s = o.stats
+
+    def n(v: int | None) -> str:
+        return "?" if v is None else str(v)
+    top = [s.title or "", "St:%s" % (s.strength or "?")]
+    for label, v in (("Dx", s.dexterity), ("Co", s.constitution),
+                     ("In", s.intelligence), ("Wi", s.wisdom),
+                     ("Ch", s.charisma)):
+        top.append("%s:%s" % (label, "?" if v is None else v))
+    if s.alignment:
+        top.append(s.alignment)
+    bottom = [s.level or "", "$:%s" % n(s.gold),
+              "HP:%s(%s)" % (n(s.hp), n(s.hp_max)),
+              "Pw:%s(%s)" % (n(s.pw), n(s.pw_max)), "AC:%s" % n(s.ac)]
+    bottom.append("HD:%s" % s.hd if s.xl is None and s.hd is not None
+                  else "Xp:%s" % n(s.xl))
+    if s.time is not None:
+        bottom.append("T:%d" % s.time)
+    bottom += [t for t in (s.hunger, s.encumbrance) if t]
+    bottom += [c.text for c in o.conditions]
+    return [" ".join(t for t in top if t), " ".join(t for t in bottom if t)]
+
+
+def waiting_line(need: Need | None, closed: bool) -> str:
+    """What the game is waiting for, and the call that answers it."""
+    if need is None:
+        return "[episode closed]" if closed else "[not waiting]"
+    if isinstance(need, KeyNeed):
+        if need.kind == "command":
+            took = {True: "; the last command took time",
+                    False: "; the last command took NO time",
+                    None: ""}[need.took_time]
+            return ("[waiting: a command%s -> game.press('s'), "
+                    "game.keys('hjkl'), game.count('s', 10), or a helper]" % took)
+        return "[waiting: %s%s -> game.press(key)]" % (
+            need.kind, " '%s'" % need.prompt if need.prompt else "")
+    if isinstance(need, YnNeed):
+        if need.letters is not None:
+            return ("[waiting: item prompt '%s' -> game.select(letter) with one "
+                    "of %r, or game.cancel()]" % (need.prompt, need.letters))
+        return ("[waiting: question '%s' -> game.press(answer)%s, or "
+                "game.cancel()]" % (need.prompt, " from %r" % need.choices
+                                    if need.choices else ""))
+    if isinstance(need, MenuNeed):
+        return ("[waiting: menu (pick %s) -> game.menu_rows(), then "
+                "game.select('row text or letter'), or game.cancel()]"
+                % need.mode)
+    if isinstance(need, AckNeed):
+        return ("[waiting: --More-- or a text window -> game.text(), then "
+                "game.ack(); settle(game) acknowledges until the command "
+                "prompt]")
+    if isinstance(need, LineNeed):
+        return "[waiting: %s '%s' -> game.type('...'), or game.cancel()]" % (
+            "extended command" if need.kind == "extcmd" else "a line of text",
+            need.prompt)
+    return ("[waiting: a map position '%s' -> game.position(x, y), or "
+            "game.cancel()]" % need.prompt)
+
+
 def _recorded(fn: Callable[Concatenate[Game, P], R]) -> Callable[Concatenate[Game, P], R]:
     """Record ``game.last`` for the outermost action call."""
 
@@ -309,29 +372,23 @@ class Game:
                 lines.append(r.text)
         return "\n".join(lines)
 
-    def screen(self) -> str:
-        """What a player would see: messages, the map, and the status lines."""
+    def screen(self, full: bool = False) -> str:
+        """What a player would see, compactly: messages, map, status, request.
+
+        Map rows carry their ``y`` on the left and a ruler marks every tenth
+        ``x``, so coordinates can be read off; blank rows are left out unless
+        ``full``.  The last line names what the game is waiting for and the
+        call that answers it.  ``obs.rows()`` is the raw 21 x 80 map.
+        """
         o = self.obs
         out = [m.text for m in o.messages]
-        out += [r.rstrip() for r in o.rows()]
-        s = {k: v.text for k, v in o.status.items()}
-        out.append(" ".join(v for k, v in s.items()
-                            if k in ("title", "strength", "dexterity",
-                                     "constitution", "intelligence", "wisdom",
-                                     "charisma", "alignment")))
-        bottom = ["%s:%s" % (k, v) for k, v in s.items()
-                  if k in ("dungeon-level", "gold", "hitpoints",
-                           "hitpoints-max", "power", "power-max",
-                           "armor-class", "experience-level", "time",
-                           "hunger")]
-        bottom += [c.text for c in o.conditions]
-        out.append(" ".join(bottom))
-        need = self.need
-        if need is not None:
-            prompt: str | None = getattr(need, "prompt", None)
-            out.append("[need %s%s]" % (need.kind, ": " + prompt if prompt else ""))
-        elif self._closed:
-            out.append("[episode closed]")
+        out.append("   " + "".join(str(x // 10 % 10) if x % 10 == 0 else " "
+                                   for x in range(80)).rstrip())
+        for y, row in enumerate(o.rows()):
+            if full or row.strip():
+                out.append(("%2d " % y + row).rstrip())
+        out += status_lines(o)
+        out.append(waiting_line(self.need, self._closed))
         return "\n".join(out)
 
     # ------------------------------------------------------------ actions
