@@ -6,6 +6,15 @@
 #define NEED_VARARGS
 
 #include "hack.h"
+/* The sysconf file actually used at startup.  In agent mode this is the
+ * launcher-approved immutable path from the handshake; in a human build it is
+ * the compiled-in path, so human behavior is byte-for-byte unchanged. */
+#ifdef AGENT_GRAPHICS
+#include "winagent.h"
+#define AGENT_SYSCF_FILE (agent_mode() ? agent_trusted_sysconf() : SYSCF_FILE)
+#else
+#define AGENT_SYSCF_FILE SYSCF_FILE
+#endif
 #include "dlb.h"
 #include <errno.h>
 
@@ -1425,6 +1434,19 @@ parse_config_line(char *origbuf)
        but spaces, one of them will be kept even though it leads/trails) */
     mungspaces(buf);
 
+#ifdef AGENT_GRAPHICS
+    /* Directive-level policy: the trusted sysconf may carry only the frozen
+     * statements the profile pins.  A forbidden directive (path-bearing,
+     * execution, reporting, tracing, sound, mail, hook, or logging) is
+     * refused HERE, before its config-statement function can mutate sysopt,
+     * and the worker terminates privately: no public byte is produced and no
+     * external facility is activated.  See agent_policy.c for the closed
+     * list and the exact expected values. */
+    if (agent_mode() && iflags.parse_config_file_src == set_in_sysconf
+        && !agent_policy_sysconf_directive(buf))
+        agent_private_fatal("forbidden sysconf directive in agent mode");
+#endif
+
     /* find the '=' or ':' */
     bufp = find_optparam(buf);
     if (!bufp) {
@@ -1638,12 +1660,20 @@ config_error_done(void)
     return n;
 }
 
+#ifdef AGENT_GRAPHICS
+staticfn boolean agent_config_source_ok(const char *filename, int src);
+#endif
+
 boolean
 read_config_file(const char *filename, int src)
 {
     FILE *fp;
     boolean rv = TRUE;
 
+#ifdef AGENT_GRAPHICS
+    if (agent_mode() && !agent_config_source_ok(filename, src))
+        return FALSE;
+#endif
     if (!(fp = fopen_config_file(filename, src)))
         return FALSE;
 #ifndef SFCTOOL
@@ -1676,6 +1706,22 @@ struct _cnf_parser_state {
 };
 
 /* Initialize config parser data */
+#ifdef AGENT_GRAPHICS
+/* In agent mode the ONLY acceptable configuration source is the launcher
+ * approved immutable sysconf.  Everything else -- personal rc file, the
+ * environment passes, a command line path -- is refused before it is opened,
+ * so no untrusted statement can reach the option table. */
+staticfn boolean
+agent_config_source_ok(const char *filename, int src)
+{
+    const char *trusted = agent_trusted_sysconf();
+
+    if (src != set_in_sysconf || !trusted || !*trusted || !filename)
+        return FALSE;
+    return strcmp(filename, trusted) == 0;
+}
+#endif /* AGENT_GRAPHICS */
+
 staticfn void
 cnf_parser_init(struct _cnf_parser_state *parser)
 {
@@ -1929,6 +1975,14 @@ rcfile(void)
 {
     char *opts = 0, *xtraopts = 0;
     const char *envname, *namesrc, *nameval;
+
+#ifdef AGENT_GRAPHICS
+    /* An agent worker reads no personal or environment configuration at all.
+     * Returning before the getenv() calls closes the rc file, NETHACKOPTIONS,
+     * HACKOPTIONS and every alternate pass that re-enters this function. */
+    if (agent_mode())
+        return;
+#endif
 
     go.opt_phase = environ_opt;
     /* getenv() instead of nhgetenv(): let total length of options be long;
@@ -2219,12 +2273,14 @@ assure_syscf_file(void)
      */
 #ifndef VMS
 #if defined(NOCWD_ASSUMPTIONS) && defined(WIN32)
-    fd = open(fqname(SYSCF_FILE, SYSCONFPREFIX, 0), O_RDONLY);
+    fd = open(fqname(AGENT_SYSCF_FILE, SYSCONFPREFIX, 0), O_RDONLY);
 #else
-    fd = open(SYSCF_FILE, O_RDONLY);
+    /* In agent mode this is the launcher-approved immutable sysconf; in a
+     * human build it is the compiled-in path, unchanged. */
+    fd = open(AGENT_SYSCF_FILE, O_RDONLY);
 #endif
 #else   /* VMS */
-    fd = open(SYSCF_FILE, O_RDONLY, 0);
+    fd = open(AGENT_SYSCF_FILE, O_RDONLY, 0);
 #endif  /* VMS */
     if (fd >= 0) {
         /* readable */
