@@ -1,0 +1,1 @@
+- Wizard (elven, chaotic): alive at time of stopping (HP ~6/34, hill orc pack nearby), max Dlvl 3, ~2417 turns, ~50 nhsdk run calls (1 character only)
