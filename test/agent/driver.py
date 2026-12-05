@@ -103,13 +103,14 @@ EXPECTED_PLAY_TAIL = ["ack", "ack"]
 # The breadth scenario's pinned interaction core, at need-kind offsets 16..29:
 # the shared selection prefix (8 kinds) and the movement keys + the first
 # breadth key (8 commands) come first, then inventory (menu + item menu),
-# farlook (menu + tips menu + position), help (menu + paged text ack),
+# farlook (menu + position; the tips option is off, so no tip menu), help
+# (menu + paged text ack),
 # annotation (#extcmd + line), and the quit extcmd.  The remaining kinds are
 # the native quit confirmations.
 EXPECTED_BREADTH_KINDS = [
     "menu", "menu",                              # inventory, item menu
     "command",                                   # farlook
-    "menu", "menu", "position",                  # look menu, tips, getpos
+    "menu", "position",                          # look menu, getpos
     "command",                                   # help
     "menu", "ack",                               # help topics, paged text
     "command", "extcmd", "line",                 # annotate
@@ -117,7 +118,7 @@ EXPECTED_BREADTH_KINDS = [
 ]
 
 # The breadth scenario's full menu-title sequence: the shared character
-# selection menus, then the inventory item menu, the farlook look/tip menus,
+# selection menus, then the inventory item menu, the farlook look menu,
 # and the help topic list.  The item-action menu names the hero's randomly
 # chosen starting weapon, so that single title is matched by shape instead of
 # being pinned verbatim; every other entry is exact.
@@ -129,7 +130,6 @@ EXPECTED_BREADTH_MENUS = EXPECTED_PLAY_MENUS + [
     " ",                              # inventory
     _item_action_title,               # item action menu (random weapon name)
     "What do you want to look at:",   # farlook
-    " ",                              # farlook tip
     "Select one item:",               # help topic list
 ]
 
@@ -139,7 +139,7 @@ EXPECTED_BREADTH_MENUS = EXPECTED_PLAY_MENUS + [
 BREADTH_BASE = 16
 # The help topic list and the paged text window it selects, scoped by position
 # so the paging assertion cannot be satisfied by an earlier acknowledgement.
-BREADTH_HELP_MENU = BREADTH_BASE + EXPECTED_BREADTH_KINDS.index("menu", 7)
+BREADTH_HELP_MENU = BREADTH_BASE + EXPECTED_BREADTH_KINDS.index("menu", 6)
 BREADTH_HELP_ACK = BREADTH_BASE + EXPECTED_BREADTH_KINDS.index("ack")
 # The help topic rows a breadth run must actually choose between; a run that
 # silently falls back to the first selectable row has not exercised help.
@@ -904,11 +904,12 @@ def cmd_breadth(args):
     if pol.need_kinds[8:16] != ["command"] * 8:
         return _fail("movement/breadth command block differs: %r"
                      % (pol.need_kinds[8:16],))
-    if pol.need_kinds[16:30] != EXPECTED_BREADTH_KINDS:
+    end = BREADTH_BASE + len(EXPECTED_BREADTH_KINDS)
+    if pol.need_kinds[BREADTH_BASE:end] != EXPECTED_BREADTH_KINDS:
         return _fail("breadth-kind transcript differs:\n  got      %r\n"
-                     "  expected %r" % (pol.need_kinds[16:30],
+                     "  expected %r" % (pol.need_kinds[BREADTH_BASE:end],
                                        EXPECTED_BREADTH_KINDS))
-    tail = pol.need_kinds[30:]
+    tail = pol.need_kinds[end:]
     if (len(tail) < len(EXPECTED_PLAY_TAIL) + 1
             or any(k != "yn" for k in tail[:-len(EXPECTED_PLAY_TAIL)])
             or tail[-len(EXPECTED_PLAY_TAIL):] != EXPECTED_PLAY_TAIL):
