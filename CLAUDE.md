@@ -97,7 +97,8 @@ After every action, `game.last` is an `Outcome` for that call:
 
 For a span of several calls, `m = game.mark()` then later `game.since(m)`.
 
-`game.log` keeps every message of the session's scripts with a sequence
+`game.log` keeps every message shown while your script runs (it starts with
+the messages on screen when the script connects), each with a sequence
 number. `game.log.cursor` is the number of the newest one; `game.log.since(n)`
 returns the messages after it, and `game.log.last(10)` the newest ten. Use the
 cursor, not the turn counter, to tell new messages from old ones: one turn can
