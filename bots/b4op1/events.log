@@ -1,0 +1,111 @@
+T1 D1 HP16/16 XL1: menu cancelled: ['Weapons', 'a +1 spear (weapon in right hand)', 'a +0 dagger (alternate weapon; not wielded)', 'Armor', 'an uncursed +3 small shield (being worn)']
+T4 D1 HP16/16 XL1: You kill the fox! [d        a dog or other canine (fox)]
+T5 D1 HP16/16 XL1: CORPSE: ok=False Never mind.
+T48 D1 HP16/16 XL1: edge blocked (15, 13)->(14, 14) . gray 
+T96 D1 HP16/16 XL1: edge blocked (27, 4)->(28, 5) < yellow 
+T101 D1 HP15/16 XL1: You kill the kobold! [k        a kobold (kobold)]
+T102 D1 HP15/16 XL1: You kill the newt! [:        a lizard (newt)]
+T103 D1 HP15/16 XL1: CORPSE: ok=False Never mind.
+T134 D1 HP16/16 XL1: edge blocked (28, 14)->(29, 15) . gray 
+T136 D1 HP16/16 XL1: edge blocked (28, 14)->(27, 13) # gray 
+T153 D1 HP16/16 XL1: edge blocked (39, 12)->(40, 13) . gray 
+T179 D1 HP13/16 XL1: You kill the jackal! [d        a dog or other canine (jackal)]
+T183 D1 HP14/16 XL1: CORPSE: ok=True This jackal corpse is gamey. | You stop eating the jackal corpse. | The little dog bites the jackal. | The jackal is killed!
+T211 D1 HP16/16 XL1: edge blocked (43, 6)->(42, 5) . gray 
+T227 D1 HP16/16 XL1: edge blocked (39, 12)->(38, 11) # gray 
+T252 D2 HP16/16 XL1: DESCENDED to 2 (The Dungeons of Doom: levels 1 to 2)
+T253 D2 HP16/16 XL1: You kill the goblin! [o        an orc (goblin)]
+T254 D2 HP16/16 XL1: CORPSE: ok=False Never mind.
+T377 D2 HP16/16 XL1: edge blocked (44, 15)->(43, 16) . gray 
+T380 D2 HP16/16 XL1: You kill the newt! [:        a lizard (newt)]
+T385 D2 HP16/16 XL1: CORPSE: ok=True This newt corpse tastes okay. | You finish eating the newt corpse.
+T459 D2 HP16/16 XL1: edge blocked (40, 4)->(41, 5) . gray 
+T473 D2 HP24/24 XL2: You kill the lichen! [F        a fungus or mold (lichen)]
+T473 D2 HP24/24 XL2: edge blocked (35, 13)->(34, 14) . gray 
+T480 D2 HP24/24 XL2: You kill the jackal! [d        a dog or other canine (jackal)]
+T484 D2 HP24/24 XL2: CORPSE: ok=True Blecch!  Rotten food! | You feel rather light headed. | You finish eating the jackal corpse. | You feel less confused now.
+T490 D2 HP24/24 XL2: edge blocked (23, 14)->(22, 15) ) cyan 
+T537 D3 HP24/24 XL2: DESCENDED to 3 (The Dungeons of Doom: levels 1 to 3)
+T559 D3 HP24/24 XL2: You kill the gecko! [:        a lizard (gecko)]
+T564 D3 HP24/24 XL2: CORPSE: ok=True This gecko corpse tastes okay. | You finish eating the gecko corpse.
+T606 D3 HP21/24 XL2: You kill the jackal! [d        a dog or other canine (jackal)]
+T615 D3 HP22/24 XL2: CORPSE: ok=True This jackal corpse tastes okay. | You finish eating the jackal corpse.
+T639 D3 HP24/24 XL2: You kill the fox! [d        a dog or other canine (fox)]
+T640 D3 HP24/24 XL2: CORPSE: ok=False Never mind.
+T650 D3 HP24/24 XL2: edge blocked (46, 5)->(45, 4) . gray 
+T650 D3 HP24/24 XL2: edge blocked (46, 5)->(47, 4) # gray 
+T714 D3 HP24/24 XL2: You kill the giant rat! [r        a rodent (giant rat)]
+T715 D3 HP24/24 XL2: CORPSE: ok=False Never mind.
+T728 D3 HP24/24 XL2: edge blocked (9, 4)->(8, 5) . gray 
+T732 D3 HP24/24 XL2: You kill the yellow mold! [F        a fungus or mold (yellow mold)]
+T813 D3 HP24/24 XL2: edge blocked (53, 8)->(54, 7) . gray 
+T888 D3 HP24/24 XL2: You kill the gecko! [:        a lizard (gecko)]
+T889 D3 HP24/24 XL2: CORPSE: ok=False Never mind.
+T1152 D3 HP30/37 XL3: You kill the bat! [B        a bat or bird (bat)]
+T1152 D3 HP30/37 XL3: THEFT: You feel stealthy!
+T1170 D4 HP34/37 XL3: DESCENDED to 4 (The Dungeons of Doom: levels 1 to 4)
+T1179 D4 HP37/37 XL3: ATE: This food really hits the spot! | You stop eating the food ration.
+T1276 D4 HP37/37 XL3: You kill the gecko! [:        a lizard (gecko)]
+T1278 D4 HP37/37 XL3: CORPSE: ok=True Blecch!  Rotten food! | You feel rather light headed.
+T1333 D4 HP37/37 XL3: kick: Whammm!!
+T1334 D4 HP37/37 XL3: kick: Whammm!!
+T1335 D4 HP37/37 XL3: kick: As you kick the door, it crashes open!
+T1340 D4 HP37/37 XL3: You kill the grid bug! [x        a xan or other mythical/fantastic insect (grid bug)]
+T1342 D4 HP37/37 XL3: ATE: You begin eating an uncursed partly eaten food ration. | You stop eating the food ration.
+T1343 D4 HP37/37 XL3: You kill the grid bug! [x        a xan or other mythical/fantastic insect (grid bug)]
+T1346 D4 HP37/37 XL3: kick: Whammm!!
+T1347 D4 HP37/37 XL3: kick: Whammm!!
+T1348 D4 HP37/37 XL3: kick: As you kick the door, it shatters to pieces!
+T1397 D4 HP35/37 XL3: You kill the garter snake! [S        a snake (garter snake)]
+T1398 D4 HP35/37 XL3: CORPSE: ok=False Never mind.
+T1409 D4 HP35/37 XL3: You kill the garter snake! [S        a snake (garter snake)]
+T1410 D4 HP35/37 XL3: You kill the garter snake! [S        a snake (garter snake)]
+T1412 D4 HP36/37 XL3: You kill the garter snake! [S        a snake (garter snake)]
+T1413 D4 HP36/37 XL3: CORPSE: ok=False Never mind.
+T1417 D4 HP34/37 XL3: You kill the garter snake! [S        a snake (garter snake)]
+T1418 D4 HP34/37 XL3: CORPSE: ok=False Never mind.
+T1452 D4 HP37/37 XL3: You kill the garter snake! [S        a snake (garter snake)]
+T1453 D4 HP37/37 XL3: CORPSE: ok=False Never mind.
+T1517 D4 HP34/37 XL3: You kill the garter snake! [S        a snake (garter snake)]
+T1518 D4 HP34/37 XL3: CORPSE: ok=False Never mind.
+T1520 D4 HP34/37 XL3: You kill the garter snake! [S        a snake (garter snake)]
+T1521 D4 HP34/37 XL3: CORPSE: ok=False Never mind.
+T1524 D4 HP34/37 XL3: You kill the garter snake! [S        a snake (garter snake)]
+T1525 D4 HP34/37 XL3: CORPSE: ok=False Never mind.
+T1642 D4 HP37/37 XL3: ATE: You resume your meal. | You finish eating the food ration.
+T1819 D4 HP37/37 XL3: You kill the newt! [:        a lizard (newt)]
+T1824 D4 HP37/37 XL3: CORPSE: ok=True This newt corpse is stringy. | You finish eating the newt corpse.
+T1856 D4 HP37/37 XL3: You destroy the dwarf zombie! [Z        a zombie (dwarf zombie)]
+T1944 D4 HP37/37 XL3: THROW at floating eye: The dagger hits the floating eye!
+T1975 D4 HP37/37 XL3: ATE: You don't have anything to eat.
+T1987 D4 HP37/37 XL3: THROW at floating eye: The dagger misses the floating eye.
+T2013 D4 HP37/37 XL3: THROW at floating eye: You kill the floating eye!
+T2025 D4 HP46/48 XL4: You kill the giant rat! [r        a rodent (giant rat)]
+T2030 D4 HP47/48 XL4: CORPSE: ok=True This giant rat corpse tastes okay. | You finish eating the giant rat corpse. | The giant rat bites!
+T2032 D4 HP47/48 XL4: You kill the giant rat! [r        a rodent (giant rat)]
+T2033 D4 HP47/48 XL4: CORPSE: ok=False You don't have anything to eat.
+T2051 D5 HP48/48 XL4: DESCENDED to 5 (The Dungeons of Doom: levels 1 to 5)
+T2057 D5 HP44/48 XL4: You kill the werejackal! [@        a human or elf (werejackal)]
+T2072 D5 HP45/48 XL4: kick: Whammm!!
+T2073 D5 HP46/48 XL4: kick: As you kick the door, it crashes open! The kobold throws a dart! The dart misses the gnome lady. The dart misses the bugbear. A dart misses you. The gnome lady shoots 3 crossbow bolts! The 1st crossbow bolt hits the bugbear! The 2nd crossbow bolt hits the bugbear. The 3rd crossbow bolt misses the bugbear. The 3rd crossbow bolt misses you.
+T2085 D5 HP41/48 XL4: You kill the gnome lady! [G        a gnome (gnome lady)]
+T2085 D5 HP41/48 XL4: The kobold is killed! [G        a gnome (gnome lady)]
+T2087 D5 HP41/48 XL4: You kill the gnome! [G        a gnome (gnome)]
+T2088 D5 HP41/48 XL4: You kill the hobgoblin! [o        an orc (hobgoblin)]
+T2091 D5 HP35/48 XL4: You kill the kobold lord! [k        a kobold (kobold lord)]
+T2094 D5 HP19/48 XL4: The hobgoblin is killed! [G        a gnome (gnome king)]
+T2095 D5 HP19/48 XL4: You kill the gnome! [G        a gnome (gnome)]
+T2098 D5 HP19/48 XL4: PRAYED: You begin praying to Tyr. | You are surrounded by a shimmering light. | The bugbear picks up a food ration. | The gnome king puts on an orcish helm. | You finish your prayer. | You feel that Tyr is well-pleased. | Your stomach feels content.
+T2099 D5 HP16/48 XL4: You kill the hobgoblin! [o        an orc (hobgoblin)]
+T2099 D5 HP16/48 XL4: The kobold is killed! [o        an orc (hobgoblin)]
+T2100 D5 HP22/54 XL5: You kill the bugbear! [h        a humanoid (bugbear)]
+T2103 D5 HP21/54 XL5: CORPSE: ok=True This bugbear corpse is fatty. | The gnome king throws 3 darts! | You are hit by the 1st dart. | You stop eating the bugbear corpse. | You are almost hit by the 2nd dart. | The 3rd dart misses you.
+T2106 D5 HP21/54 XL5: WEAR e - an orcish helm.: You finish your dressing maneuver.
+T2109 D5 HP23/54 XL5: ELBERETH: You write in the dust with your fingertip.
+T2189 D5 HP38/54 XL5: edge blocked (35, 13)->(36, 14) . gray 
+T2323 D5 HP12/54 XL5: DANGER: low hp, no prayer
+T2324 D5 HP12/54 XL5: ELBERETH: You write in the dust with your fingertip. | The housecat just misses!
+T2324 D5 HP12/54 XL5: DANGER: low hp, no prayer
+T2325 D5 HP6/54 XL5: DANGER: low hp, no prayer
+T2326 D5 HP3/54 XL5: DANGER: low hp, no prayer
+T2326 D5 HP0/54 XL5: answer n: Do you want an account of creatures vanquished?

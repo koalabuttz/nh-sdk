@@ -1,0 +1,1371 @@
+T3 hp16 (35, 17) travel (35, 17) arrived | 
+T4 hp16 (36, 17) travel (36, 17) arrived | 
+T5 hp16 (36, 16) travel (36, 16) arrived | 
+T6 hp16 (36, 15) travel (36, 15) arrived | 
+T7 hp16 (37, 15) travel (37, 15) arrived | 
+T8 hp16 (38, 15) travel (38, 15) arrived | 
+T9 hp16 (39, 15) travel (39, 15) arrived | 
+T10 hp16 (40, 15) travel (40, 15) arrived | 
+T11 hp16 (41, 15) travel (41, 15) arrived | You hear bubbling water.
+T12 hp16 (41, 14) travel (41, 14) arrived | 
+T12 hp16 (41, 14) travel (40, 14) no_progress | Pardon me, kitten.
+T14 hp16 (40, 14) travel (40, 14) arrived | 
+T15 hp16 (39, 14) travel (39, 14) arrived | 
+T16 hp16 (38, 14) travel (38, 14) arrived | 
+T17 hp16 (37, 14) travel (37, 14) arrived | 
+T18 hp16 (36, 14) travel (36, 14) arrived | 
+T19 hp16 (36, 14) travel (35, 14) no_progress | That door is closed.
+T19 hp16 (36, 14) door h | The door opens.
+T20 hp16 (35, 14) travel (35, 14) arrived | 
+T25 hp16 (30, 16) travel (30, 16) arrived | Your kitten eats an egg.
+T26 hp16 (29, 16) travel (29, 16) arrived | 
+T27 hp16 (29, 15) travel (29, 15) arrived | 
+T28 hp16 (29, 14) travel (29, 14) arrived | 
+T29 hp16 (29, 13) travel (29, 13) arrived | 
+T30 hp16 (29, 12) travel (29, 12) arrived | 
+T31 hp16 (29, 11) travel (29, 11) arrived | 
+T32 hp16 (29, 10) travel (29, 10) arrived | 
+T33 hp16 (28, 10) travel (28, 10) arrived | 
+T34 hp16 (28, 9) travel (28, 9) arrived | 
+T35 hp16 (27, 9) travel (27, 9) arrived | 
+T36 hp16 (27, 8) travel (27, 8) arrived | 
+T37 hp16 (27, 7) travel (27, 7) arrived | 
+T38 hp16 (27, 6) travel (27, 6) arrived | 
+T39 hp16 (27, 5) travel (27, 5) arrived | 
+T40 hp16 (27, 4) travel (27, 4) arrived | 
+T41 hp16 (27, 3) travel (27, 3) arrived | 
+T42 hp16 (26, 3) travel (26, 3) arrived | 
+T43 hp16 (25, 2) travel (25, 2) arrived | 
+T53 hp16 (15, 4) travel (15, 4) arrived | 
+T54 hp16 (14, 4) travel (14, 4) arrived | 
+T55 hp16 (13, 4) travel (13, 4) arrived | 
+T56 hp16 (13, 5) travel (13, 5) arrived | 
+T57 hp16 (13, 6) travel (13, 6) arrived | 
+T58 hp16 (13, 7) travel (13, 7) arrived | 
+T59 hp16 (12, 7) travel (12, 7) arrived | 
+T60 hp16 (11, 7) travel (11, 7) arrived | 
+T61 hp16 (10, 7) travel (10, 7) arrived | 
+T62 hp16 (10, 8) travel (10, 8) arrived | 
+T63 hp16 (10, 9) travel (10, 9) arrived | 
+T64 hp16 (10, 10) travel (10, 10) arrived | 
+T65 hp16 (10, 11) travel (10, 11) arrived | 
+T72 hp16 (3, 10) travel > arrived | 
+T76 hp16 (66, 6) travel (66, 6) arrived | 
+T77 hp16 (65, 6) travel (65, 6) arrived | 
+T78 hp16 (65, 7) travel (65, 7) arrived | 
+T79 hp16 (65, 8) travel (65, 8) arrived | 
+T80 hp16 (64, 8) travel (64, 8) arrived | 
+T81 hp16 (64, 9) travel (64, 9) arrived | 
+T82 hp16 (63, 9) travel (63, 9) arrived | 
+T83 hp16 (63, 10) travel (63, 10) arrived | 
+T84 hp16 (62, 10) travel (62, 10) arrived | 
+T85 hp16 (61, 10) travel (61, 10) arrived | 
+T86 hp16 (60, 10) travel (60, 10) arrived | 
+T87 hp16 (59, 9) travel (59, 9) arrived | 
+T89 hp5 (57, 9) travel (51, 9) stopped | A trap door in the ceiling opens and a rock falls on your head!
+T97 hp7 (57, 9) rest | Count: 15; You stop searching.
+T103 hp6 (57, 9) rest | Count: 15; You stop searching.; The jackal bites!
+T104 hp5 (57, 9) attack d h | You miss the jackal.; The jackal bites!
+T104 hp5 (57, 9) E1 YnNeed(id=147, prompt='What do you want to write with? [- ab or ?*]', choices=None, default=None, nu | 
+T104 hp5 (57, 9) E2 LineNeed(id=148, kind='line', prompt='What do you want to write in the dust here?', max=255)You write in the dust with your fingertip.|   0         1         2         3         4         5         6         7| 3                                                                   ----------| 4 | You write in the dust with your fingertip.
+T105 hp5 (57, 9) E3 KeyNeed(id=149, kind='command', prompt=None, took_time=True) | The jackal turns to flee.
+T105 hp5 (57, 9) engraved: You write in the dust with your fingertip. The jackal turns to flee. | The jackal turns to flee.
+T120 hp9 (57, 9) rest | Count: 15; The newt turns to flee.; The newt turns to flee.; The jackal turns to flee.
+T135 hp14 (57, 9) rest | Count: 15; The jackal turns to flee.; The jackal turns to flee.
+T140 hp15 (51, 9) travel (51, 9) arrived | 
+T142 hp15 (50, 9) travel (50, 9) arrived | 
+T143 hp15 (49, 9) travel (49, 9) arrived | 
+T144 hp15 (48, 9) travel (48, 9) arrived | 
+T145 hp16 (47, 9) travel (47, 9) arrived | 
+T146 hp16 (46, 9) travel (46, 9) arrived | 
+T147 hp16 (45, 9) travel (45, 9) arrived | 
+T148 hp16 (44, 9) travel (44, 9) arrived | 
+T149 hp16 (43, 9) travel (43, 9) arrived | 
+T150 hp16 (42, 9) travel (42, 9) arrived | 
+T151 hp16 (42, 8) travel (42, 8) arrived | 
+T152 hp16 (42, 7) travel (42, 7) arrived | 
+T153 hp16 (41, 7) travel (41, 7) arrived | 
+T154 hp16 (40, 7) travel (40, 7) arrived | 
+T155 hp16 (39, 7) travel (39, 7) arrived | 
+T156 hp16 (38, 7) travel (38, 7) arrived | 
+T157 hp16 (37, 7) travel (37, 7) arrived | 
+T158 hp16 (36, 7) travel (36, 7) arrived | 
+T159 hp16 (35, 7) travel (35, 7) arrived | 
+T160 hp16 (34, 6) travel (34, 6) arrived | 
+T161 hp16 (34, 8) travel (34, 8) arrived | 
+T163 hp16 (34, 9) travel (34, 9) arrived | 
+T164 hp16 (33, 9) travel (33, 9) arrived | 
+T165 hp16 (32, 9) travel (32, 9) arrived | 
+T166 hp16 (31, 9) travel (31, 9) arrived | 
+T167 hp16 (31, 10) travel (31, 10) arrived | 
+T168 hp16 (30, 10) travel (30, 10) arrived | 
+T169 hp16 (30, 11) travel (30, 11) arrived | 
+T170 hp16 (30, 12) travel (30, 12) arrived | 
+T171 hp16 (30, 12) attack d h | You miss the jackal.; The jackal just misses!
+T172 hp16 (30, 12) attack d h | You kill the jackal!
+T173 hp16 (29, 12) travel (29, 12) arrived | 
+T174 hp16 (28, 12) travel (28, 12) arrived | 
+T175 hp16 (27, 12) travel (27, 12) arrived | 
+T176 hp16 (28, 11) travel (28, 11) arrived | 
+T177 hp16 (28, 10) travel (28, 10) arrived | 
+T178 hp16 (28, 9) travel (28, 9) arrived | 
+T179 hp16 (28, 9) travel (28, 8) no_progress | That door is closed.
+T179 hp16 (28, 9) door k | The door opens.
+T180 hp16 (28, 8) travel (28, 8) arrived | 
+T184 hp16 (25, 4) travel (25, 4) arrived | 
+T185 hp16 (24, 4) travel (24, 4) arrived | You squeeze yourself against the boulder.
+T186 hp16 (23, 4) travel (23, 4) arrived | 
+T187 hp16 (22, 4) travel (22, 4) arrived | 
+T188 hp16 (22, 5) travel (22, 5) arrived | 
+T189 hp16 (21, 5) travel (21, 5) arrived | 
+T190 hp16 (20, 5) travel (20, 5) arrived | 
+T191 hp16 (19, 5) travel (19, 5) arrived | 
+T192 hp16 (18, 5) travel (18, 5) arrived | 
+T193 hp16 (17, 4) travel (17, 4) arrived | 
+T195 hp16 (19, 6) travel (19, 6) arrived | 
+T196 hp16 (19, 7) travel (19, 7) arrived | 
+T197 hp16 (19, 8) travel (19, 8) arrived | 
+T198 hp16 (19, 9) travel (19, 9) arrived | 
+T199 hp16 (19, 10) travel (19, 10) arrived | 
+T200 hp16 (19, 11) travel (19, 11) arrived | 
+T201 hp16 (19, 12) travel (19, 12) arrived | 
+T202 hp16 (19, 13) travel (19, 13) arrived | 
+T203 hp16 (20, 13) travel (20, 13) arrived | 
+T204 hp16 (21, 13) travel (21, 13) arrived | 
+T205 hp16 (21, 14) travel (21, 14) arrived | 
+T206 hp16 (21, 15) travel (21, 15) arrived | 
+T207 hp16 (22, 15) travel (22, 15) arrived | 
+T208 hp16 (23, 15) travel (23, 15) arrived | 
+T209 hp16 (24, 14) travel (24, 14) arrived | 
+T210 hp16 (23, 15) travel (13, 5) stopped | The goblin throws a dart!; A dart misses you.
+T226 hp16 (13, 5) travel (13, 5) arrived | 
+T227 hp16 (12, 5) travel (12, 5) arrived | 
+T228 hp16 (12, 6) travel (12, 6) arrived | 
+T229 hp16 (12, 7) travel (12, 7) arrived | 
+T230 hp16 (13, 7) travel (13, 7) arrived | 
+T231 hp16 (14, 7) travel (14, 7) arrived | 
+T232 hp16 (14, 8) travel (14, 8) arrived | 
+T233 hp15 (14, 9) travel (14, 9) arrived | The jackal bites!
+T234 hp15 (14, 9) attack d j | You miss the jackal.; The jackal misses!
+T235 hp14 (14, 9) attack d j | You miss the jackal.; The jackal bites!
+T236 hp13 (14, 9) attack d j | You miss the jackal.; The jackal bites!
+T237 hp12 (14, 9) attack d j | You miss the jackal.; The jackal bites!
+T238 hp12 (14, 9) attack d j | You kill the jackal!
+T239 hp12 (14, 10) travel (14, 10) arrived | 
+T240 hp12 (14, 11) travel (14, 11) arrived | 
+T241 hp12 (14, 12) travel (14, 12) arrived | 
+T242 hp12 (14, 13) travel (14, 13) arrived | 
+T243 hp13 (14, 14) travel (14, 14) arrived | 
+T244 hp14 (14, 15) travel (14, 15) arrived | 
+T245 hp14 (14, 16) travel (14, 16) arrived | 
+T246 hp14 (14, 17) travel (14, 17) arrived | 
+T247 hp14 (14, 17) travel (13, 17) no_progress | That door is closed.
+T247 hp14 (14, 17) door h | The door opens.
+T248 hp15 (13, 17) travel (13, 17) arrived | 
+T249 hp16 (12, 17) travel (12, 16) stopped | 
+T258 hp16 (14, 10) travel (68, 9) stopped | You are almost hit by a dart.
+T259 hp16 (14, 9) travel (68, 9) stopped | 
+T260 hp16 (14, 9) attack o k | You kill the goblin!
+T276 hp16 (24, 4) travel (68, 9) stopped | You hear the splashing of a naiad.; You squeeze yourself against the boulder.
+T278 hp16 (26, 5) travel (68, 9) stopped | 
+T279 hp15 (26, 5) attack x k | You miss the grid bug.; The grid bug bites!; You get zapped!
+T280 hp15 (26, 5) attack x k | You kill the grid bug!
+T297 hp11 (43, 9) travel (68, 9) stopped | You are hit by an elven spear!
+T302 hp9 (43, 9) rest | Count: 15; You are hit by an orcish dagger.; You stop searching.
+T313 hp10 (43, 9) rest | Count: 15; You stop searching.
+T314 hp10 (43, 9) attack o l | You kill the goblin!
+T323 hp12 (43, 9) rest | Count: 15; You stop searching.
+T324 hp12 (43, 9) attack x y | You kill the grid bug!
+T350 hp16 (68, 9) travel (68, 9) arrived | 
+T351 hp16 (68, 10) travel (68, 10) arrived | 
+T352 hp16 (69, 10) travel (69, 10) arrived | 
+T353 hp16 (70, 10) travel (70, 10) arrived | 
+T354 hp16 (70, 11) travel (70, 11) arrived | 
+T355 hp16 (70, 12) travel (70, 12) arrived | 
+T356 hp16 (70, 13) travel (70, 13) arrived | 
+T357 hp16 (70, 14) travel (70, 14) arrived | 
+T360 hp16 (71, 17) travel > arrived | 
+T364 hp16 (23, 14) travel (23, 14) arrived | 
+T365 hp16 (23, 13) travel (23, 13) arrived | 
+T366 hp16 (22, 13) travel (22, 13) arrived | 
+T367 hp16 (21, 13) travel (21, 13) arrived | 
+T368 hp16 (21, 12) travel (21, 12) arrived | 
+T369 hp16 (20, 12) travel (20, 12) arrived | 
+T370 hp16 (20, 11) travel (20, 11) arrived | 
+T371 hp16 (19, 11) travel (19, 11) arrived | 
+T380 hp16 (28, 16) travel (28, 16) arrived | 
+T381 hp16 (29, 16) travel (29, 16) arrived | 
+T382 hp16 (29, 15) travel (29, 15) arrived | 
+T383 hp16 (29, 14) travel (29, 14) arrived | 
+T384 hp16 (29, 13) travel (29, 13) arrived | 
+T385 hp16 (29, 12) travel (29, 12) arrived | 
+T386 hp16 (29, 11) travel (29, 11) arrived | 
+T387 hp16 (30, 11) travel (30, 11) arrived | 
+T388 hp16 (30, 10) travel (30, 10) arrived | 
+T389 hp16 (30, 9) travel (30, 9) arrived | 
+T390 hp16 (30, 8) travel (30, 8) arrived | 
+T391 hp16 (30, 7) travel (30, 7) arrived | 
+T392 hp16 (30, 6) travel (30, 6) arrived | 
+T393 hp16 (30, 5) travel (30, 5) arrived | 
+T394 hp16 (30, 4) travel (30, 4) arrived | 
+T395 hp16 (31, 4) travel (31, 4) arrived | 
+T405 hp15 (29, 14) travel (28, 18) stopped | The giant rat bites!
+T406 hp15 (29, 14) attack r j | You kill the giant rat!
+T410 hp16 (27, 18) travel (28, 18) stopped | That door is closed.
+T410 hp16 (27, 18) door l | The door opens.
+T411 hp16 (28, 18) travel (28, 18) arrived | 
+T412 hp16 (29, 18) travel (29, 18) arrived | 
+T413 hp16 (30, 18) travel (30, 18) arrived | 
+T414 hp16 (31, 18) travel (31, 18) arrived | 
+T415 hp16 (32, 18) travel (32, 18) arrived | 
+T416 hp16 (33, 18) travel (33, 18) arrived | 
+T417 hp16 (33, 17) travel (33, 17) arrived | 
+T418 hp16 (33, 16) travel (33, 16) arrived | 
+T419 hp16 (33, 15) travel (33, 15) arrived | 
+T420 hp16 (33, 14) travel (33, 14) arrived | 
+T421 hp16 (33, 13) travel (33, 13) arrived | You hear the footsteps of a guard on patrol.
+T422 hp16 (34, 13) travel (34, 13) arrived | 
+T423 hp16 (35, 13) travel (35, 13) arrived | 
+T424 hp16 (36, 13) travel (36, 13) arrived | 
+T425 hp16 (37, 13) travel (37, 13) arrived | 
+T426 hp16 (38, 13) travel (38, 13) arrived | 
+T427 hp16 (39, 13) travel (39, 13) arrived | 
+T428 hp16 (40, 13) travel (40, 13) arrived | 
+T429 hp16 (40, 12) travel (40, 12) arrived | 
+T430 hp16 (41, 12) travel (41, 12) arrived | 
+T431 hp16 (42, 12) travel (42, 12) arrived | 
+T432 hp16 (43, 12) travel (43, 12) arrived | 
+T433 hp16 (44, 12) travel (44, 12) arrived | 
+T434 hp16 (44, 11) travel (44, 11) arrived | 
+T435 hp16 (45, 11) travel (45, 11) arrived | 
+T436 hp16 (46, 11) travel (46, 11) arrived | 
+T437 hp16 (47, 11) travel (47, 11) arrived | 
+T438 hp16 (48, 11) travel (48, 11) arrived | 
+T439 hp16 (49, 11) travel (49, 11) arrived | 
+T440 hp16 (50, 11) travel (50, 11) arrived | 
+T441 hp16 (51, 11) travel (51, 11) arrived | 
+T442 hp28 (51, 11) attack d j | You kill the coyote!; Welcome to experience level 2.
+T443 hp28 (52, 11) travel (52, 11) arrived | 
+T444 hp28 (53, 11) travel (53, 11) arrived | 
+T445 hp28 (54, 11) travel (54, 11) arrived | 
+T446 hp26 (54, 10) travel (54, 10) arrived | The coyote bites!
+T447 hp26 (54, 10) attack d k | You kill the coyote!
+T448 hp26 (53, 10) travel (53, 10) arrived | 
+T449 hp26 (54, 9) travel (54, 9) arrived | 
+T450 hp26 (54, 8) travel (54, 8) arrived | 
+T451 hp26 (53, 8) travel (53, 8) arrived | 
+T452 hp26 (52, 8) travel (52, 8) arrived | 
+T453 hp26 (51, 8) travel (51, 8) arrived | 
+T454 hp26 (50, 8) travel (50, 8) arrived | 
+T455 hp26 (49, 8) travel (49, 8) arrived | 
+T456 hp26 (48, 8) travel (48, 8) arrived | 
+T457 hp26 (47, 8) travel (47, 8) arrived | 
+T458 hp26 (46, 8) travel (46, 8) arrived | 
+T459 hp27 (45, 8) travel (45, 8) arrived | 
+T460 hp28 (44, 8) travel (44, 8) arrived | 
+T461 hp28 (43, 8) travel (43, 8) arrived | 
+T462 hp28 (43, 7) travel (43, 7) arrived | 
+T463 hp28 (43, 6) travel (43, 6) arrived | 
+T464 hp28 (42, 6) travel (42, 6) arrived | 
+T465 hp28 (41, 6) travel (41, 6) arrived | 
+T466 hp28 (40, 5) travel (40, 5) arrived | 
+T467 hp28 (41, 4) travel (41, 4) arrived | 
+T468 hp28 (42, 4) travel (42, 4) arrived | 
+T469 hp28 (43, 4) travel (43, 4) arrived | 
+T470 hp28 (44, 4) travel (44, 4) arrived | 
+T471 hp28 (45, 4) travel (45, 4) arrived | 
+T472 hp28 (45, 5) travel (45, 5) arrived | 
+T473 hp28 (45, 6) travel (45, 6) arrived | 
+T474 hp28 (45, 7) travel (45, 7) arrived | 
+T483 hp28 (36, 6) travel (36, 7) stopped | That door is closed.
+T483 hp28 (36, 6) door j | This door is locked.
+T485 hp28 (36, 7) door j | 
+T486 hp28 (36, 8) travel (36, 8) arrived | 
+T487 hp28 (36, 9) travel (36, 9) arrived | 
+T488 hp28 (36, 10) travel (36, 10) arrived | 
+T489 hp28 (36, 11) travel (36, 11) arrived | 
+T490 hp28 (36, 12) travel (36, 12) arrived | 
+T492 hp28 (36, 14) travel (36, 14) arrived | 
+T493 hp28 (36, 15) travel (36, 15) arrived | 
+T494 hp28 (35, 16) travel (35, 16) arrived | 
+T496 hp28 (37, 17) travel (38, 17) stopped | That door is closed.
+T496 hp28 (37, 17) door l | The door opens.
+T497 hp28 (38, 17) travel (38, 17) arrived | 
+T498 hp28 (39, 17) travel (39, 17) arrived | 
+T499 hp28 (40, 17) travel (40, 17) arrived | 
+T500 hp28 (41, 17) travel (41, 17) arrived | 
+T501 hp28 (42, 17) travel (42, 17) arrived | 
+T502 hp28 (43, 17) travel (43, 17) arrived | 
+T503 hp28 (44, 17) travel (44, 17) arrived | 
+T504 hp28 (44, 16) travel (44, 16) arrived | 
+T505 hp28 (44, 16) travel (45, 16) no_progress | That door is closed.
+T505 hp28 (44, 16) door l | The door opens.
+T506 hp28 (45, 16) travel (45, 16) arrived | 
+T507 hp28 (46, 16) travel (46, 15) stopped | 
+T516 hp28 (55, 10) travel (55, 10) arrived | You hear the chime of a cash register.
+T517 hp28 (56, 10) travel (56, 10) arrived | 
+T518 hp28 (57, 10) travel (57, 10) arrived | 
+T519 hp28 (58, 10) travel (58, 10) arrived | 
+T520 hp28 (58, 9) travel (58, 9) arrived | 
+T521 hp28 (59, 9) travel (59, 9) arrived | 
+T522 hp28 (60, 9) travel (60, 9) arrived | 
+T523 hp28 (61, 9) travel (61, 9) arrived | 
+T524 hp28 (61, 8) travel (61, 8) arrived | 
+T525 hp28 (60, 8) travel (60, 8) arrived | 
+T526 hp28 (59, 8) travel (59, 8) arrived | 
+T527 hp28 (58, 8) travel (58, 8) arrived | 
+T528 hp28 (57, 8) travel (57, 8) arrived | 
+T529 hp27 (57, 8) attack : n | You miss the gecko.; The gecko bites!
+T530 hp27 (57, 8) attack : n | You kill the gecko!
+T531 hp28 (56, 8) travel (56, 8) arrived | 
+T532 hp28 (55, 8) travel (55, 8) arrived | 
+T533 hp28 (54, 7) travel (54, 7) arrived | 
+T534 hp28 (53, 6) travel (53, 6) arrived | 
+T537 hp28 (56, 5) travel (56, 5) arrived | 
+T538 hp28 (57, 5) travel (57, 5) arrived | 
+T539 hp28 (57, 4) travel (57, 4) arrived | 
+T540 hp28 (57, 3) travel (57, 3) arrived | 
+T541 hp28 (57, 2) travel (57, 2) arrived | 
+T542 hp28 (58, 2) travel (58, 2) arrived | 
+T543 hp28 (59, 2) travel (59, 2) arrived | 
+T544 hp28 (60, 2) travel (60, 2) arrived | 
+T545 hp28 (61, 2) travel (61, 2) arrived | 
+T546 hp28 (62, 2) travel (62, 2) arrived | 
+T547 hp28 (63, 2) travel (63, 2) arrived | 
+T548 hp28 (64, 2) travel (64, 2) arrived | 
+T549 hp28 (65, 2) travel (65, 2) arrived | 
+T550 hp28 (66, 2) travel (66, 2) arrived | 
+T551 hp28 (67, 2) travel (67, 2) arrived | 
+T552 hp28 (68, 2) travel (68, 2) arrived | 
+T553 hp28 (69, 2) travel (69, 2) arrived | 
+T554 hp28 (70, 2) travel (70, 2) arrived | 
+T570 hp28 (57, 6) travel (57, 6) arrived | 
+T571 hp28 (58, 6) travel (58, 6) arrived | 
+T572 hp28 (59, 6) travel (59, 6) arrived | 
+T573 hp28 (59, 7) travel (59, 7) arrived | 
+T575 hp28 (57, 7) travel (57, 7) arrived | You squeeze yourself against the boulder.
+T579 hp28 (61, 10) travel (61, 10) arrived | 
+T580 hp28 (62, 10) travel (62, 10) arrived | 
+T581 hp28 (62, 11) travel (62, 11) arrived | 
+T582 hp28 (62, 12) travel (62, 12) arrived | 
+T583 hp28 (62, 13) travel (62, 13) arrived | 
+T584 hp28 (62, 14) travel (62, 14) arrived | 
+T585 hp28 (63, 14) travel (63, 14) arrived | 
+T586 hp28 (64, 14) travel (64, 14) arrived | 
+T593 hp28 (62, 8) travel (62, 8) arrived | 
+T594 hp28 (63, 8) travel (63, 8) arrived | 
+T595 hp28 (64, 8) travel (64, 8) arrived | 
+T596 hp28 (65, 8) travel (65, 8) arrived | 
+T597 hp28 (66, 8) travel (66, 8) arrived | 
+T598 hp28 (66, 7) travel (66, 7) arrived | 
+T599 hp28 (67, 7) travel (67, 7) arrived | 
+T600 hp28 (68, 7) travel (68, 7) arrived | 
+T601 hp28 (69, 7) travel (69, 7) arrived | 
+T602 hp28 (69, 6) travel (69, 6) arrived | 
+T603 hp28 (69, 5) travel (69, 5) arrived | 
+T604 hp28 (69, 4) travel (69, 4) arrived | 
+T605 hp28 (70, 4) travel (70, 4) arrived | 
+T606 hp28 (71, 4) travel (71, 4) arrived | 
+T622 hp28 (70, 4) search at (70, 4) | Count: 15
+T638 hp28 (69, 4) search at (69, 4) | Count: 15
+T638 hp28 (69, 4) reset visited | Count: 15
+T639 hp28 (70, 4) travel (70, 4) arrived | 
+T640 hp28 (71, 4) travel (71, 4) arrived | 
+T642 hp28 (69, 5) travel (69, 5) arrived | 
+T643 hp28 (69, 6) travel (69, 6) arrived | 
+T644 hp28 (69, 7) travel (69, 7) arrived | 
+T645 hp28 (68, 7) travel (68, 7) arrived | 
+T646 hp28 (67, 7) travel (67, 7) arrived | 
+T647 hp28 (66, 7) travel (66, 7) arrived | 
+T648 hp28 (66, 8) travel (66, 8) arrived | 
+T649 hp28 (65, 8) travel (65, 8) arrived | 
+T650 hp28 (64, 8) travel (64, 8) arrived | 
+T651 hp28 (63, 8) travel (63, 8) arrived | 
+T652 hp28 (62, 8) travel (62, 8) arrived | 
+T653 hp28 (61, 8) travel (61, 8) arrived | 
+T654 hp28 (60, 8) travel (60, 8) arrived | 
+T655 hp28 (59, 8) travel (59, 8) arrived | 
+T656 hp28 (58, 8) travel (58, 8) arrived | 
+T657 hp28 (57, 8) travel (57, 8) arrived | 
+T658 hp28 (56, 8) travel (56, 8) arrived | 
+T659 hp28 (56, 8) attack Z h | You destroy the gnome zombie!
+T660 hp28 (55, 8) travel (55, 8) arrived | 
+T661 hp28 (54, 8) travel (54, 8) arrived | 
+T662 hp28 (53, 8) travel (53, 8) arrived | 
+T663 hp28 (52, 8) travel (52, 8) arrived | 
+T664 hp28 (51, 8) travel (51, 8) arrived | 
+T665 hp28 (50, 8) travel (50, 8) arrived | 
+T666 hp28 (49, 8) travel (49, 8) arrived | 
+T667 hp28 (48, 8) travel (48, 8) arrived | 
+T668 hp28 (47, 8) travel (47, 8) arrived | 
+T669 hp28 (46, 8) travel (46, 8) arrived | 
+T670 hp28 (45, 8) travel (45, 8) arrived | 
+T671 hp28 (44, 8) travel (44, 8) arrived | 
+T672 hp28 (43, 8) travel (43, 8) arrived | You hear someone counting gold coins.
+T673 hp28 (43, 7) travel (43, 7) arrived | 
+T674 hp28 (43, 6) travel (43, 6) arrived | 
+T675 hp28 (42, 6) travel (42, 6) arrived | 
+T676 hp28 (41, 6) travel (41, 6) arrived | 
+T678 hp28 (41, 4) travel (41, 4) arrived | 
+T679 hp28 (42, 4) travel (42, 4) arrived | 
+T680 hp28 (43, 4) travel (43, 4) arrived | 
+T681 hp28 (44, 4) travel (44, 4) arrived | 
+T682 hp28 (45, 4) travel (45, 4) arrived | 
+T683 hp28 (45, 5) travel (45, 5) arrived | 
+T684 hp28 (45, 6) travel (45, 6) arrived | 
+T685 hp28 (45, 7) travel (45, 7) arrived | 
+T693 hp28 (36, 7) travel (36, 7) arrived | 
+T695 hp28 (36, 8) travel (36, 8) arrived | 
+T696 hp28 (36, 9) travel (36, 9) arrived | 
+T697 hp28 (36, 10) travel (36, 10) arrived | 
+T698 hp28 (36, 11) travel (36, 11) arrived | 
+T699 hp28 (36, 12) travel (36, 12) arrived | 
+T700 hp28 (36, 13) travel (36, 13) arrived | 
+T701 hp28 (35, 13) travel (35, 13) arrived | 
+T702 hp28 (34, 13) travel (34, 13) arrived | 
+T703 hp28 (33, 13) travel (33, 13) arrived | 
+T704 hp28 (33, 14) travel (33, 14) arrived | 
+T705 hp28 (33, 15) travel (33, 15) arrived | 
+T706 hp28 (33, 16) travel (33, 16) arrived | 
+T707 hp28 (33, 17) travel (33, 17) arrived | 
+T708 hp28 (33, 18) travel (33, 18) arrived | 
+T709 hp28 (32, 18) travel (32, 18) arrived | 
+T710 hp28 (31, 18) travel (31, 18) arrived | 
+T711 hp28 (30, 18) travel (30, 18) arrived | 
+T712 hp28 (29, 18) travel (29, 18) arrived | 
+T713 hp28 (28, 18) travel (28, 18) arrived | 
+T716 hp28 (28, 16) travel (28, 16) arrived | 
+T717 hp28 (29, 16) travel (29, 16) arrived | You hear water falling on coins.
+T718 hp28 (29, 15) travel (29, 15) arrived | 
+T719 hp28 (29, 14) travel (29, 14) arrived | 
+T720 hp28 (29, 13) travel (29, 13) arrived | 
+T721 hp28 (29, 12) travel (29, 12) arrived | 
+T722 hp28 (29, 11) travel (29, 11) arrived | 
+T723 hp28 (29, 11) attack F u | You kill the lichen!
+T724 hp28 (30, 11) travel (30, 11) arrived | 
+T725 hp28 (30, 10) travel (30, 10) arrived | 
+T726 hp28 (30, 9) travel (30, 9) arrived | 
+T727 hp28 (30, 8) travel (30, 8) arrived | 
+T728 hp28 (30, 7) travel (30, 7) arrived | 
+T729 hp28 (30, 6) travel (30, 6) arrived | 
+T730 hp28 (30, 5) travel (30, 5) arrived | 
+T731 hp28 (30, 4) travel (30, 4) arrived | You are beginning to feel hungry.
+T738 hp28 (31, 4) travel (31, 4) arrived | 
+T775 hp28 (25, 15) travel (23, 14) stopped | A cloud of gas puts you to sleep!; You wake up.
+T777 hp28 (23, 14) travel (23, 14) arrived | 
+T778 hp28 (23, 13) travel (23, 13) arrived | 
+T779 hp28 (22, 13) travel (22, 13) arrived | 
+T780 hp28 (21, 13) travel (21, 13) arrived | 
+T781 hp28 (21, 12) travel (21, 12) arrived | 
+T782 hp28 (20, 12) travel (20, 12) arrived | 
+T783 hp28 (20, 11) travel (20, 11) arrived | 
+T784 hp28 (19, 11) travel (19, 11) arrived | 
+T804 hp28 (36, 14) travel (36, 14) arrived | 
+T805 hp28 (36, 15) travel (36, 15) arrived | 
+T807 hp28 (37, 13) travel (37, 13) arrived | 
+T808 hp28 (38, 13) travel (38, 13) arrived | 
+T809 hp28 (39, 13) travel (39, 13) arrived | 
+T810 hp28 (40, 13) travel (40, 13) arrived | 
+T811 hp28 (40, 12) travel (40, 12) arrived | 
+T812 hp28 (41, 12) travel (41, 12) arrived | 
+T813 hp28 (42, 12) travel (42, 12) arrived | 
+T814 hp28 (43, 12) travel (43, 12) arrived | 
+T815 hp28 (44, 12) travel (44, 12) arrived | 
+T816 hp28 (44, 11) travel (44, 11) arrived | 
+T817 hp28 (45, 11) travel (45, 11) arrived | 
+T818 hp28 (46, 11) travel (46, 11) arrived | 
+T819 hp28 (47, 11) travel (47, 11) arrived | 
+T820 hp28 (48, 11) travel (48, 11) arrived | 
+T821 hp28 (49, 11) travel (49, 11) arrived | 
+T822 hp28 (50, 11) travel (50, 11) arrived | 
+T823 hp28 (51, 11) travel (51, 11) arrived | 
+T824 hp28 (52, 11) travel (52, 11) arrived | 
+T825 hp28 (53, 11) travel (53, 11) arrived | 
+T826 hp28 (54, 11) travel (54, 11) arrived | 
+T827 hp28 (54, 10) travel (54, 10) arrived | 
+T828 hp28 (53, 10) travel (53, 10) arrived | 
+T829 hp28 (54, 9) travel (54, 9) arrived | 
+T830 hp28 (55, 10) travel (55, 10) arrived | 
+T831 hp28 (56, 10) travel (56, 10) arrived | 
+T832 hp28 (57, 10) travel (57, 10) arrived | 
+T833 hp28 (58, 10) travel (58, 10) arrived | 
+T834 hp28 (58, 9) travel (58, 9) arrived | 
+T835 hp28 (59, 9) travel (59, 9) arrived | 
+T836 hp28 (60, 9) travel (60, 9) arrived | 
+T837 hp28 (61, 9) travel (61, 9) arrived | 
+T838 hp28 (61, 10) travel (61, 10) arrived | 
+T839 hp28 (62, 10) travel (62, 10) arrived | 
+T840 hp28 (62, 11) travel (62, 11) arrived | 
+T841 hp28 (62, 12) travel (62, 12) arrived | 
+T842 hp28 (62, 13) travel (62, 13) arrived | 
+T843 hp28 (62, 14) travel (62, 14) arrived | 
+T844 hp28 (63, 14) travel (63, 14) arrived | 
+T845 hp28 (64, 14) travel (64, 14) arrived | 
+T853 hp28 (59, 7) travel (59, 7) arrived | 
+T854 hp28 (59, 6) travel (59, 6) arrived | 
+T855 hp28 (58, 6) travel (58, 6) arrived | 
+T856 hp28 (57, 6) travel (57, 6) arrived | 
+T857 hp28 (57, 5) travel (57, 5) arrived | 
+T858 hp28 (57, 4) travel (57, 4) arrived | 
+T859 hp28 (57, 3) travel (57, 3) arrived | 
+T860 hp28 (57, 2) travel (57, 2) arrived | 
+T861 hp28 (58, 2) travel (58, 2) arrived | 
+T862 hp28 (59, 2) travel (59, 2) arrived | 
+T863 hp28 (60, 2) travel (60, 2) arrived | 
+T864 hp28 (61, 2) travel (61, 2) arrived | 
+T865 hp28 (62, 2) travel (62, 2) arrived | 
+T866 hp28 (63, 2) travel (63, 2) arrived | 
+T867 hp28 (64, 2) travel (64, 2) arrived | 
+T868 hp28 (65, 2) travel (65, 2) arrived | 
+T869 hp28 (66, 2) travel (66, 2) arrived | 
+T870 hp28 (67, 2) travel (67, 2) arrived | 
+T871 hp28 (68, 2) travel (68, 2) arrived | 
+T872 hp28 (69, 2) travel (69, 2) arrived | 
+T873 hp28 (70, 2) travel (70, 2) arrived | 
+T890 hp28 (57, 7) travel (57, 7) arrived | You squeeze yourself against the boulder.
+T902 hp28 (45, 16) travel (45, 16) arrived | 
+T903 hp28 (44, 16) travel (44, 16) arrived | 
+T904 hp28 (44, 17) travel (44, 17) arrived | You hear someone counting gold coins.
+T905 hp28 (43, 17) travel (43, 17) arrived | 
+T906 hp28 (42, 17) travel (42, 17) arrived | 
+T907 hp28 (41, 17) travel (41, 17) arrived | 
+T908 hp28 (40, 17) travel (40, 17) arrived | 
+T909 hp28 (39, 17) travel (39, 17) arrived | 
+T910 hp28 (38, 17) travel (38, 17) arrived | 
+T926 hp28 (39, 17) search at (39, 17) | Count: 15
+T942 hp28 (40, 17) search at (40, 17) | Count: 15; You hear the footsteps of a guard on patrol.
+T942 hp28 (40, 17) reset visited | Count: 15; You hear the footsteps of a guard on patrol.
+T943 hp28 (39, 17) travel (39, 17) arrived | 
+T944 hp28 (38, 17) travel (38, 17) arrived | 
+T947 hp28 (36, 15) travel (36, 15) arrived | 
+T948 hp28 (36, 14) travel (36, 14) arrived | 
+T949 hp28 (36, 13) travel (36, 13) arrived | 
+T950 hp28 (35, 13) travel (35, 13) arrived | 
+T951 hp28 (34, 13) travel (34, 13) arrived | 
+T952 hp28 (33, 13) travel (33, 13) arrived | 
+T953 hp28 (33, 14) travel (33, 14) arrived | 
+T954 hp28 (33, 15) travel (33, 15) arrived | 
+T955 hp28 (33, 16) travel (33, 16) arrived | 
+T956 hp28 (33, 17) travel (33, 17) arrived | 
+T957 hp28 (33, 18) travel (33, 18) arrived | 
+T958 hp28 (32, 18) travel (32, 18) arrived | 
+T959 hp28 (32, 18) attack F h | You kill the lichen!
+T960 hp28 (31, 18) travel (31, 18) arrived | 
+T961 hp28 (30, 18) travel (30, 18) arrived | 
+T962 hp28 (29, 18) travel (29, 18) arrived | 
+T963 hp28 (28, 18) travel (28, 18) arrived | 
+T966 hp28 (28, 16) travel (28, 16) arrived | 
+T967 hp28 (29, 16) travel (29, 16) arrived | 
+T968 hp28 (29, 15) travel (29, 15) arrived | 
+T969 hp28 (29, 14) travel (29, 14) arrived | 
+T970 hp28 (29, 13) travel (29, 13) arrived | 
+T971 hp28 (29, 12) travel (29, 12) arrived | 
+T972 hp28 (29, 11) travel (29, 11) arrived | 
+T973 hp28 (30, 11) travel (30, 11) arrived | You hear someone counting gold coins.
+T974 hp28 (30, 10) travel (30, 10) arrived | 
+T975 hp28 (30, 9) travel (30, 9) arrived | 
+T976 hp28 (30, 8) travel (30, 8) arrived | 
+T977 hp28 (30, 7) travel (30, 7) arrived | 
+T978 hp28 (30, 6) travel (30, 6) arrived | 
+T979 hp28 (30, 5) travel (30, 5) arrived | 
+T980 hp28 (30, 4) travel (30, 4) arrived | 
+T981 hp28 (31, 4) travel (31, 4) arrived | 
+T998 hp28 (23, 14) travel (23, 14) arrived | 
+T999 hp28 (23, 13) travel (23, 13) arrived | 
+T1000 hp28 (22, 13) travel (22, 13) arrived | 
+T1001 hp28 (21, 13) travel (21, 13) arrived | 
+T1002 hp28 (21, 12) travel (21, 12) arrived | 
+T1003 hp28 (20, 12) travel (20, 12) arrived | 
+T1004 hp28 (20, 11) travel (20, 11) arrived | 
+T1005 hp28 (19, 11) travel (19, 11) arrived | 
+T1017 hp28 (31, 18) travel (36, 12) stopped | 
+T1018 hp28 (31, 18) attack b l | You kill the acid blob!; Your spear corrodes!
+T1026 hp28 (36, 12) travel (36, 12) arrived | 
+T1027 hp28 (36, 11) travel (36, 11) arrived | 
+T1028 hp28 (36, 10) travel (36, 10) arrived | 
+T1029 hp28 (36, 9) travel (36, 9) arrived | 
+T1030 hp28 (36, 8) travel (36, 8) arrived | 
+T1031 hp28 (36, 7) travel (36, 7) arrived | 
+T1036 hp28 (41, 6) travel (41, 6) arrived | 
+T1037 hp28 (42, 6) travel (42, 6) arrived | 
+T1038 hp28 (43, 6) travel (43, 6) arrived | 
+T1039 hp28 (43, 7) travel (43, 7) arrived | 
+T1040 hp28 (43, 8) travel (43, 8) arrived | 
+T1041 hp28 (44, 8) travel (44, 8) arrived | 
+T1042 hp28 (45, 8) travel (45, 8) arrived | 
+T1043 hp28 (46, 8) travel (46, 8) arrived | 
+T1044 hp28 (47, 8) travel (47, 8) arrived | 
+T1045 hp28 (48, 8) travel (48, 8) arrived | 
+T1046 hp28 (49, 8) travel (49, 8) arrived | 
+T1047 hp28 (50, 8) travel (50, 8) arrived | 
+T1048 hp28 (51, 8) travel (51, 8) arrived | 
+T1049 hp28 (52, 8) travel (52, 8) arrived | 
+T1050 hp28 (53, 8) travel (53, 8) arrived | 
+T1051 hp28 (54, 8) travel (54, 8) arrived | 
+T1052 hp28 (55, 8) travel (55, 8) arrived | 
+T1053 hp28 (56, 8) travel (56, 8) arrived | 
+T1054 hp28 (57, 8) travel (57, 8) arrived | 
+T1055 hp28 (58, 8) travel (58, 8) arrived | 
+T1056 hp28 (59, 8) travel (59, 8) arrived | 
+T1057 hp28 (60, 8) travel (60, 8) arrived | 
+T1058 hp28 (61, 8) travel (61, 8) arrived | 
+T1059 hp28 (62, 8) travel (62, 8) arrived | 
+T1060 hp28 (63, 8) travel (63, 8) arrived | 
+T1061 hp28 (64, 8) travel (64, 8) arrived | 
+T1062 hp28 (65, 8) travel (65, 8) arrived | 
+T1063 hp28 (66, 8) travel (66, 8) arrived | 
+T1064 hp28 (66, 7) travel (66, 7) arrived | 
+T1065 hp28 (67, 7) travel (67, 7) arrived | 
+T1066 hp28 (68, 7) travel (68, 7) arrived | 
+T1067 hp28 (69, 7) travel (69, 7) arrived | 
+T1068 hp28 (69, 6) travel (69, 6) arrived | 
+T1069 hp28 (69, 5) travel (69, 5) arrived | 
+T1070 hp28 (69, 4) travel (69, 4) arrived | 
+T1071 hp28 (70, 4) travel (70, 4) arrived | 
+T1072 hp28 (71, 4) travel (71, 4) arrived | 
+T1083 hp28 (61, 9) travel (61, 9) arrived | 
+T1084 hp28 (60, 9) travel (60, 9) arrived | 
+T1085 hp28 (59, 9) travel (59, 9) arrived | 
+T1086 hp28 (58, 9) travel (58, 9) arrived | 
+T1087 hp28 (58, 10) travel (58, 10) arrived | 
+T1088 hp28 (57, 10) travel (57, 10) arrived | 
+T1089 hp28 (56, 10) travel (56, 10) arrived | 
+T1090 hp28 (55, 10) travel (55, 10) arrived | 
+T1091 hp28 (54, 10) travel (54, 10) arrived | 
+T1092 hp28 (53, 10) travel (53, 10) arrived | 
+T1093 hp28 (53, 11) travel (53, 11) arrived | 
+T1094 hp28 (52, 11) travel (52, 11) arrived | 
+T1095 hp28 (51, 11) travel (51, 11) arrived | 
+T1096 hp28 (50, 11) travel (50, 11) arrived | 
+T1097 hp32 (50, 11) attack B n | You kill the bat!; Welcome to experience level 3.; You feel stealthy!
+T1098 hp32 (49, 11) travel (49, 11) arrived | 
+T1099 hp32 (48, 11) travel (48, 11) arrived | 
+T1100 hp32 (47, 11) travel (47, 11) arrived | 
+T1101 hp32 (46, 11) travel (46, 11) arrived | 
+T1102 hp32 (45, 11) travel (45, 11) arrived | 
+T1103 hp32 (44, 11) travel (44, 11) arrived | 
+T1104 hp32 (44, 12) travel (44, 12) arrived | 
+T1105 hp32 (43, 12) travel (43, 12) arrived | 
+T1106 hp32 (42, 12) travel (42, 12) arrived | 
+T1107 hp32 (41, 12) travel (41, 12) arrived | 
+T1108 hp32 (40, 12) travel (40, 12) arrived | 
+T1109 hp32 (40, 13) travel (40, 13) arrived | 
+T1110 hp32 (39, 13) travel (39, 13) arrived | 
+T1111 hp32 (38, 13) travel (38, 13) arrived | 
+T1112 hp32 (37, 13) travel (37, 13) arrived | 
+T1120 hp32 (41, 17) travel (41, 17) arrived | 
+T1121 hp32 (42, 17) travel (42, 17) arrived | 
+T1122 hp32 (43, 17) travel (43, 17) arrived | 
+T1123 hp32 (44, 17) travel (44, 17) arrived | 
+T1124 hp32 (44, 16) travel (44, 16) arrived | 
+T1125 hp32 (45, 16) travel (45, 16) arrived | 
+T1134 hp32 (54, 11) travel (54, 11) arrived | 
+T1136 hp32 (54, 9) travel (54, 9) arrived | 
+T1139 hp32 (57, 7) travel (57, 7) arrived | You squeeze yourself against the boulder.
+T1140 hp32 (57, 6) travel (57, 6) arrived | 
+T1141 hp32 (58, 6) travel (58, 6) arrived | 
+T1142 hp32 (59, 6) travel (59, 6) arrived | 
+T1143 hp32 (59, 7) travel (59, 7) arrived | 
+T1145 hp32 (57, 5) travel (57, 5) arrived | 
+T1146 hp32 (57, 4) travel (57, 4) arrived | 
+T1147 hp32 (57, 3) travel (57, 3) arrived | 
+T1148 hp32 (57, 2) travel (57, 2) arrived | 
+T1149 hp32 (58, 2) travel (58, 2) arrived | 
+T1150 hp32 (59, 2) travel (59, 2) arrived | 
+T1151 hp32 (60, 2) travel (60, 2) arrived | 
+T1152 hp32 (61, 2) travel (61, 2) arrived | 
+T1153 hp32 (62, 2) travel (62, 2) arrived | 
+T1154 hp32 (63, 2) travel (63, 2) arrived | 
+T1155 hp32 (64, 2) travel (64, 2) arrived | 
+T1156 hp32 (65, 2) travel (65, 2) arrived | 
+T1157 hp32 (66, 2) travel (66, 2) arrived | 
+T1158 hp32 (67, 2) travel (67, 2) arrived | 
+T1159 hp32 (68, 2) travel (68, 2) arrived | 
+T1160 hp32 (69, 2) travel (69, 2) arrived | 
+T1161 hp32 (70, 2) travel (70, 2) arrived | You hear the chime of a cash register.
+T1181 hp32 (61, 10) travel (61, 10) arrived | 
+T1182 hp32 (62, 10) travel (62, 10) arrived | 
+T1183 hp32 (62, 11) travel (62, 11) arrived | 
+T1184 hp32 (62, 12) travel (62, 12) arrived | 
+T1185 hp32 (62, 13) travel (62, 13) arrived | 
+T1186 hp32 (62, 14) travel (62, 14) arrived | 
+T1187 hp32 (63, 14) travel (63, 14) arrived | 
+T1188 hp32 (64, 14) travel (64, 14) arrived | 
+T1209 hp32 (45, 7) travel (45, 7) arrived | 
+T1210 hp32 (45, 6) travel (45, 6) arrived | 
+T1211 hp32 (45, 5) travel (45, 5) arrived | 
+T1212 hp32 (45, 4) travel (45, 4) arrived | 
+T1213 hp32 (44, 4) travel (44, 4) arrived | 
+T1214 hp32 (43, 4) travel (43, 4) arrived | 
+T1215 hp32 (42, 4) travel (42, 4) arrived | 
+T1216 hp32 (41, 4) travel (41, 4) arrived | 
+T1216 hp32 (41, 4) reset visited | 
+T1217 hp32 (42, 4) travel (42, 4) arrived | 
+T1218 hp32 (43, 4) travel (43, 4) arrived | 
+T1219 hp32 (44, 4) travel (44, 4) arrived | 
+T1220 hp32 (45, 4) travel (45, 4) arrived | 
+T1221 hp32 (45, 5) travel (45, 5) arrived | 
+T1222 hp32 (45, 6) travel (45, 6) arrived | 
+T1223 hp32 (45, 7) travel (45, 7) arrived | 
+T1224 hp32 (45, 8) travel (45, 8) arrived | 
+T1225 hp32 (44, 8) travel (44, 8) arrived | 
+T1226 hp32 (43, 8) travel (43, 8) arrived | 
+T1227 hp32 (43, 7) travel (43, 7) arrived | 
+T1228 hp32 (43, 6) travel (43, 6) arrived | 
+T1229 hp32 (42, 6) travel (42, 6) arrived | 
+T1230 hp32 (41, 6) travel (41, 6) arrived | 
+T1235 hp32 (36, 7) travel (36, 7) arrived | 
+T1236 hp32 (36, 8) travel (36, 8) arrived | 
+T1237 hp32 (36, 9) travel (36, 9) arrived | 
+T1238 hp32 (36, 10) travel (36, 10) arrived | 
+T1239 hp32 (36, 11) travel (36, 11) arrived | 
+T1240 hp32 (36, 12) travel (36, 12) arrived | 
+T1241 hp32 (36, 13) travel (36, 13) arrived | 
+T1242 hp32 (35, 13) travel (35, 13) arrived | 
+T1243 hp32 (34, 13) travel (34, 13) arrived | 
+T1244 hp32 (33, 13) travel (33, 13) arrived | 
+T1245 hp32 (33, 14) travel (33, 14) arrived | 
+T1246 hp32 (33, 15) travel (33, 15) arrived | 
+T1247 hp32 (33, 16) travel (33, 16) arrived | 
+T1248 hp32 (33, 17) travel (33, 17) arrived | 
+T1249 hp32 (33, 18) travel (33, 18) arrived | 
+T1250 hp32 (32, 18) travel (32, 18) arrived | 
+T1251 hp32 (31, 18) travel (31, 18) arrived | 
+T1252 hp32 (30, 18) travel (30, 18) arrived | 
+T1253 hp32 (29, 18) travel (29, 18) arrived | 
+T1254 hp32 (28, 18) travel (28, 18) arrived | 
+T1257 hp32 (28, 16) travel (28, 16) arrived | 
+T1258 hp32 (29, 16) travel (29, 16) arrived | 
+T1259 hp32 (29, 15) travel (29, 15) arrived | 
+T1260 hp32 (29, 14) travel (29, 14) arrived | 
+T1261 hp32 (29, 13) travel (29, 13) arrived | 
+T1262 hp32 (29, 12) travel (29, 12) arrived | 
+T1263 hp32 (29, 11) travel (29, 11) arrived | 
+T1264 hp32 (30, 11) travel (30, 11) arrived | 
+T1265 hp32 (30, 10) travel (30, 10) arrived | 
+T1266 hp32 (30, 9) travel (30, 9) arrived | 
+T1267 hp32 (30, 8) travel (30, 8) arrived | 
+T1268 hp32 (30, 7) travel (30, 7) arrived | 
+T1269 hp32 (30, 6) travel (30, 6) arrived | 
+T1270 hp32 (30, 5) travel (30, 5) arrived | 
+T1271 hp32 (30, 4) travel (30, 4) arrived | 
+T1272 hp32 (31, 4) travel (31, 4) arrived | 
+T1279 hp32 (29, 11) travel (23, 14) stopped | 
+T1280 hp32 (29, 11) attack k j | You miss the kobold.
+T1281 hp32 (29, 11) attack k j | You miss the kobold.
+T1282 hp32 (29, 11) attack k j | You miss the kobold.
+T1283 hp32 (29, 11) attack k j | You kill the kobold!
+T1293 hp32 (23, 14) travel (23, 14) arrived | You hear the chime of a cash register.
+T1294 hp32 (23, 13) travel (23, 13) arrived | 
+T1295 hp32 (22, 13) travel (22, 13) arrived | 
+T1296 hp32 (21, 13) travel (21, 13) arrived | 
+T1297 hp32 (21, 12) travel (21, 12) arrived | 
+T1298 hp32 (20, 12) travel (20, 12) arrived | 
+T1299 hp32 (20, 11) travel (20, 11) arrived | 
+T1300 hp32 (19, 11) travel (19, 11) arrived | 
+T1305 hp32 (24, 15) travel (36, 14) stopped | The wererat suddenly falls asleep!
+T1306 hp32 (25, 16) travel (36, 14) stopped | 
+T1320 hp32 (36, 14) travel (36, 14) arrived | 
+T1321 hp32 (36, 15) travel (36, 15) arrived | 
+T1323 hp32 (37, 13) travel (37, 13) arrived | 
+T1324 hp32 (38, 13) travel (38, 13) arrived | 
+T1325 hp32 (39, 13) travel (39, 13) arrived | 
+T1326 hp32 (40, 13) travel (40, 13) arrived | 
+T1327 hp32 (40, 12) travel (40, 12) arrived | 
+T1328 hp32 (41, 12) travel (41, 12) arrived | 
+T1329 hp32 (42, 12) travel (42, 12) arrived | 
+T1330 hp32 (43, 12) travel (43, 12) arrived | 
+T1331 hp32 (44, 12) travel (44, 12) arrived | 
+T1332 hp32 (44, 11) travel (44, 11) arrived | 
+T1333 hp32 (45, 11) travel (45, 11) arrived | 
+T1334 hp32 (46, 11) travel (46, 11) arrived | 
+T1335 hp32 (47, 11) travel (47, 11) arrived | 
+T1336 hp32 (48, 11) travel (48, 11) arrived | 
+T1337 hp32 (49, 11) travel (49, 11) arrived | 
+T1338 hp32 (50, 11) travel (50, 11) arrived | 
+T1339 hp32 (51, 11) travel (51, 11) arrived | 
+T1340 hp32 (52, 11) travel (52, 11) arrived | 
+T1341 hp32 (53, 11) travel (53, 11) arrived | 
+T1342 hp32 (54, 11) travel (54, 11) arrived | 
+T1343 hp32 (54, 10) travel (54, 10) arrived | 
+T1344 hp32 (53, 10) travel (53, 10) arrived | 
+T1345 hp32 (54, 9) travel (54, 9) arrived | 
+T1346 hp32 (54, 8) travel (54, 8) arrived | 
+T1347 hp32 (54, 8) attack G k | You kill the gnome!
+T1348 hp32 (53, 8) travel (53, 8) arrived | 
+T1349 hp32 (52, 8) travel (52, 8) arrived | 
+T1350 hp32 (51, 8) travel (51, 8) arrived | 
+T1351 hp32 (50, 8) travel (50, 8) arrived | 
+T1352 hp32 (49, 8) travel (49, 8) arrived | It is hit.
+T1353 hp32 (48, 8) travel (48, 8) arrived | 
+T1354 hp32 (47, 8) travel (47, 8) arrived | 
+T1355 hp32 (46, 8) travel (46, 8) arrived | 
+T1356 hp30 (47, 8) travel (55, 8) stopped | The wererat hits!
+T1357 hp25 (47, 8) travel (55, 8) no_progress | The wererat hits!
+T1358 hp18 (47, 8) travel (55, 8) no_progress | The wererat hits!; The aklys misses the wererat.; You are hit by an aklys.; The aklys returns to its hand!; The wererat changes into a rat.
+T1359 hp16 (47, 8) attack r l | You miss the wererat.; The wererat bites!; You feel feverish.
+T1360 hp16 (47, 8) attack r l | You kill the wererat!
+T1361 hp16 (47, 8) rest | Count: 15; You stop searching.
+T1362 hp16 (47, 8) attack G l | You kill the gnome!
+T1377 hp21 (47, 8) rest | Count: 15
+T1392 hp24 (47, 8) rest | Count: 15
+T1400 hp27 (55, 10) travel (55, 10) arrived | 
+T1401 hp27 (56, 10) travel (56, 10) arrived | 
+T1402 hp27 (57, 10) travel (57, 10) arrived | 
+T1403 hp27 (58, 10) travel (58, 10) arrived | 
+T1404 hp27 (58, 9) travel (58, 9) arrived | 
+T1405 hp27 (59, 9) travel (59, 9) arrived | 
+T1406 hp27 (60, 9) travel (60, 9) arrived | 
+T1407 hp27 (61, 9) travel (61, 9) arrived | 
+T1408 hp27 (61, 8) travel (61, 8) arrived | 
+T1409 hp27 (60, 8) travel (60, 8) arrived | 
+T1410 hp27 (59, 8) travel (59, 8) arrived | 
+T1411 hp27 (58, 8) travel (58, 8) arrived | 
+T1412 hp27 (57, 8) travel (57, 8) arrived | 
+T1413 hp27 (56, 8) travel (56, 8) arrived | 
+T1414 hp27 (57, 7) travel (57, 7) arrived | You squeeze yourself against the boulder.
+T1415 hp27 (57, 6) travel (57, 6) arrived | 
+T1416 hp27 (58, 6) travel (58, 6) arrived | 
+T1417 hp27 (59, 6) travel (59, 6) arrived | 
+T1418 hp28 (59, 7) travel (59, 7) arrived | 
+T1420 hp28 (57, 5) travel (57, 5) arrived | 
+T1421 hp28 (57, 4) travel (57, 4) arrived | 
+T1422 hp28 (57, 3) travel (57, 3) arrived | 
+T1423 hp29 (57, 2) travel (57, 2) arrived | 
+T1424 hp29 (58, 2) travel (58, 2) arrived | You hear the footsteps of a guard on patrol.
+T1425 hp29 (59, 2) travel (59, 2) arrived | 
+T1426 hp29 (60, 2) travel (60, 2) arrived | 
+T1427 hp29 (61, 2) travel (61, 2) arrived | 
+T1428 hp29 (62, 2) travel (62, 2) arrived | 
+T1429 hp29 (63, 2) travel (63, 2) arrived | 
+T1430 hp29 (64, 2) travel (64, 2) arrived | 
+T1431 hp29 (65, 2) travel (65, 2) arrived | 
+T1432 hp30 (66, 2) travel (66, 2) arrived | 
+T1433 hp30 (67, 2) travel (67, 2) arrived | 
+T1434 hp31 (68, 2) travel (68, 2) arrived | 
+T1435 hp31 (69, 2) travel (69, 2) arrived | 
+T1436 hp32 (70, 2) travel (70, 2) arrived | 
+T1456 hp32 (61, 10) travel (61, 10) arrived | 
+T1457 hp32 (62, 10) travel (62, 10) arrived | 
+T1458 hp32 (62, 11) travel (62, 11) arrived | 
+T1459 hp32 (62, 12) travel (62, 12) arrived | 
+T1460 hp32 (62, 13) travel (62, 13) arrived | 
+T1461 hp32 (62, 14) travel (62, 14) arrived | 
+T1462 hp32 (63, 14) travel (63, 14) arrived | 
+T1463 hp32 (64, 14) travel (64, 14) arrived | 
+T1470 hp32 (62, 8) travel (62, 8) arrived | 
+T1471 hp32 (63, 8) travel (63, 8) arrived | 
+T1472 hp32 (64, 8) travel (64, 8) arrived | 
+T1473 hp32 (65, 8) travel (65, 8) arrived | 
+T1474 hp32 (66, 8) travel (66, 8) arrived | 
+T1475 hp32 (66, 7) travel (66, 7) arrived | 
+T1476 hp32 (67, 7) travel (67, 7) arrived | 
+T1477 hp32 (68, 7) travel (68, 7) arrived | 
+T1478 hp32 (69, 7) travel (69, 7) arrived | 
+T1479 hp32 (69, 6) travel (69, 6) arrived | You hear the chime of a cash register.
+T1480 hp32 (69, 5) travel (69, 5) arrived | 
+T1481 hp32 (69, 4) travel (69, 4) arrived | 
+T1482 hp32 (70, 4) travel (70, 4) arrived | 
+T1483 hp32 (71, 4) travel (71, 4) arrived | 
+T1510 hp8 (45, 16) travel (45, 16) arrived | You hear someone counting gold coins.; You hear the splashing of a naiad.; You turn into a wererat!; You can no longer hold your shield!; You rebalance your load.  Movement is difficult.; You find you
+T1511 hp8 (44, 16) travel (44, 16) arrived | 
+T1512 hp8 (44, 17) travel (44, 17) arrived | 
+T1513 hp8 (43, 17) travel (43, 17) arrived | 
+T1514 hp8 (42, 17) travel (42, 17) arrived | 
+T1515 hp8 (41, 17) travel (41, 17) arrived | 
+T1516 hp8 (40, 17) travel (40, 17) arrived | 
+T1517 hp8 (39, 17) travel (39, 17) arrived | 
+T1518 hp8 (38, 17) travel (38, 17) arrived | 
+T1534 hp8 (37, 17) search at (37, 17) | Count: 15
+T1539 hp8 (36, 16) search at (36, 16) | Count: 15; You stop searching.
+T1543 hp8 (36, 15) search at (36, 15) | Count: 15; You hear someone counting gold coins.; You are beginning to feel hungry.; You stop searching.
+T1550 hp8 (36, 14) search at (36, 14) | Count: 15; You stop searching.
+T1551 hp7 (36, 14) attack : k | You miss the gecko.; The gecko bites!
+T1552 hp8 (36, 14) attack : k | You bite the gecko.; You kill the gecko!
+T1568 hp8 (35, 13) search at (35, 13) | Count: 15
+T1584 hp8 (36, 12) search at (36, 12) | Count: 15
+T1600 hp8 (36, 11) search at (36, 11) | Count: 15
+T1616 hp8 (36, 10) search at (36, 10) | Count: 15; You hear the footsteps of a guard on patrol.; You hear someone counting gold coins.
+T1632 hp8 (36, 9) search at (36, 9) | Count: 15
+T1641 hp8 (36, 8) search at (36, 8) | Count: 15; Valkyrie needs food, badly!; You stop searching.
+T1644 hp8 (36, 8) PRAYED weak: You begin praying to Tyr. You are surrounded by a shimmering light. You finish your prayer. You feel that Tyr is well-pleased. Your stomach feels cont | You begin praying to Tyr.; You are surrounded by a shimmering light.; You finish your prayer.; You feel that Tyr is well-pleased.; Your stomach feels content.
+T1660 hp8 (36, 7) search at (36, 7) | Count: 15; You hear the footsteps of a guard on patrol.
+T1676 hp8 (35, 6) search at (35, 6) | Count: 15
+T1692 hp8 (34, 6) search at (34, 6) | Count: 15
+T1695 hp8 (33, 5) search at (33, 5) | Count: 15; You find a hidden door.
+T1696 hp8 (33, 4) travel (32, 4) stopped | That door is closed.
+T1696 hp8 (33, 4) door h | You can't open anything -- you have no hands!
+T1696 hp8 (33, 4) door h | You can't open anything -- you have no hands!
+T1696 hp8 (33, 4) door h | You can't open anything -- you have no hands!
+T1696 hp8 (33, 4) door h | You can't open anything -- you have no hands!
+T1696 hp8 (33, 4) door h | You can't open anything -- you have no hands!
+T1696 hp8 (33, 4) door h | You can't open anything -- you have no hands!
+T1697 hp8 (33, 4) travel (32, 4) no_progress | That door is closed.; You hear someone counting gold coins.
+T1697 hp8 (33, 4) door h | You can't open anything -- you have no hands!
+T1697 hp8 (33, 4) door h | You can't open anything -- you have no hands!
+T1697 hp8 (33, 4) door h | You can't open anything -- you have no hands!
+T1697 hp8 (33, 4) door h | You can't open anything -- you have no hands!
+T1697 hp8 (33, 4) door h | You can't open anything -- you have no hands!
+T1697 hp8 (33, 4) door h | You can't open anything -- you have no hands!
+T1698 hp8 (33, 4) travel (32, 4) no_progress | That door is closed.
+T1698 hp8 (33, 4) door h | You can't open anything -- you have no hands!
+T1698 hp8 (33, 4) door h | You can't open anything -- you have no hands!
+T1698 hp8 (33, 4) door h | You can't open anything -- you have no hands!
+T1698 hp8 (33, 4) door h | You can't open anything -- you have no hands!
+T1698 hp8 (33, 4) door h | You can't open anything -- you have no hands!
+T1698 hp8 (33, 4) door h | You can't open anything -- you have no hands!
+T1714 hp8 (33, 4) search at (33, 4) | Count: 15
+T1730 hp8 (33, 4) search at (33, 4) | Count: 15
+T1746 hp8 (33, 4) search at (33, 4) | Count: 15
+T1762 hp8 (33, 4) search at (33, 4) | Count: 15
+T1778 hp8 (33, 4) search at (33, 4) | Count: 15
+T1794 hp8 (33, 4) search at (33, 4) | Count: 15; You hear the footsteps of a guard on patrol.
+T1810 hp8 (33, 4) search at (33, 4) | Count: 15
+T1826 hp8 (33, 4) search at (33, 4) | Count: 15
+T1842 hp8 (33, 4) search at (33, 4) | Count: 15; You hear bubbling water.
+T1858 hp8 (33, 4) search at (33, 4) | Count: 15
+T1874 hp8 (33, 4) search at (33, 4) | Count: 15
+T1890 hp8 (33, 4) search at (33, 4) | Count: 15
+T1906 hp8 (33, 4) search at (33, 4) | Count: 15
+T1922 hp8 (33, 4) search at (33, 4) | Count: 15; You hear water falling on coins.; You hear the splashing of a naiad.
+T1928 hp8 (33, 4) search at (33, 4) | Count: 15; You stop searching.
+T1931 hp6 (33, 4) search at (33, 4) | Count: 15; You stop searching.; The giant rat bites!
+T1932 hp7 (33, 4) attack r n | You bite the giant rat.; You kill the giant rat!
+T1948 hp8 (33, 4) search at (33, 4) | Count: 15; You hear some noises in the distance.
+T1964 hp8 (33, 4) search at (33, 4) | Count: 15
+T1971 hp8 (33, 4) search at (33, 4) | Count: 15; The orc zombie opens a door.; You stop searching.
+T1972 hp3 (33, 4) attack Z h | You bite the orc zombie.; The orc zombie hits!
+T1973 hp4 (33, 4) attack Z h | You bite the orc zombie.
+T1974 hp5 (33, 4) attack Z h | You miss the orc zombie.
+T1975 hp6 (33, 4) attack Z h | You bite the orc zombie.; The orc zombie misses!
+T1976 hp2 (33, 4) attack Z h | You bite the orc zombie.; The orc zombie hits!
+T1976 hp2 (33, 4) E1 KeyNeed(id=1949, kind='command', prompt=None, took_time=False) | You can't even hold anything!
+T1976 hp2 (33, 4) E2 KeyNeed(id=1950, kind='command', prompt=None, took_time=False)   0         1         2         3         4         5         6         7| 1                                 ----------| 2                                 |........|    -----------##############| 3   | 
+T1976 hp2 (33, 4) E3 KeyNeed(id=1950, kind='command', prompt=None, took_time=False) | 
+T1976 hp2 (33, 4) engraved: You can't even hold anything! | 
+T1977 hp32 (34, 4) elbereth rest | The orc zombie hits!; The orc zombie knocks you backward with a powerful strike!; You return to human form!
+T1980 hp31 (34, 4) search at (34, 4) | Count: 15; You stop searching.; The orc zombie hits!
+T1981 hp43 (34, 4) attack Z h | You destroy the orc zombie!; Welcome to experience level 4.
+T1982 hp43 (34, 4) attack : h | You hit the gecko!
+T1983 hp43 (34, 4) attack : h | You kill the gecko!
+T1986 hp44 (33, 3) search at (33, 3) | Count: 15; You are in full health.
+T2002 hp44 (33, 2) search at (33, 2) | Count: 15
+T2009 hp44 (34, 2) search at (34, 2) | Count: 15; You stop searching.
+T2014 hp40 (35, 2) search at (35, 2) | Count: 15; You stop searching.; The orc zombie hits!
+T2015 hp40 (35, 2) attack Z b | You hit the orc zombie!
+T2016 hp38 (35, 2) attack Z b | You miss the orc zombie.; The orc zombie hits!
+T2017 hp37 (35, 2) attack Z b | You hit the orc zombie.; The orc zombie hits!
+T2018 hp37 (35, 2) attack Z b | You destroy the orc zombie!
+T2034 hp43 (36, 2) search at (36, 2) | Count: 15
+T2037 hp44 (32, 4) travel (32, 4) arrived | 
+T2054 hp44 (31, 4) search at (31, 4) | Count: 15
+T2062 hp13 (30, 4) search at (30, 4) | Count: 15; You stop searching.; You turn into a wererat!; Use the command #monster to summon help.
+T2062 hp13 (30, 4) reset visited | Count: 15; You stop searching.; You turn into a wererat!; Use the command #monster to summon help.
+T2063 hp13 (31, 4) travel (31, 4) arrived | 
+T2064 hp13 (32, 4) travel (32, 4) arrived | 
+T2065 hp13 (30, 5) travel (30, 5) arrived | 
+T2067 hp13 (30, 6) travel (30, 6) arrived | 
+T2068 hp13 (30, 7) travel (30, 7) arrived | 
+T2069 hp13 (30, 8) travel (30, 8) arrived | 
+T2070 hp13 (30, 9) travel (30, 9) arrived | 
+T2071 hp13 (30, 10) travel (30, 10) arrived | 
+T2072 hp13 (30, 11) travel (30, 11) arrived | 
+T2073 hp13 (29, 11) travel (29, 11) arrived | 
+T2074 hp13 (29, 12) travel (29, 12) arrived | 
+T2075 hp13 (29, 13) travel (29, 13) arrived | 
+T2076 hp13 (29, 14) attack h j | You swap places with the peaceful hobbit.
+T2077 hp13 (29, 13) attack h k | You swap places with the peaceful hobbit.
+T2078 hp13 (29, 14) travel (29, 15) stopped | Pardon me, hobbit.
+T2080 hp13 (29, 15) travel (29, 15) arrived | 
+T2081 hp13 (28, 16) attack h b | You swap places with the peaceful hobbit.
+T2082 hp13 (29, 16) travel (29, 16) arrived | 
+T2086 hp13 (28, 18) travel (28, 18) arrived | 
+T2087 hp13 (29, 18) travel (29, 18) arrived | 
+T2088 hp13 (30, 18) travel (30, 18) arrived | 
+T2089 hp13 (31, 18) travel (31, 18) arrived | 
+T2090 hp13 (32, 18) travel (32, 18) arrived | 
+T2091 hp13 (33, 18) travel (33, 18) arrived | 
+T2092 hp13 (33, 17) travel (33, 17) arrived | 
+T2093 hp13 (33, 16) travel (33, 16) arrived | 
+T2094 hp13 (33, 15) travel (33, 15) arrived | 
+T2095 hp13 (33, 14) travel (33, 14) arrived | 
+T2096 hp13 (33, 13) travel (33, 13) arrived | 
+T2097 hp13 (34, 13) travel (34, 13) arrived | 
+T2098 hp13 (35, 13) travel (35, 13) arrived | 
+T2099 hp13 (36, 13) travel (36, 13) arrived | 
+T2100 hp13 (37, 13) travel (37, 13) arrived | 
+T2101 hp13 (38, 13) travel (38, 13) arrived | 
+T2102 hp13 (39, 13) travel (39, 13) arrived | 
+T2103 hp13 (40, 13) travel (40, 13) arrived | 
+T2104 hp13 (40, 12) travel (40, 12) arrived | 
+T2105 hp13 (41, 12) travel (41, 12) arrived | 
+T2106 hp13 (42, 12) travel (42, 12) arrived | 
+T2107 hp13 (43, 12) travel (43, 12) arrived | 
+T2108 hp13 (44, 12) travel (44, 12) arrived | 
+T2109 hp13 (44, 11) travel (44, 11) arrived | 
+T2110 hp13 (45, 11) travel (45, 11) arrived | 
+T2111 hp13 (46, 11) travel (46, 11) arrived | 
+T2112 hp13 (47, 11) travel (47, 11) arrived | 
+T2113 hp13 (48, 11) travel (48, 11) arrived | 
+T2114 hp13 (49, 11) travel (49, 11) arrived | 
+T2115 hp13 (50, 11) travel (50, 11) arrived | 
+T2116 hp13 (51, 11) travel (51, 11) arrived | 
+T2117 hp13 (52, 11) travel (52, 11) arrived | 
+T2118 hp13 (53, 11) travel (53, 11) arrived | 
+T2119 hp13 (54, 11) travel (54, 11) arrived | 
+T2120 hp13 (54, 10) travel (54, 10) arrived | 
+T2121 hp13 (53, 10) travel (53, 10) arrived | 
+T2122 hp13 (54, 9) travel (54, 9) arrived | 
+T2123 hp13 (54, 8) travel (54, 8) arrived | 
+T2124 hp13 (53, 8) travel (53, 8) arrived | 
+T2125 hp13 (52, 8) travel (52, 8) arrived | 
+T2126 hp13 (51, 8) travel (51, 8) arrived | 
+T2127 hp13 (50, 8) travel (50, 8) arrived | 
+T2128 hp13 (49, 8) travel (49, 8) arrived | 
+T2129 hp13 (48, 8) travel (48, 8) arrived | 
+T2130 hp13 (47, 8) travel (47, 8) arrived | 
+T2131 hp13 (46, 8) travel (46, 8) arrived | 
+T2132 hp13 (45, 8) travel (45, 8) arrived | 
+T2133 hp13 (44, 8) travel (44, 8) arrived | 
+T2134 hp13 (43, 8) travel (43, 8) arrived | 
+T2135 hp13 (43, 7) travel (43, 7) arrived | 
+T2136 hp13 (43, 6) travel (43, 6) arrived | 
+T2137 hp13 (42, 6) travel (42, 6) arrived | 
+T2138 hp13 (41, 6) travel (41, 6) arrived | 
+T2140 hp13 (41, 4) travel (41, 4) arrived | 
+T2141 hp13 (42, 4) travel (42, 4) arrived | 
+T2142 hp13 (43, 4) travel (43, 4) arrived | 
+T2143 hp13 (44, 4) travel (44, 4) arrived | 
+T2144 hp13 (45, 4) travel (45, 4) arrived | 
+T2145 hp13 (45, 5) travel (45, 5) arrived | 
+T2146 hp13 (45, 6) travel (45, 6) arrived | 
+T2147 hp13 (45, 7) travel (45, 7) arrived | 
+T2156 hp13 (36, 7) travel (36, 7) arrived | 
+T2157 hp13 (36, 8) travel (36, 8) arrived | 
+T2158 hp13 (36, 9) travel (36, 9) arrived | 
+T2159 hp13 (36, 10) travel (36, 10) arrived | 
+T2160 hp13 (36, 11) travel (36, 11) arrived | 
+T2161 hp13 (36, 12) travel (36, 12) arrived | 
+T2163 hp13 (36, 14) travel (36, 14) arrived | 
+T2164 hp13 (36, 15) travel (36, 15) arrived | 
+T2167 hp13 (38, 17) travel (38, 17) arrived | 
+T2168 hp13 (39, 17) travel (39, 17) arrived | 
+T2169 hp13 (40, 17) travel (40, 17) arrived | 
+T2170 hp13 (41, 17) travel (41, 17) arrived | 
+T2171 hp13 (42, 17) travel (42, 17) arrived | 
+T2172 hp13 (43, 17) travel (43, 17) arrived | 
+T2173 hp13 (44, 17) travel (44, 17) arrived | 
+T2174 hp13 (44, 16) travel (44, 16) arrived | 
+T2175 hp13 (45, 16) travel (45, 16) arrived | 
+T2184 hp13 (55, 10) travel (55, 10) arrived | 
+T2186 hp13 (56, 10) travel (56, 10) arrived | 
+T2187 hp13 (57, 10) travel (57, 10) arrived | 
+T2188 hp13 (58, 10) travel (58, 10) arrived | 
+T2189 hp13 (58, 9) travel (58, 9) arrived | 
+T2190 hp13 (59, 9) travel (59, 9) arrived | 
+T2191 hp13 (60, 9) travel (60, 9) arrived | 
+T2192 hp13 (61, 9) travel (61, 9) arrived | 
+T2193 hp13 (61, 8) travel (61, 8) arrived | 
+T2194 hp13 (60, 8) travel (60, 8) arrived | 
+T2195 hp13 (59, 8) travel (59, 8) arrived | 
+T2196 hp13 (58, 8) travel (58, 8) arrived | 
+T2197 hp13 (57, 8) travel (57, 8) arrived | 
+T2198 hp13 (56, 8) travel (56, 8) arrived | 
+T2199 hp13 (55, 8) travel (55, 8) arrived | 
+T2201 hp13 (57, 7) travel (57, 7) arrived | You squeeze yourself against the boulder.
+T2202 hp13 (57, 6) travel (57, 6) arrived | 
+T2203 hp13 (58, 6) travel (58, 6) arrived | 
+T2204 hp13 (59, 6) travel (59, 6) arrived | 
+T2205 hp13 (59, 7) travel (59, 7) arrived | 
+T2207 hp13 (57, 5) travel (57, 5) arrived | 
+T2208 hp13 (57, 4) travel (57, 4) arrived | 
+T2209 hp13 (57, 3) travel (57, 3) arrived | 
+T2210 hp13 (57, 2) travel (57, 2) arrived | 
+T2211 hp13 (58, 2) travel (58, 2) arrived | 
+T2212 hp13 (59, 2) travel (59, 2) arrived | 
+T2213 hp13 (60, 2) travel (60, 2) arrived | 
+T2214 hp13 (61, 2) travel (61, 2) arrived | 
+T2215 hp13 (62, 2) travel (62, 2) arrived | 
+T2216 hp13 (63, 2) travel (63, 2) arrived | 
+T2217 hp13 (64, 2) travel (64, 2) arrived | 
+T2218 hp13 (65, 2) travel (65, 2) arrived | 
+T2219 hp13 (66, 2) travel (66, 2) arrived | 
+T2220 hp13 (67, 2) travel (67, 2) arrived | 
+T2221 hp13 (68, 2) travel (68, 2) arrived | 
+T2222 hp13 (69, 2) travel (69, 2) arrived | 
+T2223 hp13 (70, 2) travel (70, 2) arrived | 
+T2243 hp13 (61, 10) travel (61, 10) arrived | 
+T2244 hp13 (62, 10) travel (62, 10) arrived | 
+T2245 hp13 (62, 11) travel (62, 11) arrived | 
+T2246 hp13 (62, 12) travel (62, 12) arrived | 
+T2247 hp13 (62, 13) travel (62, 13) arrived | 
+T2248 hp13 (62, 14) travel (62, 14) arrived | 
+T2249 hp13 (63, 14) travel (63, 14) arrived | 
+T2250 hp13 (64, 14) travel (64, 14) arrived | 
+T2257 hp13 (62, 8) travel (62, 8) arrived | 
+T2258 hp13 (63, 8) travel (63, 8) arrived | 
+T2259 hp13 (64, 8) travel (64, 8) arrived | 
+T2260 hp13 (65, 8) travel (65, 8) arrived | 
+T2261 hp13 (66, 8) travel (66, 8) arrived | 
+T2262 hp13 (66, 7) travel (66, 7) arrived | 
+T2263 hp13 (67, 7) travel (67, 7) arrived | 
+T2264 hp13 (68, 7) travel (68, 7) arrived | 
+T2265 hp13 (69, 7) travel (69, 7) arrived | 
+T2266 hp13 (69, 6) travel (69, 6) arrived | 
+T2267 hp13 (69, 5) travel (69, 5) arrived | 
+T2268 hp13 (69, 4) travel (69, 4) arrived | 
+T2269 hp13 (70, 4) travel (70, 4) arrived | 
+T2270 hp13 (71, 4) travel (71, 4) arrived | 
+T2322 hp13 (23, 14) travel (23, 14) arrived | You hear someone cursing shoplifters.
+T2323 hp13 (23, 13) travel (23, 13) arrived | 
+T2324 hp13 (22, 13) travel (22, 13) arrived | 
+T2325 hp13 (21, 13) travel (21, 13) arrived | 
+T2326 hp13 (21, 12) travel (21, 12) arrived | 
+T2327 hp13 (20, 12) travel (20, 12) arrived | 
+T2328 hp13 (20, 11) travel (20, 11) arrived | 
+T2329 hp13 (19, 11) travel (19, 11) arrived | 
+T2329 hp13 (19, 11) reset visited | 
+T2330 hp13 (20, 11) travel (20, 11) arrived | 
+T2331 hp13 (20, 12) travel (20, 12) arrived | 
+T2332 hp13 (21, 12) travel (21, 12) arrived | 
+T2333 hp13 (21, 13) travel (21, 13) arrived | 
+T2334 hp13 (22, 13) travel (22, 13) arrived | 
+T2335 hp13 (23, 13) travel (23, 13) arrived | 
+T2336 hp13 (23, 14) travel (23, 14) arrived | 
+T2341 hp13 (28, 16) travel (28, 16) arrived | You hear someone cursing shoplifters.
+T2342 hp13 (29, 16) travel (29, 16) arrived | 
+T2343 hp13 (29, 15) travel (29, 15) arrived | 
+T2344 hp13 (29, 14) travel (29, 14) arrived | 
+T2345 hp13 (29, 13) travel (29, 13) arrived | 
+T2346 hp13 (29, 12) travel (29, 12) arrived | 
+T2347 hp13 (29, 11) travel (29, 11) arrived | 
+T2348 hp13 (30, 11) travel (30, 11) arrived | 
+T2349 hp13 (30, 10) travel (30, 10) arrived | 
+T2350 hp13 (30, 9) travel (30, 9) arrived | 
+T2351 hp13 (30, 8) travel (30, 8) arrived | 
+T2352 hp13 (30, 7) travel (30, 7) arrived | 
+T2353 hp13 (30, 6) travel (30, 6) arrived | 
+T2354 hp13 (30, 5) travel (30, 5) arrived | 
+T2355 hp13 (30, 4) travel (30, 4) arrived | 
+T2356 hp13 (31, 4) travel (31, 4) arrived | 
+T2357 hp13 (32, 4) travel (32, 4) arrived | 
+T2361 hp13 (36, 7) travel (36, 7) arrived | 
+T2362 hp13 (36, 7) attack Z u | You miss the orc zombie.
+T2363 hp13 (36, 7) attack Z u | You miss the orc zombie.
+T2364 hp9 (36, 7) attack Z u | You miss the orc zombie.; The orc zombie hits!
+T2365 hp10 (36, 7) attack Z u | You bite the orc zombie.
+T2366 hp11 (36, 7) attack Z u | You miss the orc zombie.
+T2367 hp12 (36, 7) attack Z u | You miss the orc zombie.; The orc zombie misses!
+T2368 hp9 (36, 7) attack Z u | You bite the orc zombie.; The orc zombie hits!
+T2369 hp10 (36, 7) attack Z u | You bite the orc zombie.
+T2370 hp11 (36, 7) attack Z u | You bite the orc zombie.; You destroy the orc zombie!
+T2371 hp12 (36, 8) travel (36, 8) arrived | 
+T2372 hp13 (36, 9) travel (36, 9) arrived | You are beginning to feel hungry.
+T2373 hp13 (36, 10) travel (36, 10) arrived | 
+T2374 hp13 (36, 11) travel (36, 11) arrived | 
+T2375 hp13 (36, 12) travel (36, 12) arrived | 
+T2376 hp13 (36, 13) travel (36, 13) arrived | 
+T2377 hp13 (35, 13) travel (35, 13) arrived | 
+T2378 hp13 (34, 13) travel (34, 13) arrived | You hear bubbling water.
+T2379 hp13 (33, 13) travel (33, 13) arrived | 
+T2380 hp13 (33, 14) travel (33, 14) arrived | You hear someone cursing shoplifters.
+T2381 hp13 (33, 15) travel (33, 15) arrived | 
+T2382 hp13 (33, 16) travel (33, 16) arrived | 
+T2383 hp13 (33, 17) travel (33, 17) arrived | 
+T2384 hp13 (33, 18) travel (33, 18) arrived | 
+T2385 hp13 (32, 18) travel (32, 18) arrived | 
+T2386 hp13 (31, 18) travel (31, 18) arrived | 
+T2387 hp13 (30, 18) travel (30, 18) arrived | 
+T2388 hp13 (29, 18) travel (29, 18) arrived | 
+T2389 hp13 (28, 18) travel (28, 18) arrived | 
+T2398 hp13 (30, 10) food travel (30, 10) arrived | 
+T2414 hp13 (41, 4) travel (41, 4) arrived | You hear the footsteps of a guard on patrol.
+T2415 hp13 (42, 4) travel (42, 4) arrived | 
+T2432 hp13 (30, 10) food travel (30, 10) arrived | 
+T2448 hp13 (41, 6) travel (41, 6) arrived | You swap places with the peaceful hobbit.; You hear the footsteps of a guard on patrol.
+T2449 hp13 (42, 6) travel (42, 6) arrived | 
+T2450 hp13 (43, 6) travel (43, 6) arrived | 
+T2451 hp13 (43, 7) travel (43, 7) arrived | 
+T2452 hp13 (43, 8) travel (43, 8) arrived | 
+T2453 hp13 (44, 8) travel (44, 8) arrived | 
+T2454 hp13 (45, 8) travel (45, 8) arrived | 
+T2455 hp13 (46, 8) travel (46, 8) arrived | 
+T2456 hp13 (47, 8) travel (47, 8) arrived | 
+T2457 hp13 (48, 8) travel (48, 8) arrived | 
+T2458 hp13 (49, 8) travel (49, 8) arrived | 
+T2459 hp13 (50, 8) travel (50, 8) arrived | 
+T2460 hp13 (51, 8) travel (51, 8) arrived | 
+T2461 hp13 (52, 8) travel (52, 8) arrived | 
+T2462 hp13 (53, 8) travel (53, 8) arrived | 
+T2463 hp13 (54, 8) travel (54, 8) arrived | 
+T2464 hp13 (55, 8) travel (55, 8) arrived | 
+T2465 hp13 (56, 8) travel (56, 8) arrived | 
+T2466 hp13 (57, 8) travel (57, 8) arrived | 
+T2467 hp13 (58, 8) travel (58, 8) arrived | 
+T2468 hp13 (59, 8) travel (59, 8) arrived | 
+T2469 hp13 (60, 8) travel (60, 8) arrived | 
+T2470 hp13 (61, 8) travel (61, 8) arrived | 
+T2471 hp13 (62, 8) travel (62, 8) arrived | 
+T2472 hp13 (63, 8) travel (63, 8) arrived | Valkyrie needs food, badly!
+T2475 hp44 (63, 8) PRAYED weak: You begin praying to Tyr. You are surrounded by a shimmering light. You finish your prayer. You feel that Tyr is well-pleased. Your stomach feels cont | You begin praying to Tyr.; You are surrounded by a shimmering light.; You finish your prayer.; You feel that Tyr is well-pleased.; Your stomach feels content.; You feel purified.; You return to human 
+T2476 hp44 (64, 8) travel (64, 8) arrived | 
+T2477 hp44 (65, 8) travel (65, 8) arrived | 
+T2478 hp44 (66, 8) travel (66, 8) arrived | 
+T2479 hp44 (66, 7) travel (66, 7) arrived | 
+T2480 hp44 (67, 7) travel (67, 7) arrived | 
+T2481 hp44 (68, 7) travel (68, 7) arrived | 
+T2482 hp44 (69, 7) travel (69, 7) arrived | 
+T2483 hp44 (69, 6) travel (69, 6) arrived | 
+T2484 hp44 (69, 5) travel (69, 5) arrived | 
+T2485 hp44 (69, 4) travel (69, 4) arrived | 
+T2486 hp44 (70, 4) travel (70, 4) arrived | 
+T2487 hp44 (71, 4) travel (71, 4) arrived | 
+T2493 hp44 (66, 8) travel (61, 9) stopped | 
+T2494 hp44 (66, 8) attack Z h | You destroy the orc zombie!
+T2499 hp44 (61, 9) travel (61, 9) arrived | 
+T2500 hp44 (60, 9) travel (60, 9) arrived | 
+T2501 hp44 (59, 9) travel (59, 9) arrived | 
+T2502 hp44 (58, 9) travel (58, 9) arrived | 
+T2503 hp44 (58, 10) travel (58, 10) arrived | 
+T2504 hp44 (57, 10) travel (57, 10) arrived | 
+T2505 hp44 (56, 10) travel (56, 10) arrived | 
+T2506 hp44 (55, 10) travel (55, 10) arrived | 
+T2507 hp44 (54, 10) travel (54, 10) arrived | 
+T2508 hp44 (53, 10) travel (53, 10) arrived | 
+T2509 hp44 (53, 11) travel (53, 11) arrived | 
+T2510 hp44 (52, 11) travel (52, 11) arrived | 
+T2511 hp44 (51, 11) travel (51, 11) arrived | 
+T2512 hp44 (50, 11) travel (50, 11) arrived | 
+T2513 hp44 (49, 11) travel (49, 11) arrived | 
+T2514 hp44 (48, 11) travel (48, 11) arrived | 
+T2515 hp44 (47, 11) travel (47, 11) arrived | 
+T2516 hp44 (46, 11) travel (46, 11) arrived | 
+T2517 hp44 (45, 11) travel (45, 11) arrived | 
+T2518 hp44 (44, 11) travel (44, 11) arrived | 
+T2519 hp44 (44, 12) travel (44, 12) arrived | 
+T2520 hp44 (43, 12) travel (43, 12) arrived | 
+T2521 hp44 (42, 12) travel (42, 12) arrived | 
+T2522 hp44 (41, 12) travel (41, 12) arrived | 
+T2523 hp44 (40, 12) travel (40, 12) arrived | 
+T2524 hp44 (40, 13) travel (40, 13) arrived | 
+T2525 hp44 (39, 13) travel (39, 13) arrived | 
+T2526 hp44 (38, 13) travel (38, 13) arrived | 
+T2527 hp44 (37, 13) travel (37, 13) arrived | You hear someone cursing shoplifters.
+T2528 hp44 (36, 14) travel (36, 14) arrived | 
+T2529 hp44 (36, 15) travel (36, 15) arrived | 
+T2532 hp44 (38, 17) travel (38, 17) arrived | 
+T2533 hp44 (39, 17) travel (39, 17) arrived | 
+T2534 hp44 (40, 17) travel (40, 17) arrived | 
+T2535 hp44 (41, 17) travel (41, 17) arrived | 
+T2536 hp44 (42, 17) travel (42, 17) arrived | 
+T2537 hp44 (43, 17) travel (43, 17) arrived | 
+T2538 hp44 (44, 17) travel (44, 17) arrived | 
+T2539 hp44 (44, 16) travel (44, 16) arrived | 
+T2540 hp44 (45, 16) travel (45, 16) arrived | 
+T2548 hp44 (54, 11) travel (54, 11) arrived | 
+T2551 hp44 (54, 9) travel (54, 9) arrived | You hear the chime of a cash register.
+T2554 hp44 (57, 7) travel (57, 7) arrived | You squeeze yourself against the boulder.
+T2555 hp44 (57, 6) travel (57, 6) arrived | 
+T2556 hp44 (58, 6) travel (58, 6) arrived | 
+T2557 hp44 (59, 6) travel (59, 6) arrived | 
+T2558 hp44 (59, 7) travel (59, 7) arrived | 
+T2560 hp44 (57, 5) travel (57, 5) arrived | 
+T2561 hp44 (57, 4) travel (57, 4) arrived | 
+T2562 hp44 (57, 3) travel (57, 3) arrived | 
+T2563 hp44 (57, 2) travel (57, 2) arrived | 
+T2564 hp44 (58, 2) travel (58, 2) arrived | 
+T2565 hp44 (59, 2) travel (59, 2) arrived | 
+T2566 hp44 (60, 2) travel (60, 2) arrived | 
+T2567 hp44 (61, 2) travel (61, 2) arrived | 
+T2568 hp44 (62, 2) travel (62, 2) arrived | 
+T2569 hp44 (63, 2) travel (63, 2) arrived | 
+T2570 hp44 (64, 2) travel (64, 2) arrived | 
+T2571 hp44 (65, 2) travel (65, 2) arrived | 
+T2572 hp44 (66, 2) travel (66, 2) arrived | 
+T2573 hp44 (67, 2) travel (67, 2) arrived | 
+T2574 hp44 (68, 2) travel (68, 2) arrived | You hear someone cursing shoplifters.
+T2575 hp44 (69, 2) travel (69, 2) arrived | 
+T2576 hp44 (70, 2) travel (70, 2) arrived | 
+T2596 hp44 (61, 10) travel (61, 10) arrived | You hear a door open.
+T2597 hp44 (62, 10) travel (62, 10) arrived | 
+T2598 hp44 (62, 11) travel (62, 11) arrived | 
+T2599 hp44 (62, 12) travel (62, 12) arrived | 
+T2600 hp44 (62, 13) travel (62, 13) arrived | 
+T2601 hp44 (62, 14) travel (62, 14) arrived | 
+T2602 hp44 (63, 14) travel (63, 14) arrived | 
+T2603 hp44 (64, 14) travel (64, 14) arrived | 
+T2624 hp44 (45, 7) travel (45, 7) arrived | You hear the footsteps of a guard on patrol.
+T2625 hp44 (45, 6) travel (45, 6) arrived | 
+T2626 hp44 (45, 5) travel (45, 5) arrived | 
+T2627 hp44 (45, 4) travel (45, 4) arrived | 
+T2628 hp44 (44, 4) travel (44, 4) arrived | 
+T2629 hp44 (43, 4) travel (43, 4) arrived | 
+T2645 hp44 (42, 4) search at (42, 4) | Count: 15
+T2661 hp44 (41, 4) search at (41, 4) | Count: 15
+T2662 hp42 (41, 4) attack b y | You hit the acid blob!; You are splashed by the acid blob's acid!
+T2663 hp42 (41, 4) attack b y | You miss the acid blob.
+T2664 hp40 (41, 4) attack b y | You kill the acid blob!; You are splashed by the acid blob's acid!
+T2680 hp42 (40, 3) search at (40, 3) | Count: 15
+T2689 hp44 (39, 2) search at (39, 2) | Count: 15; You are in full health.
+T2705 hp44 (38, 2) search at (38, 2) | Count: 15
+T2721 hp44 (37, 2) search at (37, 2) | Count: 15
+T2737 hp44 (36, 2) search at (36, 2) | Count: 15
+T2753 hp44 (35, 2) search at (35, 2) | Count: 15
+T2769 hp44 (34, 2) search at (34, 2) | Count: 15
+T2785 hp44 (33, 2) search at (33, 2) | Count: 15
+T2801 hp44 (33, 3) search at (33, 3) | Count: 15
+T2817 hp44 (33, 4) search at (33, 4) | Count: 15; You hear someone counting gold coins.
+T2833 hp44 (33, 5) search at (33, 5) | Count: 15; You hear the footsteps of a guard on patrol.
+T2849 hp44 (33, 6) search at (33, 6) | Count: 15
+T2865 hp44 (34, 6) search at (34, 6) | Count: 15
+T2881 hp44 (35, 6) search at (35, 6) | Count: 15
+T2897 hp44 (36, 7) search at (36, 7) | Count: 15
+T2913 hp44 (36, 8) search at (36, 8) | Count: 15
+T2929 hp44 (36, 9) search at (36, 9) | Count: 15
+T2945 hp44 (36, 10) search at (36, 10) | Count: 15
+T2955 hp44 (36, 11) search at (36, 11) | Count: 15; You stop searching.
+T2961 hp44 (36, 12) search at (36, 12) | Count: 15; You stop searching.
+T2962 hp44 (36, 12) attack F b | You hit the brown mold!; You feel a mild chill.; The kobold zombie hits!
+T2963 hp44 (36, 12) attack F b | You kill the brown mold!
+T2964 hp44 (36, 12) attack Z k | You destroy the kobold zombie!
+T2980 hp44 (35, 13) search at (35, 13) | Count: 15; You hear someone cursing shoplifters.
+T2996 hp44 (34, 13) search at (34, 13) | Count: 15
+T3012 hp44 (33, 13) search at (33, 13) | Count: 15
+T3028 hp44 (33, 14) search at (33, 14) | Count: 15; You hear someone cursing shoplifters.
+T3044 hp44 (33, 15) search at (33, 15) | Count: 15
+T3060 hp44 (33, 16) search at (33, 16) | Count: 15
+T3076 hp44 (33, 17) search at (33, 17) | Count: 15
+T3082 hp39 (32, 18) search at (32, 18) | Count: 15; The kobold lord throws 2 darts!; You are hit by the 1st dart.; You stop searching.; You are hit by the 2nd dart.
+T3084 hp38 (31, 18) search at (31, 18) | Count: 15; The kobold lord throws a dart!; You are hit by a dart.; You stop searching.
+T3092 hp39 (30, 18) search at (30, 18) | Count: 15; You stop searching.
+T3093 hp39 (30, 18) attack k h | You miss the kobold lord.
+T3094 hp39 (30, 18) attack k h | You hit the kobold lord!
+T3095 hp39 (30, 18) attack k h | You hit the kobold lord.
+T3096 hp39 (30, 18) attack k h | You kill the kobold lord!
+T3115 hp42 (28, 16) search at (28, 16) | Count: 15
+T3119 hp44 (29, 15) search at (29, 15) | Count: 15; You are in full health.
+T3135 hp44 (29, 14) search at (29, 14) | Count: 15
+T3151 hp44 (29, 13) search at (29, 13) | Count: 15
+T3154 hp37 (29, 11) search at (29, 11) | Count: 15; The hobgoblin swings his scimitar.; The hobgoblin hits!; You stop searching.
+T3155 hp28 (29, 11) attack o u | You hit the hobgoblin.; The hobgoblin swings his scimitar.; The hobgoblin hits!
+T3156 hp28 (29, 11) attack o u | You kill the hobgoblin!
+T3171 hp30 (29, 11) rest | Count: 15
+T3186 hp30 (29, 11) rest | Count: 15; You hear a jackal howling at the moon.
+T3201 hp33 (29, 11) rest | Count: 15
+T3212 hp36 (30, 11) search at (30, 11) | Count: 15; You are beginning to feel hungry.; You stop searching.
+T3213 hp36 (30, 10) food travel (30, 10) arrived | 
+T3229 hp38 (30, 9) search at (30, 9) | Count: 15; You hear the footsteps of a guard on patrol.
+T3230 hp38 (30, 10) food travel (30, 10) arrived | 
+T3234 hp38 (30, 9) search at (30, 9) | Count: 15; You stop searching.
+T3235 hp38 (30, 10) food travel (30, 10) arrived | 
+T3237 hp34 (29, 11) search at (29, 11) | Count: 15; The werejackal changes into a jackal.; The werejackal bites!; You feel feverish.; You stop searching.; The werejackal changes into a human.; You hear the footsteps of a guard on patrol.
+T3237 hp34 (29, 11) reset visited | Count: 15; The werejackal changes into a jackal.; The werejackal bites!; You feel feverish.; You stop searching.; The werejackal changes into a human.; You hear the footsteps of a guard on patrol.
+T3238 hp29 (30, 11) travel (30, 11) arrived | The werejackal hits!
+T3239 hp25 (30, 11) rest | Count: 15; The werejackal hits!; You stop searching.
+T3240 hp17 (30, 11) rest | Count: 15; The werejackal summons help!; A jackal suddenly appears next to you!; You stop searching.; A jackal suddenly appears next to you!; The werejackal hits!
+T3241 hp11 (30, 11) attack d h | You kill the jackal!; The jackal bites!; The werejackal hits!
+T3241 hp11 (30, 11) E1 YnNeed(id=2907, prompt='What do you want to write with? [- b or ?*]', choices=None, default=None, nu | 
+T3241 hp11 (30, 11) E2 LineNeed(id=2908, kind='line', prompt='What do you want to write in the dust here?', max=255)You write in the dust with your fingertip.|   0         1         2         3         4         5         6         7| 1                                 ----------| 2                                 | | You write in the dust with your fingertip.
+T3242 hp4 (30, 11) E3 KeyNeed(id=2909, kind='command', prompt=None, took_time=True) | The jackal turns to flee.; The werejackal hits!
+T3242 hp4 (30, 11) engraved: You write in the dust with your fingertip. The jackal turns to flee. The werejackal hits! | The jackal turns to flee.; The werejackal hits!
+T3242 hp0 (29, 11) food travel (29, 11) prompt | The werejackal hits!; You die...
