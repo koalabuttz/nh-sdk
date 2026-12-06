@@ -42,6 +42,11 @@ def runtime_dir(lay: Layout, bot: str) -> Path:
     return lay.state / "bots" / bot
 
 
+def pid_file(lay: Layout, bot: str) -> Path:
+    """Holds the running session's process id, so ``nhsdk stop`` can end it."""
+    return runtime_dir(lay, bot) / "session.pid"
+
+
 def seed_file(lay: Layout, bot: str) -> Path:
     return runtime_dir(lay, bot) / "seed"
 
@@ -192,6 +197,8 @@ class Session:
         srv.settimeout(0.5)
         threading.Thread(target=self.pump_game, daemon=True).start()
         signal.signal(signal.SIGTERM, lambda *_: self.done.set())
+        pid = pid_file(self.lay, self.bot)
+        pid.write_text("%d\n" % os.getpid())
         try:
             while not self.done.is_set():
                 try:
@@ -205,6 +212,7 @@ class Session:
             srv.close()
             if path.exists():
                 path.unlink()
+            pid.unlink(missing_ok=True)
             self.game.close()
             self.transcript.close()
         return 0

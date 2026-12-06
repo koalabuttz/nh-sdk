@@ -169,3 +169,21 @@ def test_levels_do_not_depend_on_history() -> None:
             if depth >= 2:
                 deep_overlap += len(both)
     assert deep_overlap >= 100        # the check compared real map
+
+
+@live
+def test_abandon_ends_a_seeded_session() -> None:
+    from nhsdk.cli import _alive, main
+    from nhsdk.session import pid_file
+
+    lay = layout()
+    bot = "seedstoptest"
+    try:
+        assert main(["start", bot, "--seed", "5"]) == 0
+        assert _alive(lay, bot) and pid_file(lay, bot).is_file()
+        assert main(["stop", bot, "--abandon"]) == 0
+        assert not _alive(lay, bot)
+        assert not pid_file(lay, bot).exists()
+    finally:
+        if _alive(lay, bot):
+            main(["stop", bot, "--abandon"])
