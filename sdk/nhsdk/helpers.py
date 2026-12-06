@@ -122,7 +122,7 @@ def _after_travel(game: Game, mark: Mark, target: tuple[int, int]) -> Result:
     if game.obs.hero == target:
         return _finish(game, mark, "arrived", ok=True, target=target)
     out = game.since(mark)
-    if not out.moved and out.took_time is not True:
+    if not out.moved:
         return Result(False, "no_progress", out, target=target)
     return Result(False, "stopped", out, target=target)
 
@@ -137,8 +137,13 @@ def travel(game: Game, x: int, y: int) -> Result:
     * ``arrived``: the hero is on ``(x, y)``.
     * ``stopped``: the hero moved but stopped short; ``result.outcome.messages``
       often says why.  Calling again continues from there.
-    * ``no_progress``: no movement and no time passed, as when the way is
-      blocked.  Calling again will not help; look at the messages.
+    * ``no_progress``: the hero did not move.  A turn may still have passed
+      (``result.outcome.took_time``): when the game knows no way to the
+      square (it is unexplored, or behind a closed door or a boulder) the
+      hero stands still for a turn, often with no message.  A closed door
+      ("That door is closed."), a peaceful monster in the way, or a monster
+      holding the hero also end here.  Calling again repeats the same thing;
+      open the way or pick another square.
     * ``prompt``: travel ended at a request (``--More--``, a question).  Use
       ``settle`` for ``--More--``; answer a question yourself.
     * ``not_at_command``: the game was not at the command prompt.

@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from nhsdk.cli import final_messages, main
+from nhsdk.cli import final_messages, load_script, main
 from nhsdk.game import waiting_line
 from nhsdk.paths import Layout
 from nhsdk.wire import KeyNeed, YnNeed
@@ -76,3 +76,17 @@ def test_waiting_line_names_the_answer() -> None:
     q = YnNeed(3, "Really attack the hobbit?", "yn", 110, False)
     assert "game.press(answer)" in waiting_line(q, False)
     assert waiting_line(None, True) == "[episode closed]"
+
+
+def test_scripts_may_use_dataclasses(tmp_path: Path) -> None:
+    script = tmp_path / "dc.py"
+    script.write_text(
+        "from __future__ import annotations\n"
+        "from dataclasses import dataclass\n\n\n"
+        "@dataclass\n"
+        "class Plan:\n"
+        "    goal: str = 'down'\n\n\n"
+        "def main(game: object) -> None:\n"
+        "    print(Plan().goal)\n")
+    mod = load_script(script)
+    assert mod is not None and mod.Plan().goal == "down"

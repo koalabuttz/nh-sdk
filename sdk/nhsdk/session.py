@@ -16,12 +16,19 @@ with ``S``, the launcher writes the new save there.
 Seeds: a new game may be started with a seed.  The launcher keeps the seed
 with the save, so a restored game stays seeded; ``.nhsdk/bots/<bot>/seed``
 records it for people, and is removed when an unseeded game starts.
+
+Characters: every new game gets a fresh id in ``.nhsdk/bots/<bot>/character``
+(its UTC start time and a random suffix).  A restored game keeps it, so a
+script can tell "same character as my last run" from "a new one", seeded or
+not, by comparing ``game.character`` with what it stored.
 """
 
 from __future__ import annotations
 
+import datetime
 import json
 import os
+import secrets
 import shutil
 import signal
 import socket
@@ -42,6 +49,11 @@ def runtime_dir(lay: Layout, bot: str) -> Path:
     return lay.state / "bots" / bot
 
 
+def pid_file(lay: Layout, bot: str) -> Path:
+    """Holds the running session's process id, so ``nhsdk stop`` can end it."""
+    return runtime_dir(lay, bot) / "session.pid"
+
+
 def seed_file(lay: Layout, bot: str) -> Path:
     return runtime_dir(lay, bot) / "seed"
 
@@ -51,6 +63,24 @@ def recorded_seed(lay: Layout, bot: str) -> int | None:
     try:
         return int(seed_file(lay, bot).read_text().strip())
     except (OSError, ValueError):
+        return None
+
+
+def character_file(lay: Layout, bot: str) -> Path:
+    return runtime_dir(lay, bot) / "character"
+
+
+def new_character_id() -> str:
+    """A fresh id for a new character: its UTC start time and a random tag."""
+    now = datetime.datetime.now(datetime.timezone.utc)
+    return "%s-%s" % (now.strftime("%Y%m%dT%H%M%SZ"), secrets.token_hex(4))
+
+
+def recorded_character(lay: Layout, bot: str) -> str | None:
+    """The id of the bot's current or saved character, if it has one."""
+    try:
+        return character_file(lay, bot).read_text().strip() or None
+    except OSError:
         return None
 
 
@@ -77,6 +107,8 @@ class Session:
             seed_file(lay, bot).write_text("%d\n" % seed)
         else:
             seed_file(lay, bot).unlink(missing_ok=True)
+        if restore is None or recorded_character(lay, bot) is None:
+            character_file(lay, bot).write_text(new_character_id() + "\n")
         self.transcript: IO[str] = open(rt / "transcript.jsonl", "a")
         self.game = LauncherTransport(lay, save_out=save, restore_in=restore,
                                       transcript=self.transcript, seed=seed)
@@ -192,6 +224,8 @@ class Session:
         srv.settimeout(0.5)
         threading.Thread(target=self.pump_game, daemon=True).start()
         signal.signal(signal.SIGTERM, lambda *_: self.done.set())
+        pid = pid_file(self.lay, self.bot)
+        pid.write_text("%d\n" % os.getpid())
         try:
             while not self.done.is_set():
                 try:
@@ -205,6 +239,7 @@ class Session:
             srv.close()
             if path.exists():
                 path.unlink()
+            pid.unlink(missing_ok=True)
             self.game.close()
             self.transcript.close()
         return 0

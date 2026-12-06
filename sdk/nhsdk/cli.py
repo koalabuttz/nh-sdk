@@ -23,11 +23,12 @@ import subprocess
 import sys
 import time
 from pathlib import Path
+from types import ModuleType
 
 from .game import Game, GameOver
 from .paths import Layout, layout
 from .record import RunawayLoop, ending_lines
-from .session import has_save, recorded_seed, runtime_dir
+from .session import has_save, pid_file, recorded_seed, runtime_dir
 from .wire import (
     AckNeed, ChunkAssembler, Closed, KeyNeed, Obs, Page, WireError, YnNeed,
     parse_record,
@@ -267,18 +268,38 @@ def cmd_check(lay: Layout, args: argparse.Namespace) -> int:
     return 0 if typecheck(lay, script, script.parent.name) else 1
 
 
+def load_script(script: Path) -> ModuleType | None:
+    """Import a bot script as the module ``nhsdk_script``.
+
+    The module is registered in ``sys.modules`` before it runs, as a normal
+    import would be, so code that looks its own module up while loading
+    (``@dataclass``, ``typing.get_type_hints``, pickling) works.  The
+    script's folder goes on ``sys.path`` so it can import its neighbours.
+    """
+    name = "nhsdk_script"
+    spec = importlib.util.spec_from_file_location(name, script)
+    if spec is None or spec.loader is None:
+        return None
+    mod = importlib.util.module_from_spec(spec)
+    sys.path.insert(0, str(script.parent))
+    sys.modules[name] = mod
+    try:
+        spec.loader.exec_module(mod)
+    except BaseException:
+        del sys.modules[name]
+        raise
+    return mod
+
+
 def cmd_run(lay: Layout, args: argparse.Namespace) -> int:
     script = Path(args.script).resolve()
     if not args.no_check and not typecheck(lay, script, args.bot):
         print("type check failed; the game was not touched", file=sys.stderr)
         return 1
-    spec = importlib.util.spec_from_file_location("nhsdk_script", script)
-    if spec is None or spec.loader is None:
+    mod = load_script(script)
+    if mod is None:
         print("cannot load %s" % script, file=sys.stderr)
         return 2
-    mod = importlib.util.module_from_spec(spec)
-    sys.path.insert(0, str(script.parent))
-    spec.loader.exec_module(mod)
     entry = getattr(mod, "main", None)
     if entry is None:
         print("%s defines no main(game)" % script, file=sys.stderr)
@@ -343,8 +364,13 @@ def cmd_stop(lay: Layout, args: argparse.Namespace) -> int:
         print("%s has no running session" % bot)
         return 0
     if args.abandon:
-        pid_kill(lay, bot)
+        if not pid_kill(lay, bot):
+            print("%s: no session process found to end" % bot, file=sys.stderr)
+            return 1
         _wait_gone(lay, bot)
+        if _alive(lay, bot):
+            print("%s: the session is still running" % bot, file=sys.stderr)
+            return 1
         print("%s: session ended without saving" % bot)
         return 0
     with Game.connect(bot, lay=lay) as g:
@@ -367,14 +393,40 @@ def cmd_stop(lay: Layout, args: argparse.Namespace) -> int:
     return 0
 
 
-def pid_kill(lay: Layout, bot: str) -> None:
-    out = subprocess.run(["pgrep", "-f", "nhsdk.session %s$" % bot],
+def session_pids(lay: Layout, bot: str) -> list[int]:
+    """The process ids of the bot's running session.
+
+    The session records its own id when it starts.  Sessions started before
+    that file existed are found by their command line, ``nhsdk.session BOT``
+    with or without ``--seed N`` after it.
+    """
+    try:
+        pid = int(pid_file(lay, bot).read_text().strip())
+    except (OSError, ValueError):
+        pid = 0
+    if pid > 0 and _is_session(pid, bot):
+        return [pid]
+    out = subprocess.run(["pgrep", "-f", r"nhsdk\.session %s( |$)" % bot],
                          capture_output=True, text=True).stdout.split()
-    for pid in out:
+    return [int(p) for p in out if p.isdigit()]
+
+
+def _is_session(pid: int, bot: str) -> bool:
+    """Whether ``pid`` is still this bot's session (ids are reused)."""
+    out = subprocess.run(["ps", "-p", str(pid), "-o", "command="],
+                         capture_output=True, text=True).stdout.split()
+    return "nhsdk.session" in out and bot in out
+
+
+def pid_kill(lay: Layout, bot: str) -> bool:
+    """Ask the bot's session to end; False when no session process was found."""
+    pids = session_pids(lay, bot)
+    for pid in pids:
         try:
-            os.kill(int(pid), 15)
+            os.kill(pid, 15)
         except OSError:
             pass
+    return bool(pids)
 
 
 def main(argv: list[str] | None = None) -> int:

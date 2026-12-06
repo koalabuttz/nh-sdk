@@ -15,6 +15,7 @@ from typing import IO, Callable, Concatenate, Iterable, ParamSpec, Sequence, Typ
 
 from .paths import Layout, layout
 from .record import LogMessage, Mark, MessageLog, Outcome, RunawayLoop, ending_lines
+from .session import new_character_id, recorded_character, recorded_seed
 from .transport import LauncherTransport, SocketTransport, Transport
 from .wire import (
     JSON, AckNeed, Closed, Hello, Invalid, KeyNeed, LineNeed, MenuNeed,
@@ -228,8 +229,14 @@ class Game:
     """
 
     def __init__(self, transport: Transport, timeout: float = DEFAULT_TIMEOUT,
-                 max_idle: int | None = None) -> None:
+                 max_idle: int | None = None, *, seed: int | None = None,
+                 character: str | None = None) -> None:
         self._t = transport
+        #: The seed the game was started with, or None for an unseeded game.
+        self.seed = seed
+        #: An id for this character, new for every new game and kept across
+        #: save and restore.  Key state a script keeps between runs on it.
+        self.character = character
         self.timeout = timeout
         self.max_idle = max_idle
         self.hello: Hello | None = None
@@ -267,15 +274,18 @@ class Game:
         t = LauncherTransport(lay or layout(), save_out=save_out,
                               restore_in=restore_in, transcript=transcript,
                               seed=seed)
-        return cls(t, timeout, max_idle)
+        return cls(t, timeout, max_idle, seed=seed,
+                   character=new_character_id())
 
     @classmethod
     def connect(cls, bot: str, *, lay: Layout | None = None,
                 timeout: float = DEFAULT_TIMEOUT,
                 max_idle: int | None = None) -> Game:
         """Attach to the running session for ``bot`` (see ``nhsdk start``)."""
-        return cls(SocketTransport((lay or layout()).socket(bot)), timeout,
-                   max_idle)
+        lay = lay or layout()
+        return cls(SocketTransport(lay.socket(bot)), timeout, max_idle,
+                   seed=recorded_seed(lay, bot),
+                   character=recorded_character(lay, bot))
 
     def close(self) -> None:
         """Detach. For a launched game this ends the episode."""

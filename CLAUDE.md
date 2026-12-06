@@ -46,7 +46,7 @@ def main(game: Game) -> None:
         if not r.ok:
             print(r)                # a question is open: answer it yourself
             return
-    game.count("s", 5)              # search five times
+    game.count("s", 5)              # search five times (not next to a hostile)
     print(game.last)                # what that did: time, moves, messages
     r = travel_to(game, "<")        # walk to the up staircase
     print(r.reason, game.obs.hero, game.obs.stats.hp)
@@ -99,24 +99,31 @@ For a span of several calls, `m = game.mark()` then later `game.since(m)`.
 
 `game.log` keeps every message shown while your script runs (it starts with
 the messages on screen when the script connects), each with a sequence
-number. `game.log.cursor` is the number of the newest one; `game.log.since(n)`
-returns the messages after it, and `game.log.last(10)` the newest ten. Use the
-cursor, not the turn counter, to tell new messages from old ones: one turn can
-print many messages and many actions take no turn.
+number. `game.log.cursor` is the number the next message will get,
+`game.log.since(n)` returns the messages numbered `n` and later, and
+`game.log.last(10)` the newest ten. To read what an action said, take
+`c = game.log.cursor` before it and `game.log.since(c)` after: `last(n)`
+returns older messages too when the action printed fewer than `n`. Use the
+cursor, not the turn counter, to tell new messages from old ones: one turn
+can print many messages and many actions take no turn.
 
 ### Reading the screen
 
 - `game.screen()`: messages, the map with a column ruler and row numbers,
   status, any text window the game is waiting on, and what the game is
-  waiting for, as text.
+  waiting for, as text. Each map row starts with its `y` in three
+  characters (` 5 `), so a character's index in that line is its `x` plus
+  3. Read coordinates from `obs.rows()`, `obs.find()` or `obs.cell()`.
 - `game.obs.stats`: the status lines as typed values: `hp`, `hp_max`, `pw`,
   `pw_max`, `ac`, `xl`, `time`, `gold`, `depth` (from `Dlvl:N`), `level`,
   `hunger` (`"Hungry"`, `"Weak"` ... or None), `encumbrance`, `strength`
   (text, such as `"18/50"`), `dexterity` ... `charisma`, `alignment`, `title`.
   `game.obs.status_text("hitpoints")` and `game.obs.status` give the raw text.
-- `game.obs.hero`: the `(x, y)` where the hero is drawn.
+- `game.obs.hero`: the `(x, y)` of the hero: where it is drawn, or, inside
+  a vapor cloud that hides it, the cursor at a command or direction prompt.
 - `game.obs.rows()`: the map as 21 strings of 80 characters, `[y][x]`.
-- `game.obs.cell(x, y)`: a `Cell` with `char`, `color`, `style`, `frame`.
+- `game.obs.cell(x, y)`: a `Cell` with `char`, `color`, `style`, `frame`;
+  `x` is 0..79 and `y` 0..20, and anything else raises `IndexError`.
 - `game.obs.find("@")`: every `(x, y)` showing a character.
 - `game.obs.fact(x, y)` and `game.obs.where(Fact.PET)`: what the display knows
   about a cell that its letter does not say: `Fact.HERO`, `Fact.PET`,
@@ -136,6 +143,19 @@ Keys use NetHack's default bindings with the number pad off: `h j k l y u b n`
 move, capitals run, `.` waits, `s` searches, `,` picks up, `i` shows the
 inventory, `#` opens an extended command, `S` saves.
 
+Two things the game does that look like the SDK misbehaving:
+
+- `F` (fight), `m` (move without picking up or fighting), `G` and count
+  digits are prefixes. After one the game is back at a `command` prompt,
+  not a `direction` prompt, with `took_time` False; the next key is the
+  direction or command they apply to: `game.keys("Fh")` fights to the west.
+- `s` and `.`, counted or not, are refused with no time passing while a
+  hostile monster you know of is next to you ("You already found a
+  monster.", "Are you waiting to get hit?"), and the game prints that
+  message only the first time in a row, so a resting loop can spin silently
+  while it is bitten. Deal with the monster, or force it with the `m`
+  prefix: `game.keys("ms")`.
+
 ## Helpers: `from nhsdk import settle, travel, travel_to, look, here`
 
 A few short functions for things that cost earlier agents the most time. Each
@@ -147,14 +167,17 @@ sent, and `text` for the ones that read something.
 | Helper | What it does | Reasons |
 |---|---|---|
 | `settle(game)` | Acknowledges `--More--` and display-only windows until the command prompt. Never answers a question | `done`, `prompt` (see `result.need`), `limit`, `closed` |
-| `travel(game, x, y)` | The `_` travel command to a square; the game finds the path | `arrived`, `stopped` (moved, stopped short: call again or look), `no_progress`, `prompt`, `not_at_command`, `closed` |
+| `travel(game, x, y)` | The `_` travel command to a square; the game finds the path | `arrived`, `stopped` (moved, stopped short: call again or look), `no_progress` (did not move; a turn may have passed), `prompt`, `not_at_command`, `closed` |
 | `travel_to(game, "<")` | Travel to a map feature by its symbol (`<`, `>`, `_`, `{`, ...), found by the game, even under an object or under the hero; with several, the first in screen order from the cursor (`result.target`) | as `travel`, plus `not_found` |
 | `look(game, x, y)` | Farlook (`;`) at a square; free, takes no time | `done` with `text`, `prompt`, `not_at_command` |
 | `here(game)` | What is here (`:`); free | `done` with `text`, `not_at_command` |
 
 Travel stops for the same reasons a player's travel stops: a monster comes
 into view, a door, a message. `stopped` is not failure; look at
-`result.outcome.messages`.
+`result.outcome.messages`. `no_progress` means calling again will do the same
+thing: when the game knows no way to the square (unexplored, or behind a
+closed door or a boulder), the hero stands still and a turn passes, often
+with no message at all.
 
 ## Sessions, saving, death
 
@@ -176,6 +199,18 @@ into view, a door, a message. `stopped` is not failure; look at
   `game.ending` ("Tombstone: Agent, 0 Au, killed by a jackal", "You died in
   ..."), `nhsdk run` and `nhsdk state` print them, and the next
   `nhsdk start` makes a new character.
+- Each run is a fresh process, so a script that keeps state in a file
+  (a prayer timer, a map) must notice when the character changes.
+  `game.character` is an id that is new for every new character and kept
+  across save and restore; `game.seed` is the seed, or None. Store the id
+  with your state and start over when it differs:
+
+  ```python
+  state_file = Path(__file__).with_name("state.json")
+  state = json.loads(state_file.read_text()) if state_file.exists() else {}
+  if state.get("character") != game.character:
+      state = {"character": game.character}   # a new character
+  ```
 - Only one script controls a bot at a time. A new connection (including
   `nhsdk state`) takes over from the previous one.
 - `nhsdk run` stops a script that sends 500 actions in a row without any game

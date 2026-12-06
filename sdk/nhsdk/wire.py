@@ -374,6 +374,15 @@ class Obs:
     raw: JSON = field(repr=False, compare=False)
 
     def cell(self, x: int, y: int) -> Cell:
+        """The cell at ``(x, y)``: ``x`` in 0..79, ``y`` in 0..20.
+
+        Raises IndexError naming the coordinates when either is outside
+        the map, negative ones included (a bare list index would wrap them
+        to the far edge).
+        """
+        if not (0 <= x < MAP_W and 0 <= y < MAP_H):
+            raise IndexError("cell (%d, %d) is off the map: x is 0..%d, y is 0..%d"
+                             % (x, y, MAP_W - 1, MAP_H - 1))
         return self.cells[y][x]
 
     def rows(self) -> list[str]:
@@ -397,9 +406,22 @@ class Obs:
 
     @property
     def hero(self) -> tuple[int, int] | None:
-        """Where the hero is drawn, or None when the map does not show it."""
+        """Where the hero is, as the player sees it.
+
+        The cell drawn as the hero, or, when no cell is (inside a vapor
+        cloud, whose glyph covers the hero's square), the cursor while the
+        game waits for a command or a direction: the game puts the cursor
+        on the hero then, as a player sees on screen.  None at other
+        requests when the hero is not drawn.
+        """
         at = self.where(Fact.HERO)
-        return at[0] if at else None
+        if at:
+            return at[0]
+        need = self.need
+        if (isinstance(need, KeyNeed) and need.kind in ("command", "direction")
+                and self.cursor is not None):
+            return self.cursor
+        return None
 
     def status_text(self, name: str) -> str | None:
         v = self.status.get(name)
