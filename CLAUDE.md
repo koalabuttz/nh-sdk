@@ -46,7 +46,7 @@ def main(game: Game) -> None:
         if not r.ok:
             print(r)                # a question is open: answer it yourself
             return
-    game.count("s", 5)              # search five times
+    game.count("s", 5)              # search five times (not next to a hostile)
     print(game.last)                # what that did: time, moves, messages
     r = travel_to(game, "<")        # walk to the up staircase
     print(r.reason, game.obs.hero, game.obs.stats.hp)
@@ -99,16 +99,21 @@ For a span of several calls, `m = game.mark()` then later `game.since(m)`.
 
 `game.log` keeps every message shown while your script runs (it starts with
 the messages on screen when the script connects), each with a sequence
-number. `game.log.cursor` is the number of the newest one; `game.log.since(n)`
-returns the messages after it, and `game.log.last(10)` the newest ten. Use the
-cursor, not the turn counter, to tell new messages from old ones: one turn can
-print many messages and many actions take no turn.
+number. `game.log.cursor` is the number the next message will get,
+`game.log.since(n)` returns the messages numbered `n` and later, and
+`game.log.last(10)` the newest ten. To read what an action said, take
+`c = game.log.cursor` before it and `game.log.since(c)` after: `last(n)`
+returns older messages too when the action printed fewer than `n`. Use the
+cursor, not the turn counter, to tell new messages from old ones: one turn
+can print many messages and many actions take no turn.
 
 ### Reading the screen
 
 - `game.screen()`: messages, the map with a column ruler and row numbers,
   status, any text window the game is waiting on, and what the game is
-  waiting for, as text.
+  waiting for, as text. Each map row starts with its `y` in three
+  characters (` 5 `), so a character's index in that line is its `x` plus
+  3. Read coordinates from `obs.rows()`, `obs.find()` or `obs.cell()`.
 - `game.obs.stats`: the status lines as typed values: `hp`, `hp_max`, `pw`,
   `pw_max`, `ac`, `xl`, `time`, `gold`, `depth` (from `Dlvl:N`), `level`,
   `hunger` (`"Hungry"`, `"Weak"` ... or None), `encumbrance`, `strength`
@@ -136,6 +141,19 @@ actions raise `GameOver`.
 Keys use NetHack's default bindings with the number pad off: `h j k l y u b n`
 move, capitals run, `.` waits, `s` searches, `,` picks up, `i` shows the
 inventory, `#` opens an extended command, `S` saves.
+
+Two things the game does that look like the SDK misbehaving:
+
+- `F` (fight), `m` (move without picking up or fighting), `G` and count
+  digits are prefixes. After one the game is back at a `command` prompt,
+  not a `direction` prompt, with `took_time` False; the next key is the
+  direction or command they apply to: `game.keys("Fh")` fights to the west.
+- `s` and `.`, counted or not, are refused with no time passing while a
+  hostile monster you know of is next to you ("You already found a
+  monster.", "Are you waiting to get hit?"), and the game prints that
+  message only the first time in a row, so a resting loop can spin silently
+  while it is bitten. Deal with the monster, or force it with the `m`
+  prefix: `game.keys("ms")`.
 
 ## Helpers: `from nhsdk import settle, travel, travel_to, look, here`
 
