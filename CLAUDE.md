@@ -199,6 +199,18 @@ with no message at all.
   `game.ending` ("Tombstone: Agent, 0 Au, killed by a jackal", "You died in
   ..."), `nhsdk run` and `nhsdk state` print them, and the next
   `nhsdk start` makes a new character.
+- Each run is a fresh process, so a script that keeps state in a file
+  (a prayer timer, a map) must notice when the character changes.
+  `game.character` is an id that is new for every new character and kept
+  across save and restore; `game.seed` is the seed, or None. Store the id
+  with your state and start over when it differs:
+
+  ```python
+  state_file = Path(__file__).with_name("state.json")
+  state = json.loads(state_file.read_text()) if state_file.exists() else {}
+  if state.get("character") != game.character:
+      state = {"character": game.character}   # a new character
+  ```
 - Only one script controls a bot at a time. A new connection (including
   `nhsdk state`) takes over from the previous one.
 - `nhsdk run` stops a script that sends 500 actions in a row without any game
