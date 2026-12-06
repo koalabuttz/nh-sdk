@@ -10,6 +10,9 @@
 #include <signal.h>
 #endif
 #include "dlb.h"
+#ifdef AGENT_GRAPHICS
+#include "winagent.h"
+#endif
 
 #ifndef SFCTOOL
 #ifndef NO_SIGNAL
@@ -1233,6 +1236,10 @@ really_done(int how)
         svk.killer.format = NO_KILLER_PREFIX;
 
     fixup_death(how); /* actually, fixup gm.multi_reason */
+#ifdef AGENT_GRAPHICS
+    /* the evaluation log's record of this life, before any question */
+    agent_eval_end(how);
+#endif
 
     if (how != PANICKED) {
         boolean silently = done_stopprint ? TRUE : FALSE;

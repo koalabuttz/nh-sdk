@@ -68,6 +68,15 @@ class LineReader:
         return line
 
 
+def check_turn_cap(cap: int) -> int:
+    """A per-life turn cap: a whole number from 1 to 2**64 - 1."""
+    if isinstance(cap, bool) or not isinstance(cap, int) \
+            or not 0 < cap < 2 ** 64:
+        raise ValueError("a turn cap is a whole number from 1 to 2**64-1: %r"
+                         % (cap,))
+    return cap
+
+
 def check_seed(seed: int) -> int:
     """A game seed: a whole number from 0 to 2**64 - 1."""
     if isinstance(seed, bool) or not isinstance(seed, int) \
@@ -83,7 +92,10 @@ class LauncherTransport:
     def __init__(self, lay: Layout, *, save_out: Path | None = None,
                  restore_in: Path | None = None,
                  transcript: IO[str] | None = None,
-                 seed: int | None = None) -> None:
+                 seed: int | None = None,
+                 turn_cap: int | None = None,
+                 eval_out: Path | None = None,
+                 life: str | None = None) -> None:
         if not lay.is_built():
             raise RuntimeError("no agent build; run `nhsdk build` first")
         if not lay.is_staged():
@@ -100,6 +112,13 @@ class LauncherTransport:
             argv += ["--mode", "restore", "--restore-in", str(restore_in)]
         if seed is not None:
             argv += ["--seed", str(check_seed(seed))]
+        if turn_cap is not None:
+            argv += ["--turn-cap", str(check_turn_cap(turn_cap))]
+        if eval_out is not None:
+            eval_out.parent.mkdir(parents=True, exist_ok=True)
+            argv += ["--eval-out", str(eval_out.resolve())]
+        if life is not None:
+            argv += ["--life", life]
         self.proc = subprocess.Popen(argv, stdin=subprocess.PIPE,
                                      stdout=subprocess.PIPE,
                                      stderr=subprocess.DEVNULL)

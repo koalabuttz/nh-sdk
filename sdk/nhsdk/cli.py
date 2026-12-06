@@ -133,6 +133,16 @@ def cmd_start(lay: Layout, args: argparse.Namespace) -> int:
                      else "no seed", bot), file=sys.stderr)
             return 2
         seed = saved
+    turn_cap: int | None = args.turn_cap
+    if turn_cap is not None:
+        if restoring:
+            print("%s has a saved game, which keeps the turn cap it started "
+                  "with; start it without --turn-cap" % bot, file=sys.stderr)
+            return 2
+        if not 0 < turn_cap < 2 ** 64:
+            print("a turn cap is a whole number from 1 to 2**64-1",
+                  file=sys.stderr)
+            return 2
     log = open(rt / "session.log", "a")
     env = dict(os.environ, NHSDK_ROOT=str(lay.root))
     env["PYTHONPATH"] = os.pathsep.join(
@@ -140,6 +150,8 @@ def cmd_start(lay: Layout, args: argparse.Namespace) -> int:
     cmd = [sys.executable, "-m", "nhsdk.session", bot]
     if seed is not None and not restoring:
         cmd += ["--seed", str(seed)]
+    if turn_cap is not None:
+        cmd += ["--turn-cap", str(turn_cap)]
     subprocess.Popen(cmd,
                      stdin=subprocess.DEVNULL, stdout=log, stderr=log,
                      start_new_session=True, env=env)
@@ -442,6 +454,9 @@ def main(argv: list[str] | None = None) -> int:
     st.add_argument("--seed", type=int, default=None,
                     help="start a new game from this seed (0 to 2**64-1); "
                     "the same seed and the same actions give the same game")
+    st.add_argument("--turn-cap", type=int, default=None,
+                    help="end the new game's life after this many turns, "
+                    "alive; the life is recorded as it stands")
     c = sub.add_parser("check")
     c.add_argument("script")
     r = sub.add_parser("run")

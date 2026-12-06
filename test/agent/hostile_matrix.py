@@ -64,9 +64,9 @@ sys.path.insert(0, HERE)
 import schema_check  # noqa: E402  (test-side validator)
 
 # struct agent_handshake (win/agent/agent_handshake.h), engine-free wire form
-_HS = struct.Struct("<IIII64s512s512s512s512sQ")
+_HS = struct.Struct("<IIII64s512s512s512s512sQQ")
 HS_MAGIC = 0x4741484E
-HS_VERSION = 2
+HS_VERSION = 3
 HS_MODE_NEW = 0
 HS_MODE_RESTORE = 1
 HS_F_SEEDED = 0x1
@@ -147,7 +147,7 @@ def build_handshake(data_root, sysconf, writable_root, kind="full"):
         magic, version, mode, flags,
         _field(profile, 64), _field(data_root or "", 512),
         _field("", 512), _field(writable_root, 512),
-        _field(sysconf or "", 512), seed,
+        _field(sysconf or "", 512), seed, 0,
     )
     if kind == "short":
         return blob[:8]
