@@ -148,14 +148,17 @@ sent, and `text` for the ones that read something.
 | Helper | What it does | Reasons |
 |---|---|---|
 | `settle(game)` | Acknowledges `--More--` and display-only windows until the command prompt. Never answers a question | `done`, `prompt` (see `result.need`), `limit`, `closed` |
-| `travel(game, x, y)` | The `_` travel command to a square; the game finds the path | `arrived`, `stopped` (moved, stopped short: call again or look), `no_progress`, `prompt`, `not_at_command`, `closed` |
+| `travel(game, x, y)` | The `_` travel command to a square; the game finds the path | `arrived`, `stopped` (moved, stopped short: call again or look), `no_progress` (did not move; a turn may have passed), `prompt`, `not_at_command`, `closed` |
 | `travel_to(game, "<")` | Travel to a map feature by its symbol (`<`, `>`, `_`, `{`, ...), found by the game, even under an object or under the hero; with several, the first in screen order from the cursor (`result.target`) | as `travel`, plus `not_found` |
 | `look(game, x, y)` | Farlook (`;`) at a square; free, takes no time | `done` with `text`, `prompt`, `not_at_command` |
 | `here(game)` | What is here (`:`); free | `done` with `text`, `not_at_command` |
 
 Travel stops for the same reasons a player's travel stops: a monster comes
 into view, a door, a message. `stopped` is not failure; look at
-`result.outcome.messages`.
+`result.outcome.messages`. `no_progress` means calling again will do the same
+thing: when the game knows no way to the square (unexplored, or behind a
+closed door or a boulder), the hero stands still and a turn passes, often
+with no message at all.
 
 ## Sessions, saving, death
 

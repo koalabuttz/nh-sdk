@@ -154,7 +154,7 @@ evidence, has a bound, and never runs implicitly:
 | Helper | Problem it answers |
 |---|---|
 | `settle` | `--More--` chains between scripts. It acknowledges display only and stops at every question, because a default answer cancelled prayers and refused prompts in batch 2 |
-| `travel`, `travel_to` | hand-written walking and pathing; the game's own `_` travel finds the path, and the stop contract follows RS-SDK's `walkTo` (`arrived`, `stopped`, `no_progress`) |
+| `travel`, `travel_to` | hand-written walking and pathing; the game's own `_` travel finds the path, and the stop contract follows RS-SDK's `walkTo` (`arrived`, `stopped`, `no_progress`); `no_progress` is any travel that did not move the hero, even when a turn passed |
 | `look`, `here` | farlook and `:` needed a position prompt and a text window each time |
 
 Refused, and why: autoexplore, monster classification, and fight, rest, dig

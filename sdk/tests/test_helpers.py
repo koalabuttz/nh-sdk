@@ -77,8 +77,8 @@ live = pytest.mark.skipif(not (layout().is_built() and layout().is_staged()),
                           reason="needs `nhsdk build`")
 
 
-def _valkyrie() -> Game:
-    g = Game.launch()
+def _valkyrie(seed: int | None = None) -> Game:
+    g = Game.launch(seed=seed)
     g.press("n")
     while not g.at_command:
         need = g.need
@@ -162,6 +162,25 @@ def test_travel_reaches_a_square(valk: Game) -> None:
             break
     assert r.reason == "arrived", str(r)
     assert g.obs.hero == target and r.outcome.moved
+
+
+@live
+def test_travel_to_an_unreachable_square_ends() -> None:
+    # Seed 101: the corner (1, 1) is rock the game knows no way to.  The
+    # first travel walks toward it; after that the hero stands still while
+    # a turn passes, which is no_progress, not stopped.
+    g = _valkyrie(seed=101)
+    try:
+        reasons = []
+        for _ in range(10):
+            r = travel(g, 1, 1)
+            reasons.append(r.reason)
+            if r.reason != "stopped":
+                break
+        assert reasons[-1] == "no_progress", reasons
+        assert not r.outcome.moved and r.outcome.took_time is True
+    finally:
+        g.close()
 
 
 @live
