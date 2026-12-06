@@ -14,7 +14,7 @@ design document (Claude Doc, "NH-Bench: a NetHack benchmark on NH-SDK").
 | Learning across lives and causes of death are reported, not scored | decided (David, 2026-12-06) | `nhsdk.bench.summarize` (`by_position`, `causes`, `helpless_share`) |
 | Turns survived and in-game points are not scored | decided (David, 2026-12-06) | not computed |
 | One life per seed, a per-life turn cap | decided (David, 2026-12-06) | `--turn-cap N` (launcher, `nhsdk start`, `Game.launch`) |
-| The cap is 5,000 turns | proposed | a parameter, no default |
+| The cap is 5,000 turns per life, as a start, to be adjusted if needed | decided (David, 2026-12-06) | `nhsdk.bench.BENCH_TURN_CAP`; still a setting (`--turn-cap`), and ordinary play has no cap unless asked |
 | The ladder's rungs: rank at XL 6 and XL 10, Minetown, the Oracle, Sokoban, its prize, Mines' End, Medusa, each worth one | proposed | `nhsdk.bench.DEFAULT_RUNGS`, `nhsdk score --ladder` |
 | The Oracle rung counts reaching her centre room, not only paying | proposed | the engine's `oracle` record |
 | Held depth instead of plain depth, if stair-diving pays | open, waiting on the dive test | `nhsdk score --held N` |
@@ -101,7 +101,9 @@ writes the `end` record with `how: "cap"`, shows the player a text window
 ("Turn limit reached: this life ends after turn N, alive."), and ends the
 episode with no save, no death, no bones and no score entry. The cap travels
 with a save like the seed, so a restored life keeps it and a caller cannot
-change it. The proposed value (5,000) is not a default anywhere.
+change it. The benchmark value is 5,000 (`nhsdk.bench.BENCH_TURN_CAP`), which
+benchmark runs pass explicitly; it is not a default for ordinary play, so
+playtests and practice games stay uncapped unless asked.
 
 ## The scorer: `nhsdk score`
 

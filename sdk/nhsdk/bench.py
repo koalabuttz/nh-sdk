@@ -32,6 +32,11 @@ from typing import Any
 
 from .progress import ASCENSION, value
 
+#: The benchmark's per-life turn cap (David, 2026-12-06: "a start", to be
+#: adjusted if needed).  Benchmark runs pass it to the launcher as
+#: ``--turn-cap``; ordinary play sessions have no cap unless asked.
+BENCH_TURN_CAP = 5000
+
 #: The ladder proposed in the design (all rungs weighted one).  "oracle" is
 #: reaching the Oracle's centre room or paying her; the rest are engine
 #: achievements: rank titles at XL 6 and XL 10, Minetown, Sokoban, its
@@ -378,6 +383,9 @@ def summarize(lives: Sequence[Life], *, ladder: Sequence[str] = DEFAULT_RUNGS,
     return {
         "lives": len(done),
         "still_saved": len(lives) - len(done),
+        # lives played under another cap than the benchmark's are not
+        # comparable with a benchmark run; this shows any mix
+        "turn_caps": sorted({lf.turn_cap for lf in done}),
         "balrog": bootstrap([r["balrog"] for r in rows]),
         "rungs": bootstrap([float(len(r["rungs"])) for r in rows]),
         "max_depth": bootstrap([float(r["max_depth"]) for r in rows]),

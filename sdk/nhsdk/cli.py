@@ -485,6 +485,10 @@ def cmd_score(lay: Layout, args: argparse.Namespace) -> int:
     print("lives scored: %d%s" % (summary["lives"],
           "  (%d still saved, not scored)" % summary["still_saved"]
           if summary["still_saved"] else ""))
+    caps = summary["turn_caps"]
+    if caps and caps != [bench.BENCH_TURN_CAP]:
+        print("turn caps: %s (the benchmark uses %d; 0 means none)"
+              % (", ".join(str(c) for c in caps), bench.BENCH_TURN_CAP))
     print("BALROG progress per life: %s" % summary["balrog"])
     print("ladder rungs per life:    %s" % summary["rungs"])
     print("deepest level per life:   %s" % summary["max_depth"])
@@ -512,7 +516,8 @@ def main(argv: list[str] | None = None) -> int:
                     "the same seed and the same actions give the same game")
     st.add_argument("--turn-cap", type=int, default=None,
                     help="end the new game's life after this many turns, "
-                    "alive; the life is recorded as it stands")
+                    "alive; the life is recorded as it stands (the "
+                    "benchmark uses 5000)")
     c = sub.add_parser("check")
     c.add_argument("script")
     r = sub.add_parser("run")

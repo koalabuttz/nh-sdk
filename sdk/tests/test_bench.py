@@ -121,6 +121,8 @@ def test_restore_continues_one_life() -> None:
     assert bench.max_depth(r) == 3 and r.turn_cap == 100
     summary = bench.summarize(lives)
     assert summary["lives"] == 2 and summary["by_position"][2] == 0.0
+    assert summary["turn_caps"] == [0, 100]
+    assert bench.BENCH_TURN_CAP == 5000
 
 
 def test_saved_lives_are_not_scored() -> None:
