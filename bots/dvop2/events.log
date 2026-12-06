@@ -1,0 +1,212 @@
+toggle autopickup: Autopickup: ON, for all objects.
+toggle autopickup: Autopickup: OFF.
+T1 arrived Dlvl 1 (hp 16/16 xl 1) after 1 turns on prev
+  door/wall colors: ['+:brown', '-:gray', '|:gray']
+  overview: The Dungeons of Doom: |    Level 1: <- You are here. | 
+  mines=False pick=None
+step (33, 16)->(32, 17) blocked:  [(:brown] tt=False turns=0
+step (33, 16)->(34, 17) blocked:  [.:gray] tt=False turns=0
+step (45, 14)->(46, 15) blocked:  [.:gray] tt=False turns=0
+step (54, 6)->(54, 5) no move: The door opens. tt=False turns=0
+step (54, 5)->(53, 4) blocked:  [_:gray] tt=False turns=0
+step (55, 4)->(56, 5) blocked:  [#:gray] tt=False turns=0
+step (58, 13)->(59, 12) blocked:  [.:gray] tt=False turns=0
+step (46, 13)->(45, 14) blocked:  [%:brown] tt=False turns=0
+step (37, 6)->(36, 5) blocked:  [.:gray] tt=False turns=0
+  '>' at (7, 7): >        a staircase down or a ladder down or a branch staircase down or a branch ladder down (staircase down)
+T315 descending; pet adjacent=False waited=0
+T316 arrived Dlvl 2 (hp 19/19 xl 2) after 315 turns on prev
+  door/wall colors: ['+:white', '-:gray', '|:gray']
+  overview: The Dungeons of Doom: levels 1 to 2 |    Level 1: |       An altar, a sink. |    Level 2: <- You are here. | 
+  mines=False pick=None
+attack on (34, 4) did not fight: You swap places with the peaceful hobbit.
+attack on (35, 5) did not fight: You swap places with the peaceful hobbit.
+attack on (35, 4) did not fight: You swap places with the peaceful hobbit.
+step (29, 17)->(28, 17) no move: The door resists! tt=False turns=0
+step (29, 17)->(28, 17) no move: The door opens. tt=False turns=0
+step (28, 17)->(27, 16) blocked:  [.:gray] tt=False turns=0
+step (28, 17)->(27, 18) blocked:  [.:gray] tt=False turns=0
+step (13, 8)->(13, 7) no move: The door resists! tt=False turns=0
+step (13, 8)->(13, 7) no move: The door opens. tt=False turns=0
+  '>' at (17, 4): >        a staircase down or a ladder down or a branch staircase down or a branch ladder down (staircase down)
+step (13, 7)->(14, 6) blocked:  [.:gray] tt=False turns=0
+step (13, 6)->(12, 6) no move: The door opens. tt=False turns=0
+step (9, 16)->(8, 16) no move: The door resists! tt=False turns=0
+step (9, 16)->(8, 16) no move: The door opens. tt=False turns=0
+  '>' at (3, 15): >        a staircase down or a ladder down or a branch staircase down or a branch ladder down (staircase down)
+step (8, 16)->(7, 15) blocked:  [.:gray] tt=False turns=0
+step (8, 16)->(9, 15) blocked:  [#:gray] tt=False turns=0
+step (13, 7)->(14, 8) blocked:  [#:gray] tt=False turns=0
+step (28, 17)->(29, 16) blocked:  [#:gray] tt=False turns=0
+food here: You see here a food ration.
+  picked: You learn more about your items by comparing them.
+d - an uncursed food ration (2 in total).
+step (69, 4)->(68, 4) blocked: You try to move the boulder, but in vain. [`:gray] tt=False turns=0
+step (62, 11)->(61, 11) blocked: You try to move the boulder, but in vain. [`:gray] tt=False turns=0
+step (66, 4)->(67, 4) blocked: You try to move the boulder, but in vain. [`:gray] tt=False turns=0
+step (57, 7)->(57, 8) no move: The door opens. tt=False turns=0
+step (57, 8)->(56, 9) blocked:  [#:gray] tt=False turns=0
+travel to > (3, 15): no_progress
+travel to > (3, 15): no_progress
+travel to > (3, 15): no_progress
+travel to > (3, 15): no_progress
+MAP stuck? T716 Dlvl 2 hero (29, 8)
+ 1             --------        -------------
+ 2             |......|       #...........%|
+ 3             |...(..|       #|....+.......
+ 4             |....>.|       #|...........|              ----------##``#########
+ 5             |......|       #|.....<....$|              |........|#         --.-
+ 6           ##-......|       #---.-----.---              |.........####      |..|
+ 7           # -|------       ### ##### #                 |........|#  #######...|
+ 8           #  #####           @     # #    #            --|-------#         |(.|
+ 9           #      #######     F     ###############################         |..|
+10          ##            #     #       #     ##            #                 |..|
+11   -------#             ##    #                           ##  `#############...|
+12   |.....|#              #### #       .                    #                ----
+13   |.....|#     ------------.-#       .                    #
+14   |.....|#     |............|#       .                    #
+15   |>..`.|#     |............|#       .                    #
+16   |.....-#     |............|#      ... #    #------------.-
+17   -------      |............-#      ..? ######.............|
+18                |............|      -----      |........`...|
+19                --------------                 --------------
+  frontier/doors: door(33, 3)+white r=True; (40, 3).gray r=True b=0; (67, 4)`gray r=False b=1; (68, 4)`gray r=False b=1; door(12, 6)-brown r=False; door(13, 7)|brown r=False; (42, 8)#gray r=True b=0; door(57, 8)|brown r=True; (37, 10)#gray r=True b=3; (43, 10)#gray r=True b=0; (44, 10)#gray r=True b=0; (61, 11)`gray r=False b=1; (37, 12).gray r=False b=0; (37, 13).black r=False b=0; (37, 14).black r=False b=0; (37, 15).black r=False b=0; door(8, 16)-brown r=False; (36, 16).black r=False b=0; (37, 16).black r=False b=0; (38, 16).black r=False b=0; (40, 16)#gray r=True b=0; (45, 16)#gray r=True b=0; door(28, 17)-brown r=False; (36, 17).black r=False b=0; (38, 17)?white r=False b=0
+eat prompt: What do you want to eat? [d or ?*] letters=d
+  ate: This food really hits the spot!
+The shrieker shrieks.
+You stop eating the food ration.
+T931 descending; pet adjacent=False waited=0
+T932 arrived Dlvl 3 (hp 19/19 xl 2) after 616 turns on prev
+  door/wall colors: ['+:brown', '+:gray', '-:gray', '|:gray']
+  overview: The Dungeons of Doom: levels 1 to 3 |    Level 1: |       An altar, a sink. |    Level 3: <- You are here. | 
+  mines=False pick=None
+step (34, 9)->(35, 9) no move: The door resists! tt=False turns=0
+step (34, 9)->(35, 9) no move: The door resists! tt=False turns=0
+step (34, 9)->(35, 9) no move: The door opens. tt=False turns=0
+step (41, 12)->(42, 12) no move: The door opens. tt=False turns=0
+T966 low hp 9/19, resting
+step (14, 13)->(14, 12) no move: The door resists! tt=False turns=0
+step (14, 13)->(14, 12) no move: The door opens. tt=False turns=0
+step (14, 8)->(14, 7) no move: The door resists! tt=False turns=0
+step (14, 8)->(14, 7) no move: The door opens. tt=False turns=0
+step (67, 5)->(68, 5) no move: The door opens. tt=False turns=0
+step (68, 5)->(69, 4) blocked:  [.:gray] tt=False turns=0
+  '>' at (55, 5): >        a staircase down or a ladder down or a branch staircase down or a branch ladder down (staircase down)
+T1301 descending; pet adjacent=False waited=0
+T1301 arrived Dlvl 4 (hp 28/28 xl 3) after 369 turns on prev
+  door/wall colors: ['-:gray', '|:gray']
+  overview: The Dungeons of Doom: levels 1 to 4 |    Level 1: |       An altar, a sink. |    Level 4: <- You are here. | 
+  mines=False pick=None
+  '>' at (6, 3): >        a staircase down or a ladder down or a branch staircase down or a branch ladder down (staircase down)
+eat prompt: What do you want to eat? [df or ?*] letters=df
+  ate: This food really hits the spot!
+You finish eating the food ration.
+step (59, 12)->(60, 12) no move: The door opens. tt=False turns=0
+step (60, 12)->(61, 11) blocked:  [$:yellow] tt=False turns=0
+step (38, 10)->(39, 11) blocked: You try to move the boulder, but in vain. [`:gray] tt=False turns=0
+step (39, 10)->(39, 11) blocked: You try to move the boulder, but in vain. [`:gray] tt=False turns=0
+step (40, 11)->(39, 11) blocked: You try to move the boulder, but in vain. [`:gray] tt=False turns=0
+step (73, 5)->(74, 4) blocked:  [.:gray] tt=False turns=0
+step (74, 3)->(73, 3) no move: The door resists! tt=False turns=0
+step (74, 3)->(73, 3) no move: The door opens. tt=False turns=0
+step (73, 3)->(74, 4) blocked:  [.:gray] tt=False turns=0
+step (59, 10)->(58, 9) blocked: You try to move the boulder, but in vain. [`:gray] tt=False turns=0
+  '^' at (25, 9): ^        a trap (magic trap)
+T1624 descending; pet adjacent=False waited=0
+T1625 arrived Dlvl 5 (hp 28/28 xl 3) after 324 turns on prev
+  door/wall colors: ['-:gray', '|:gray']
+  overview: The Dungeons of Doom: levels 1 to 5 |    Level 1: |       An altar, a sink. |    Level 4: |       An altar. |    Level 5: <- You are here. | 
+  mines=False pick=None
+locked door at (63, 7), kicking
+locked door at (63, 7), kicking
+step (56, 14)->(57, 14) no move: The door opens. tt=False turns=0
+step (57, 14)->(58, 15) blocked:  [.:gray] tt=False turns=0
+food here: You see here a slime mold.
+  picked: g - a slime mold.
+step (59, 14)->(59, 13) no move: The door opens. tt=False turns=0
+step (51, 12)->(50, 12) blocked: You try to move the boulder, but in vain. [`:gray] tt=False turns=0
+step (59, 13)->(58, 14) blocked:  [.:gray] tt=False turns=0
+step (39, 14)->(39, 13) no move: The door resists! tt=False turns=0
+step (39, 14)->(39, 13) no move: The door opens. tt=False turns=0
+step (39, 13)->(38, 14) blocked:  [.:gray] tt=False turns=0
+step (30, 16)->(29, 16) no move: The door opens. tt=False turns=0
+step (29, 16)->(30, 15) blocked:  [.:gray] tt=False turns=0
+T1908 search at (39, 6) (spot (39, 6), prior 0)
+step (39, 6)->(38, 6) no move: The door opens. tt=False turns=0
+step (38, 6)->(37, 5) blocked:  [.:gray] tt=False turns=0
+step (38, 6)->(37, 7) blocked:  [.:gray] tt=False turns=0
+  '>' at (8, 4): >        a staircase down or a ladder down or a branch staircase down or a branch ladder down (staircase down)
+T1960 descending; pet adjacent=False waited=0
+T1962 arrived Dlvl 6 (hp 32/34 xl 4) after 337 turns on prev
+  door/wall colors: ['+:brown', '-:gray', '|:gray']
+  overview: The Dungeons of Doom: levels 1 to 6 |    Level 1: |       An altar, a sink. |    Level 4: |       An altar. |    Level 6: <- You are here. | 
+  mines=False pick=None
+step (40, 4)->(39, 4) no move: The door opens. tt=False turns=0
+step (56, 9)->(57, 9) no move: The door resists! tt=False turns=0
+step (56, 9)->(57, 9) no move: The door opens. tt=False turns=0
+step (57, 9)->(58, 8) blocked:  [.:gray] tt=False turns=0
+attack on (59, 9) did not fight: You do not owe Chibougamau anything. / Moreover, you have no gold.
+attack on (58, 9) did not fight: You do not owe Chibougamau anything. / Moreover, you have no gold.
+attack on (58, 8) did not fight: You do not owe Chibougamau anything. / Moreover, you have no gold.
+step (57, 9)->(56, 8) blocked:  [#:gray] tt=False turns=0
+locked door at (25, 8), kicking
+locked door at (25, 8), kicking
+locked door at (22, 8), kicking
+InvalidAction game refused {'key': 101}: kind; need=AckNeed(id=2133, content='c22', pages=1, kind='ack')
+eat prompt: What do you want to eat? [fg or ?*] letters=fg
+  ate: You begin eating an uncursed partly eaten food ration.
+You finish eating the food ration.
+food here: Things that are here: / a centipede corpse / a spear
+  picked: h - a spear.
+step (18, 18)->(17, 18) no move: The door resists! tt=False turns=0
+step (18, 18)->(17, 18) no move: The door opens. tt=False turns=0
+  '>' at (5, 12): >        a staircase down or a ladder down or a branch staircase down or a branch ladder down (staircase down)
+T2169 descending; pet adjacent=False waited=0
+T2169 arrived Dlvl 7 (hp 34/34 xl 4) after 207 turns on prev
+  door/wall colors: ['+:brown', '-:brown', '-:gray', '|:gray']
+  overview: The Dungeons of Doom: levels 1 to 7 |    Level 1: |       An altar, a sink. |    Level 4: |       An altar. |    Level 6: |       A general store. |    Level 7: <- You are here. | 
+  mines=False pick=None
+step (35, 8)->(35, 7) no move: The door opens. tt=False turns=0
+step (35, 7)->(34, 8) blocked:  [#:gray] tt=False turns=0
+step (7, 4)->(8, 4) no move: The door resists! tt=False turns=0
+step (7, 4)->(8, 4) no move: The door resists! tt=False turns=0
+step (7, 4)->(8, 4) no move: The door opens. tt=False turns=0
+step (8, 4)->(9, 3) blocked:  [.:gray] tt=False turns=0
+step (8, 4)->(9, 5) blocked:  [):cyan] tt=False turns=0
+eat prompt: What do you want to eat? [g or ?*] letters=g
+  ate: My, this is a yummy slime mold!
+step (17, 16)->(16, 15) blocked:  [.:gray] tt=False turns=0
+step (13, 18)->(14, 17) blocked:  [.:gray] tt=False turns=0
+step (17, 16)->(18, 15) blocked:  [#:gray] tt=False turns=0
+locked door at (25, 4), kicking
+locked door at (25, 4), kicking
+locked door at (25, 4), kicking
+step (26, 3)->(27, 3) blocked:  [#:gray] tt=False turns=0
+locked door at (25, 2), kicking
+  '>' at (56, 4): >        a staircase down or a ladder down or a branch staircase down or a branch ladder down (staircase down)
+  '^' at (56, 3): ^        a trap (trap door)
+T2457 descending; pet adjacent=False waited=0
+T2458 arrived Dlvl 8 (hp 31/34 xl 4) after 289 turns on prev
+  door/wall colors: ['+:brown', '-:gray', '|:gray']
+  overview: The Dungeons of Doom: levels 1 to 8 |    Level 1: |       An altar, a sink. |    Level 4: |       An altar. |    Level 6: |       A general store. |    Level 7: |       A fountain. |    Level 8: <- You are here. | 
+  mines=False pick=None
+T2479 low hp 11/34, resting
+T2481 ENGRAVE hp=11: You write in the dust with your fingertip. / The gray ooze turns to flee.
+MAP end T2481 Dlvl 8 hero None
+ 2                                                            ---------------
+ 3                                                            |......!......|
+ 4                                                           #...<..........|
+ 5                                                        ####|.............|
+ 6                                   -------------#      #####+.............|
+ 7                                   |C.........C\##########  -----------+---
+ 8                                   |.....C...P.|\#
+ 9                                   |.  -----...
+10                                   |       ...
+11                                           |C.
+12                                           |.
+13                                           -.
+14                                           .
+15                                           .
+16                                          --
+END reason=closed T=2481 Dlvl=8 hp=0/34 xl=4 max_depth=8
+ENDING: ('Tombstone: Agent, 0 Au, killed by a bolt of fire zapped by a gnomish wizard', 'Farvel Agent the Valkyrie...', 'You died in The Dungeons of Doom on dungeon level 8 with 942 points, and 0 pieces of gold, after 2481 moves.', 'You were level 4 with a maximum of 34 hit points when you died.')

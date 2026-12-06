@@ -1,0 +1,1 @@
+{"max_actions": 3000, "mines": false, "explore_upto": 3, "xl_margin": 50, "level_turns": 400, "dash_turn": 3800, "descend_hp": 0.75, "rest_lo": 0.6, "rest_hi": 0.9, "danger": 0.45, "retreat_dist": 30}
