@@ -18,7 +18,7 @@
 #include <stddef.h>
 
 #define AG_HS_MAGIC 0x4741484eu /* "NHAG" in little-endian byte order */
-#define AG_HS_VERSION 2u
+#define AG_HS_VERSION 3u
 #define AG_HS_MAX_BYTES 4096u
 
 /* launch mode */
@@ -58,7 +58,8 @@
 
 /* flags: unknown bits are refused */
 #define AG_HS_F_SEEDED 0x1u /* the episode's generators follow 'seed' */
-#define AG_HS_F_ALL 0x1u
+#define AG_HS_F_EVAL 0x2u   /* write the evaluation log (agent_eval.c) */
+#define AG_HS_F_ALL 0x3u
 
 #define AG_HS_PROFILE_MAX 64
 #define AG_HS_ROOT_MAX 512
@@ -76,6 +77,11 @@ struct agent_handshake {
     uint64_t seed;       /* with AG_HS_F_SEEDED: the game's seed; else 0.
                           * The seed reaches the engine only here, never on
                           * the player channel. */
+    uint64_t turn_cap;   /* 0, or the last game turn this life may play:
+                          * when the turn counter passes it the engine
+                          * records the life as it stands and ends the
+                          * episode (agent_eval.c).  Like the seed, it
+                          * never crosses the player channel. */
 };
 
 /* The handshake must fit the documented bound with room to spare. */

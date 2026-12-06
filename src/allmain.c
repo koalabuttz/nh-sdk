@@ -201,6 +201,10 @@ moveloop_core(void)
     if (svc.context.resume_wish)
         makewish(); /* clears resume_wish */
 
+#ifdef AGENT_GRAPHICS
+    agent_eval_poll();
+#endif
+
     if (svc.context.move) {
         /* actual time passed */
 #ifdef AGENT_GRAPHICS
@@ -267,6 +271,10 @@ moveloop_core(void)
                 /* 'moves' is misnamed; it represents turns; hero_seq is
                    a value that is distinct every time the hero moves */
                 gh.hero_seq = svm.moves << 3;
+#ifdef AGENT_GRAPHICS
+                /* the per-life turn cap; ends the episode when it passes */
+                agent_eval_turn();
+#endif
 
                 if (flags.time && !svc.context.run)
                     disp.time_botl = TRUE; /* 'moves' just changed */

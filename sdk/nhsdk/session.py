@@ -17,6 +17,14 @@ Seeds: a new game may be started with a seed.  The launcher keeps the seed
 with the save, so a restored game stays seeded; ``.nhsdk/bots/<bot>/seed``
 records it for people, and is removed when an unseeded game starts.
 
+Turn caps: ``--turn-cap N`` ends a new game's life after turn N, alive.  The
+launcher keeps the cap with the save, so a restored life keeps it.
+
+Evaluation log: the launcher appends what the engine recorded about each life
+(levels reached, experience level, achievements, how it ended) to
+``.nhsdk/eval/<bot>.jsonl``, labelled with the character id.  ``nhsdk score``
+reads it.
+
 Characters: every new game gets a fresh id in ``.nhsdk/bots/<bot>/character``
 (its UTC start time and a random suffix).  A restored game keeps it, so a
 script can tell "same character as my last run" from "a new one", seeded or
@@ -91,7 +99,8 @@ def has_save(lay: Layout, bot: str) -> bool:
 
 
 class Session:
-    def __init__(self, lay: Layout, bot: str, seed: int | None = None) -> None:
+    def __init__(self, lay: Layout, bot: str, seed: int | None = None,
+                 turn_cap: int | None = None) -> None:
         self.lay = lay
         self.bot = bot
         rt = runtime_dir(lay, bot)
@@ -103,15 +112,20 @@ class Session:
             shutil.rmtree(restore, ignore_errors=True)
             save.rename(restore)
             seed = None  # the launcher reads it from the save
+            turn_cap = None  # and the cap
         elif seed is not None:
             seed_file(lay, bot).write_text("%d\n" % seed)
         else:
             seed_file(lay, bot).unlink(missing_ok=True)
         if restore is None or recorded_character(lay, bot) is None:
             character_file(lay, bot).write_text(new_character_id() + "\n")
+        # a restored life keeps the label stored with its save
+        life = recorded_character(lay, bot) if restore is None else None
         self.transcript: IO[str] = open(rt / "transcript.jsonl", "a")
         self.game = LauncherTransport(lay, save_out=save, restore_in=restore,
-                                      transcript=self.transcript, seed=seed)
+                                      transcript=self.transcript, seed=seed,
+                                      turn_cap=turn_cap,
+                                      eval_out=lay.eval_log(bot), life=life)
         self.lock = threading.Lock()
         self.hello: JSON | None = None
         self.last_obs: JSON | None = None
@@ -246,15 +260,21 @@ class Session:
 
 
 def main(argv: list[str]) -> int:
-    seed: int | None = None
-    if len(argv) == 3 and argv[1] == "--seed" and argv[2].isdigit():
-        seed = int(argv[2])
-        argv = argv[:1]
-    if len(argv) != 1:
-        print("usage: python -m nhsdk.session BOT [--seed N]", file=sys.stderr)
+    usage = "usage: python -m nhsdk.session BOT [--seed N] [--turn-cap N]"
+    if not argv:
+        print(usage, file=sys.stderr)
         return 2
-    return Session(layout(), argv[0], seed).serve()
-
+    bot, rest = argv[0], argv[1:]
+    opts: dict[str, int] = {}
+    while rest:
+        if len(rest) < 2 or rest[0] not in ("--seed", "--turn-cap") \
+                or not rest[1].isdigit() or rest[0] in opts:
+            print(usage, file=sys.stderr)
+            return 2
+        opts[rest[0]] = int(rest[1])
+        rest = rest[2:]
+    return Session(layout(), bot, opts.get("--seed"),
+                   opts.get("--turn-cap")).serve()
 
 if __name__ == "__main__":
     sys.exit(main(sys.argv[1:]))

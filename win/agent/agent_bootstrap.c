@@ -126,6 +126,30 @@ agent_trusted_config_root(void)
     return agent_latched ? agent_hs.config_root : (const char *) 0;
 }
 
+/* The seed, when the launcher seeded the episode: 1 and *out set, else 0. */
+int
+agent_trusted_seed(uint64_t *out)
+{
+    if (!agent_latched || !(agent_hs.flags & AG_HS_F_SEEDED))
+        return 0;
+    *out = agent_hs.seed;
+    return 1;
+}
+
+/* Whether the launcher asked for the evaluation log. */
+int
+agent_trusted_eval(void)
+{
+    return agent_latched && (agent_hs.flags & AG_HS_F_EVAL) != 0u;
+}
+
+/* The per-life turn cap the launcher set, or 0 for none. */
+uint64_t
+agent_trusted_turn_cap(void)
+{
+    return agent_latched ? agent_hs.turn_cap : 0u;
+}
+
 const char *
 agent_trusted_sysconf(void)
 {
