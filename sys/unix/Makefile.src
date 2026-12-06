@@ -254,11 +254,12 @@ WINAGENTSRC ?= ../win/agent/winagent.c ../win/agent/agent_bootstrap.c \
 	../win/agent/agent_menu.c ../win/agent/agent_protocol.h \
 	../win/agent/agent_protocol.c ../win/agent/agent_handshake.h \
 	../win/agent/agent_policy.c ../win/agent/agent_profile.h \
-	../win/agent/agent_input.h ../win/agent/agent_input.c
+	../win/agent/agent_input.h ../win/agent/agent_input.c \
+	../win/agent/agent_eval.c
 WINAGENTOBJ ?= $(TARGETPFX)winagent.o $(TARGETPFX)agent_bootstrap.o \
 	$(TARGETPFX)agent_view.o $(TARGETPFX)agent_menu.o \
 	$(TARGETPFX)agent_protocol.o $(TARGETPFX)agent_policy.o \
-	$(TARGETPFX)agent_input.o
+	$(TARGETPFX)agent_input.o $(TARGETPFX)agent_eval.o
 WINAGENTLIB ?=
 #
 # Files for curses interface
@@ -1215,6 +1216,11 @@ $(TARGETPFX)agent_protocol.o: ../win/agent/agent_protocol.c \
 		../win/agent/agent_types.h
 	$(TARGET_CC) $(TARGET_CFLAGS) -I../win/agent -c -o $@ \
 		../win/agent/agent_protocol.c
+
+$(TARGETPFX)agent_eval.o: ../win/agent/agent_eval.c $(HACK_H) \
+		../include/winagent.h
+	$(TARGET_CC) $(TARGET_CFLAGS) -I../win/agent -c -o $@ \
+		../win/agent/agent_eval.c
 
 $(TARGETPFX)agent_policy.o: ../win/agent/agent_policy.c \
 		../include/winagent.h ../win/agent/agent_profile.h

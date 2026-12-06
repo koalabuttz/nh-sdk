@@ -31,6 +31,7 @@
 #include <time.h>
 #include <unistd.h>
 #include <dirent.h>
+#include <sys/file.h>
 
 #include "agent_handshake.h"
 
@@ -78,6 +79,9 @@ struct runner_config {
     int deadline;
     int seeded;              /* the episode's generators follow 'seed' */
     unsigned long long seed;
+    unsigned long long turn_cap; /* 0, or the per-life turn cap */
+    const char *eval_out;    /* append the evaluation log here */
+    const char *life;        /* label stamped on every evaluation line */
 };
 
 static void
@@ -98,7 +102,8 @@ usage(void)
     fputs("usage: nethack-agent --worker PATH [--data DIR] [--config DIR]\n"
           "       [--sysconf FILE] [--private-root DIR] [--profile NAME]\n"
           "       [--mode new|restore] [--restore-in DIR] [--save-out DIR]\n"
-          "       [--deadline SECONDS] [--seed N]\n", stderr);
+          "       [--deadline SECONDS] [--seed N] [--turn-cap N]\n"
+          "       [--eval-out FILE] [--life LABEL]\n", stderr);
 }
 
 /* Recursively remove a tree we created, never following symlinks. */
@@ -144,6 +149,7 @@ r_remove_tree(const char *path)
  * error.  `skip` names one entry to omit (the controller-owned metadata
  * record), or NULL. */
 static int r_write_all(int, const char *, size_t);
+static void r_copy_bounded(char *dst, size_t cap, const char *src);
 static char *r_dir_join(char *buf, size_t cap, const char *a, const char *b);
 
 /* The controller-owned provenance record and the helpers that build, write
@@ -180,6 +186,28 @@ r_parse_seed(const char *text, unsigned long long *out)
     }
     *out = v;
     return 0;
+}
+
+/* A life label: 1..64 of [A-Za-z0-9._:-], so it can be stamped into a JSON
+ * line without escaping and stored in the artifact metadata as is. */
+static int
+r_valid_label(const char *text)
+{
+    size_t n = 0;
+
+    if (!text)
+        return 0;
+    for (; text[n]; ++n) {
+        char c = text[n];
+
+        if (n >= 64)
+            return 0;
+        if (!((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z')
+              || (c >= '0' && c <= '9') || c == '.' || c == '_'
+              || c == ':' || c == '-'))
+            return 0;
+    }
+    return n > 0;
 }
 
 static int
@@ -571,6 +599,44 @@ r_meta_verify(struct runner_config *cfg, const char *dir,
         cfg->seed = saved;
     } else if (cfg->seeded) {
         r_diag("restore: the artifact was not seeded; --seed cannot apply");
+        return -1;
+    }
+    /* The turn cap and the life label travel with the save the same way: a
+     * restored life keeps its cap and its label, and a caller cannot change
+     * either by restoring. */
+    if (r_meta_get(body, (size_t) n, "turn-cap", val, sizeof val)) {
+        unsigned long long saved;
+
+        if (r_parse_seed(val, &saved) != 0 || saved == 0) {
+            r_diag("restore: the artifact's turn cap is malformed");
+            return -1;
+        }
+        if (cfg->turn_cap && cfg->turn_cap != saved) {
+            r_diag("restore: --turn-cap differs from the artifact's");
+            return -1;
+        }
+        cfg->turn_cap = saved;
+    } else if (cfg->turn_cap) {
+        r_diag("restore: the artifact has no turn cap; --turn-cap cannot"
+               " apply");
+        return -1;
+    }
+    if (r_meta_get(body, (size_t) n, "life", val, sizeof val)) {
+        static char saved_life[80];
+
+        if (!r_valid_label(val)) {
+            r_diag("restore: the artifact's life label is malformed");
+            return -1;
+        }
+        if (cfg->life && strcmp(cfg->life, val) != 0) {
+            r_diag("restore: --life differs from the artifact's");
+            return -1;
+        }
+        r_copy_bounded(saved_life, sizeof saved_life, val);
+        cfg->life = saved_life;
+    } else if (cfg->life) {
+        r_diag("restore: the artifact has no life label; --life cannot"
+               " apply");
         return -1;
     }
     return 0;
@@ -983,6 +1049,15 @@ r_meta_build(const struct runner_config *cfg, const char *savename,
         if (r_meta_add(&m, "seed", num) != 0)
             goto bad;
     }
+    if (cfg->turn_cap) {
+        char num[32];
+
+        (void) snprintf(num, sizeof num, "%llu", cfg->turn_cap);
+        if (r_meta_add(&m, "turn-cap", num) != 0)
+            goto bad;
+    }
+    if (cfg->life && r_meta_add(&m, "life", cfg->life) != 0)
+        goto bad;
     if (r_meta_add(&m, "save-name", savename) != 0)
         goto bad;
     if (!r_dir_join(full, sizeof full, savedir, savename))
@@ -1112,6 +1187,95 @@ r_dir_join(char *buf, size_t cap, const char *a, const char *b)
     return buf;
 }
 
+/* Append the episode's evaluation lines (the worker's private eval.jsonl) to
+ * the controller's --eval-out file, each stamped with the life label.  The
+ * file is locked while the lines are written, so episodes ending at the same
+ * time never interleave.  A line the worker left unterminated (it was killed
+ * mid-write) is dropped, never extended. */
+static int
+r_export_eval(const struct runner_config *cfg, const char *workdir)
+{
+    char src[RUNNER_PATH_MAX];
+    char *buf = (char *) 0;
+    size_t len = 0, cap = 0, i, start;
+    int in, out, rc = 0;
+
+    if (!r_dir_join(src, sizeof src, workdir, "eval.jsonl"))
+        return -1;
+    in = open(src, O_RDONLY | O_NOFOLLOW);
+    if (in < 0)
+        return errno == ENOENT ? 0 : -1;
+    for (;;) {
+        ssize_t n;
+
+        if (len == cap) {
+            char *nb;
+
+            if (cap >= RUNNER_DIAG_CAP) {
+                rc = -1;
+                break;
+            }
+            cap = cap ? cap * 2 : 8192;
+            nb = (char *) realloc(buf, cap);
+            if (!nb) {
+                rc = -1;
+                break;
+            }
+            buf = nb;
+        }
+        n = read(in, buf + len, cap - len);
+        if (n < 0 && errno == EINTR)
+            continue;
+        if (n < 0) {
+            rc = -1;
+            break;
+        }
+        if (n == 0)
+            break;
+        len += (size_t) n;
+    }
+    (void) close(in);
+    if (rc != 0) {
+        free(buf);
+        return rc;
+    }
+    out = open(cfg->eval_out, O_WRONLY | O_CREAT | O_APPEND | O_NOFOLLOW,
+               0600);
+    if (out < 0) {
+        free(buf);
+        return -1;
+    }
+    if (flock(out, LOCK_EX) != 0) {
+        (void) close(out);
+        free(buf);
+        return -1;
+    }
+    start = 0;
+    for (i = 0; i < len && rc == 0; ++i) {
+        if (buf[i] != '\n')
+            continue;
+        if (i > start && buf[start] == '{') {
+            if (cfg->life) {
+                char pre[RUNNER_PATH_MAX];
+                int pn = snprintf(pre, sizeof pre, "{\"life\":\"%s\",",
+                                  cfg->life);
+
+                if (pn < 0 || (size_t) pn >= sizeof pre
+                    || r_write_all(out, pre, (size_t) pn) != 0
+                    || r_write_all(out, buf + start + 1, i - start) != 0)
+                    rc = -1;
+            } else if (r_write_all(out, buf + start, i - start + 1) != 0)
+                rc = -1;
+        }
+        start = i + 1;
+    }
+    (void) flock(out, LOCK_UN);
+    if (close(out) != 0)
+        rc = -1;
+    free(buf);
+    return rc;
+}
+
 int
 main(int argc, char **argv)
 {
@@ -1174,6 +1338,8 @@ main(int argc, char **argv)
         TAKE("--profile", profile)
         TAKE("--save-out", save_out)
         TAKE("--restore-in", restore_in)
+        TAKE("--eval-out", eval_out)
+        TAKE("--life", life)
 #undef TAKE
         if (strcmp(a, "--mode") == 0 && v) {
             if (strcmp(v, "new") == 0)
@@ -1201,6 +1367,14 @@ main(int argc, char **argv)
             ++i;
             continue;
         }
+        if (strcmp(a, "--turn-cap") == 0 && v) {
+            if (r_parse_seed(v, &cfg.turn_cap) != 0 || cfg.turn_cap == 0) {
+                r_diag("--turn-cap takes a decimal number above 0");
+                return 2;
+            }
+            ++i;
+            continue;
+        }
         r_diag("unknown option %s", a);
         usage();
         return 2;
@@ -1211,6 +1385,14 @@ main(int argc, char **argv)
     }
     if (!cfg.private_root) {
         r_diag("--private-root is required");
+        return 2;
+    }
+    if (cfg.life && !r_valid_label(cfg.life)) {
+        r_diag("--life takes 1 to 64 of A-Z a-z 0-9 . _ : -");
+        return 2;
+    }
+    if (cfg.eval_out && cfg.eval_out[0] != '/') {
+        r_diag("--eval-out must be an absolute path");
         return 2;
     }
 
@@ -1425,6 +1607,9 @@ main(int argc, char **argv)
     hs.mode = cfg.restore ? AG_HS_MODE_RESTORE : AG_HS_MODE_NEW;
     hs.flags = cfg.seeded ? AG_HS_F_SEEDED : 0u;
     hs.seed = cfg.seeded ? (uint64_t) cfg.seed : 0u;
+    if (cfg.eval_out)
+        hs.flags |= AG_HS_F_EVAL;
+    hs.turn_cap = (uint64_t) cfg.turn_cap;
     r_copy_bounded(hs.profile, sizeof hs.profile, cfg.profile);
     r_copy_bounded(hs.data_root, sizeof hs.data_root, cfg.data_root);
     r_copy_bounded(hs.config_root, sizeof hs.config_root, cfg.config_root);
@@ -1541,6 +1726,13 @@ cleanup:
     }
     r_drain(sv[0], hold, &held);
     (void) close(sv[0]);
+
+    /* The evaluation log: whatever the worker recorded, however it ended,
+     * goes to the controller's file before anything else can fail.  It is
+     * never part of the player channel. */
+    if (handshake_sent && cfg.eval_out
+        && r_export_eval(&cfg, workdir) != 0)
+        r_diag("evaluation log export failed");
 
     /* Save: the worker produced its native save artifact under the episode's
      * save directory.  The launcher copies it into the caller-owned directory

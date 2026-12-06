@@ -14,6 +14,7 @@
 #define WINAGENT_H
 
 #include <stdarg.h>
+#include <stdint.h>
 
 struct window_procs;
 
@@ -87,6 +88,10 @@ const char *agent_trusted_data_root(void);
 const char *agent_trusted_writable_root(void);
 const char *agent_trusted_config_root(void);
 const char *agent_trusted_sysconf(void);
+/* Evaluation settings from the handshake (agent_eval.c).  Never published. */
+int agent_trusted_seed(uint64_t *out);
+int agent_trusted_eval(void);
+uint64_t agent_trusted_turn_cap(void);
 
 /* ---- Wave B: profile, runtime policy, and the publication gate ---- */
 
@@ -120,6 +125,25 @@ void agent_policy_end_trusted_init(void);
  * (svc.context.move), so the next command request can say whether the
  * previous command took game time.  Harmless outside agent mode. */
 void agent_note_time_passed(void);
+
+/* ---- the evaluation log (agent_eval.c) ----
+ * One JSON line per life event, written to the private episode root for the
+ * launcher to collect; the player channel never carries it.  All are
+ * harmless outside agent mode or when the launcher did not ask for the log.
+ *   agent_eval_poll:     from moveloop_core(); notes a new game or restore,
+ *                        new levels, a new peak experience level, new
+ *                        achievements and reaching the Oracle
+ *   agent_eval_turn:     from moveloop_core() when the turn counter moves;
+ *                        enforces the per-life turn cap (does not return
+ *                        when it ends the life)
+ *   agent_eval_end:      from really_done(), once the death is final
+ *   agent_eval_saving:   from dosave() before the save is written
+ *   agent_eval_saved:    from dosave() once it succeeded */
+void agent_eval_poll(void);
+void agent_eval_turn(void);
+void agent_eval_end(int how);
+void agent_eval_saving(void);
+void agent_eval_saved(void);
 
 /* Command policy at dispatch.  A denied command is never invoked. */
 boolean agent_policy_command(int (*fn)(void));

@@ -274,17 +274,24 @@ class Game:
                transcript: IO[str] | None = None,
                timeout: float = DEFAULT_TIMEOUT,
                max_idle: int | None = None,
-               seed: int | None = None) -> Game:
+               seed: int | None = None,
+               turn_cap: int | None = None,
+               eval_out: Path | None = None) -> Game:
         """Start a fresh episode owned by this process.
 
         With ``seed`` the game is reproducible: the same seed and the same
-        actions give the same game (see ``doc/nh-sdk/design.md``).
+        actions give the same game (see ``doc/nh-sdk/design.md``).  With
+        ``turn_cap`` the life ends, alive, after that many turns.  With
+        ``eval_out`` the launcher appends the engine's evaluation records to
+        that file, labelled with this game's ``character`` id.
         """
+        character = new_character_id()
         t = LauncherTransport(lay or layout(), save_out=save_out,
                               restore_in=restore_in, transcript=transcript,
-                              seed=seed)
-        return cls(t, timeout, max_idle, seed=seed,
-                   character=new_character_id())
+                              seed=seed, turn_cap=turn_cap, eval_out=eval_out,
+                              life=None if restore_in is not None
+                              else character)
+        return cls(t, timeout, max_idle, seed=seed, character=character)
 
     @classmethod
     def connect(cls, bot: str, *, lay: Layout | None = None,

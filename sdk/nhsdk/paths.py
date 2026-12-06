@@ -49,6 +49,14 @@ class Layout:
     def episodes(self) -> Path:
         return self.state / "episodes"
 
+    def eval_log(self, name: str) -> Path:
+        """The evaluation log the launcher appends a bot's lives to.
+
+        Written from the engine's records, outside the bot folder, and never
+        sent to a script: it is what a benchmark scores (``nhsdk score``).
+        """
+        return self.state / "eval" / ("%s.jsonl" % name)
+
     @property
     def bots(self) -> Path:
         return self.root / "bots"

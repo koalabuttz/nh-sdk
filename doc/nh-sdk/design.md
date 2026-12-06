@@ -53,6 +53,7 @@ how the pieces fit. Update it when a decision changes.
 | 2026-12-05 | "The player's view" is read loosely: the port may publish per-cell facts that the display layer computes for every player (pet, object pile, statue, detected monster). Hidden facts are never published. Whether a monster is peaceful is not in the display layer and stays with farlook | decided (David) |
 | 2026-12-06 | Under that reading the port publishes the remembered terrain under displayed monsters and objects: what `#terrain` shows for the square, so a script can see the stairs the hero stands on. Not published while `#terrain` itself refuses (hallucinating, stunned, confused) | decided (David) |
 | 2026-12-06 | A door fact on cells: the glyph is a door or doorway, which tiles draw as a door while ASCII shares `|`, `-`, `.` with walls and floor | working direction |
+| 2026-12-06 | NH-Bench scores lives from an evaluation log the engine writes in C inside the window port (`win/agent/agent_eval.c`) and the launcher collects; the agent never sees it. The log holds facts only; every formula is in `sdk/nhsdk/bench.py`. A per-life turn cap is a launcher parameter, carried with the save like the seed. See `doc/nh-sdk/benchmark.md` | working direction |
 
 ## Architecture
 
@@ -141,8 +142,10 @@ Build: `nhsdk build`, or by hand as in `test/agent/README.md`.
   most characters die and that window is the only place the game names the
   cause.
 - `helpers.py`: the helper tier (below).
+- `bench.py`, `progress.py`: the NH-Bench scorer over the evaluation log
+  (`nhsdk score`; see `doc/nh-sdk/benchmark.md`).
 - `cli.py`: `nhsdk build | new | start | state | check | run | stop |
-  bug-report`. `run` stops a script after 500 actions in a row that pass no
+  bug-report | score`. `run` stops a script after 500 actions in a row that pass no
   game time (`RunawayLoop`; `--max-idle`), and prints the last messages when
   the episode closes.
 

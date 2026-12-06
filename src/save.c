@@ -4,6 +4,9 @@
 /* NetHack may be freely redistributed.  See license for details. */
 
 #include "hack.h"
+#ifdef AGENT_GRAPHICS
+#include "winagent.h"
+#endif
 
 #ifndef NO_SIGNAL
 #include <signal.h>
@@ -53,8 +56,14 @@ dosave(void)
 #if defined(HANGUPHANDLING)
         program_state.done_hup = 0;
 #endif
+#ifdef AGENT_GRAPHICS
+        agent_eval_saving();
+#endif
         if (dosave0()) {
             program_state.savefile_completed++;
+#ifdef AGENT_GRAPHICS
+            agent_eval_saved();
+#endif
             u.uhp = -1; /* universal game's over indicator */
             if (soundprocs.sound_exit_nhsound)
                 (*soundprocs.sound_exit_nhsound)("dosave");

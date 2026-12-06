@@ -17,9 +17,12 @@ fact here cost bots in those batches at least one life before they found it.
   d - an uncursed food ration
   ```
 
-  The hand can be left or right. There is exactly one food ration. Bots in
-  both batches wrote that the Valkyrie starts with no food; that is wrong
-  (`u_init.c` gives it too).
+  The hand can be left or right. The food is one ration, or two about one
+  game in six: the kit asks for one and new food objects come in pairs one
+  time in six (`src/u_init.c` `Valkyrie`, `src/mkobj.c` `mksobj`; seen in
+  unseeded test games 2026-12-06). One Valkyrie in six also gets an oil
+  lamp. Bots in both batches wrote that the Valkyrie starts with no food;
+  that is wrong.
 
 ## Hunger (source, `src/eat.c` `newuhs`; played in both batches)
 

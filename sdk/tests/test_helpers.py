@@ -312,8 +312,8 @@ def test_inventory_reads_and_closes(valk: Game) -> None:
     assert r.ok and g.at_command and r.outcome.took_time is False
     letters = {x.letter: x.text for x in r.rows}
     assert "spear (weapon in" in letters["a"]   # right or left hand
-    assert "food ration" in letters["d"]
-    assert "Comestibles" in r.text and "d - an uncursed food ration" in r.text
+    assert "food ration" in letters["d"]      # one, or two in 1 game of 6
+    assert "Comestibles" in r.text and "d - " in r.text
 
 
 @live
