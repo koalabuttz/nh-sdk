@@ -23,6 +23,7 @@ import subprocess
 import sys
 import time
 from pathlib import Path
+from types import ModuleType
 
 from .game import Game, GameOver
 from .paths import Layout, layout
@@ -267,18 +268,38 @@ def cmd_check(lay: Layout, args: argparse.Namespace) -> int:
     return 0 if typecheck(lay, script, script.parent.name) else 1
 
 
+def load_script(script: Path) -> ModuleType | None:
+    """Import a bot script as the module ``nhsdk_script``.
+
+    The module is registered in ``sys.modules`` before it runs, as a normal
+    import would be, so code that looks its own module up while loading
+    (``@dataclass``, ``typing.get_type_hints``, pickling) works.  The
+    script's folder goes on ``sys.path`` so it can import its neighbours.
+    """
+    name = "nhsdk_script"
+    spec = importlib.util.spec_from_file_location(name, script)
+    if spec is None or spec.loader is None:
+        return None
+    mod = importlib.util.module_from_spec(spec)
+    sys.path.insert(0, str(script.parent))
+    sys.modules[name] = mod
+    try:
+        spec.loader.exec_module(mod)
+    except BaseException:
+        del sys.modules[name]
+        raise
+    return mod
+
+
 def cmd_run(lay: Layout, args: argparse.Namespace) -> int:
     script = Path(args.script).resolve()
     if not args.no_check and not typecheck(lay, script, args.bot):
         print("type check failed; the game was not touched", file=sys.stderr)
         return 1
-    spec = importlib.util.spec_from_file_location("nhsdk_script", script)
-    if spec is None or spec.loader is None:
+    mod = load_script(script)
+    if mod is None:
         print("cannot load %s" % script, file=sys.stderr)
         return 2
-    mod = importlib.util.module_from_spec(spec)
-    sys.path.insert(0, str(script.parent))
-    spec.loader.exec_module(mod)
     entry = getattr(mod, "main", None)
     if entry is None:
         print("%s defines no main(game)" % script, file=sys.stderr)
