@@ -410,12 +410,23 @@ agent_render_glyph(const glyph_info *glyphinfo, const glyph_info *bkglyphinfo,
  * player whatever the highlighting options: the hero, a pet, a statue drawn
  * with a monster letter, a pile of more than one object stack, and a
  * monster shown by detection rather than sight.  Nothing else in the mask
- * (gender, ridden, corpse, accessibility reasons) crosses the boundary. */
+ * (gender, ridden, corpse, accessibility reasons) crosses the boundary.
+ * The door fact is the glyph's own identity: a door or doorway symbol,
+ * which tiles draw as a door while ASCII shares '|', '-', '.' with walls
+ * and floor. */
 static uint8_t
 agent_cell_facts(const glyph_info *glyphinfo)
 {
     unsigned special = glyphinfo ? glyphinfo->gm.glyphflags : 0;
     uint8_t f = 0;
+
+    if (glyphinfo && glyph_is_cmap(glyphinfo->glyph)) {
+        int sym = glyph_to_cmap(glyphinfo->glyph);
+
+        if (sym == S_ndoor || sym == S_vodoor || sym == S_hodoor
+            || sym == S_vcdoor || sym == S_hcdoor)
+            f |= AG_CELL_DOOR;
+    }
 
     if (special & MG_HERO)
         f |= AG_CELL_HERO;
@@ -450,6 +461,38 @@ ag_pal_add(struct agent_view *v, const struct agent_cell *c)
     return (int) v->npal++;
 }
 
+/* The remembered terrain under a displayed monster, hero or object (wire
+ * section 2.5): what #terrain shows for the square, a seen trap included.
+ * Published only where it differs from the displayed character and is not
+ * blank, so a script can see the stairs it stands on.  Nothing is computed
+ * outside normal play. */
+static boolean
+ag_build_under(struct agent_view *v, int x, int y)
+{
+    int glyph, tg, id;
+    glyph_info tgi;
+    struct agent_cell c;
+
+    if (!program_state.in_moveloop || !isok(x, y))
+        return TRUE;
+    glyph = glyph_at(x, y);
+    if (!glyph_is_monster(glyph) && !glyph_is_invisible(glyph)
+        && !glyph_is_object(glyph) && !glyph_is_warning(glyph))
+        return TRUE;
+    tg = remembered_terrain_glyph(x, y);
+    if (tg == GLYPH_UNEXPLORED || tg == GLYPH_NOTHING || tg == glyph)
+        return TRUE;
+    map_glyphinfo(x, y, tg, 0, &tgi);
+    agent_render_glyph(&tgi, (const glyph_info *) 0, AG_RC_MAP, &c);
+    if (ag_cell_is_blank(&c) || c.ch == ag_w_map[y][x].ch)
+        return TRUE;
+    id = ag_pal_add(v, &c);
+    if (id < 0)
+        return FALSE;
+    v->under[y][x] = (uint16_t) id;
+    return TRUE;
+}
+
 static boolean
 ag_build_view(struct agent_view *v)
 {
@@ -472,6 +515,8 @@ ag_build_view(struct agent_view *v)
                 return FALSE;
             v->map[y][x] = (uint16_t) id;
             v->flags[y][x] = ag_w_flags[y][x];
+            if (!ag_build_under(v, x, y))
+                return FALSE;
         }
     }
 

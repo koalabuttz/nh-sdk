@@ -38,7 +38,9 @@ class Fact(enum.IntFlag):
     These are what the display layer already knows for every player, published
     as data instead of only as the inverse highlight: the hero, a pet, a
     statue (drawn with a monster letter), a pile of more than one object
-    stack, and a monster shown by detection rather than sight.  Whether a
+    stack, a monster shown by detection rather than sight, and a door or
+    doorway (an open door is drawn ``|`` or ``-`` like a wall, a doorway
+    ``.`` like floor, so only this fact tells them apart).  Whether a
     monster is peaceful is not a display fact; farlook (``;``) says so.
     """
 
@@ -47,6 +49,7 @@ class Fact(enum.IntFlag):
     STATUE = 4
     PILE = 8
     DETECTED = 16
+    DOOR = 32
 
 
 class WireError(Exception):
@@ -364,6 +367,7 @@ class Obs:
     seq: int
     cells: tuple[tuple[Cell, ...], ...]
     facts: Mapping[tuple[int, int], Fact]
+    under: Mapping[tuple[int, int], Cell]
     cursor: tuple[int, int] | None
     status: Mapping[str, StatusValue]
     conditions: tuple[StatusValue, ...]
@@ -389,10 +393,46 @@ class Obs:
         """The map as 21 strings of 80 characters, indexed ``[y][x]``."""
         return ["".join(c.char for c in row) for row in self.cells]
 
-    def find(self, char: str) -> list[tuple[int, int]]:
-        """Every ``(x, y)`` showing ``char``."""
+    def find(self, char: str, terrain: bool = False) -> list[tuple[int, int]]:
+        """Every ``(x, y)`` showing ``char``.
+
+        The map shows the top thing on a square, so a ``>`` under the hero,
+        a monster or an object is not found.  With ``terrain=True`` those
+        squares are matched on what the hero remembers under them instead
+        (see :meth:`terrain`): ``obs.find(">", terrain=True)`` finds the
+        down stairs the hero stands on.
+        """
         return [(x, y) for y, row in enumerate(self.cells)
-                for x, c in enumerate(row) if c.char == char]
+                for x, c in enumerate(row)
+                if (self.under.get((x, y), c) if terrain else c).char == char]
+
+    def terrain(self, x: int, y: int) -> Cell:
+        """What the hero remembers at ``(x, y)`` under any monster or object.
+
+        Where the map shows the hero, a monster or an object, this is the
+        terrain under it (or a trap the hero has seen), as the game's own
+        ``#terrain`` command shows it: ``>`` for stairs under the hero, ``.``
+        for floor under a dagger.  Elsewhere, and where the hero remembers
+        nothing under it, it is the displayed cell.  Not published while
+        hallucinating, stunned, confused, engulfed or underwater (``#terrain``
+        refuses then too); ``here()`` still works.
+        """
+        cell = self.cell(x, y)
+        return self.under.get((x, y), cell)
+
+    @property
+    def under_hero(self) -> str | None:
+        """The character of the remembered terrain under the hero, or None.
+
+        ``">"`` when the hero stands on the down stairs, ``"<"`` on the up
+        stairs, ``"{"`` on a fountain; ``"."`` on plain floor.  None when the
+        hero is not drawn or nothing is published (see :meth:`terrain`).
+        """
+        at = self.where(Fact.HERO)
+        if not at:
+            return None
+        c = self.under.get(at[0])
+        return c.char if c is not None else None
 
     def fact(self, x: int, y: int) -> Fact:
         """The display facts of one cell (``Fact(0)`` when it has none)."""
@@ -523,11 +563,17 @@ def parse_obs(rec: JSON) -> Obs:
     facts: dict[tuple[int, int], Fact] = {}
     for x, y, bits in rec.get("flags", ()):
         facts[(int(x), int(y))] = Fact(int(bits))
+    under: dict[tuple[int, int], Cell] = {}
+    for x, y, pid in rec.get("under", ()):
+        if pid not in pal or pid == 0:
+            raise WireError("under names undefined palette id %r" % (pid,))
+        under[(int(x), int(y))] = pal[pid]
     cur = rec.get("cur")
     return Obs(
         seq=int(rec["seq"]),
         cells=tuple(tuple(row) for row in grid),
         facts=facts,
+        under=under,
         cursor=(int(cur[0]), int(cur[1])) if cur else None,
         status={k: _status(v) for k, v in rec["s"].items() if v is not None},
         conditions=tuple(_status(c) for c in rec["cond"]),
@@ -610,8 +656,8 @@ def _rebuild(rid: int, chunks: Mapping[int, str]) -> JSON:
     head: dict[str, Any] = {}
     status: dict[str, Any] = {}
     lists: dict[str, list[Any]] = {k: [] for k in
-                                   ("cond", "pal", "map", "flag", "msg",
-                                    "hist", "win")}
+                                   ("cond", "pal", "map", "flag", "under",
+                                    "msg", "hist", "win")}
     single: dict[str, Any] = {"cur": None, "need": None}
     texts: dict[tuple[str, Any, Any, str], list[tuple[int, str, bool]]] = {}
     for i in range(len(chunks)):
@@ -635,7 +681,8 @@ def _rebuild(rid: int, chunks: Mapping[int, str]) -> JSON:
         "v": head.get("v"), "ch": head.get("ch"), "type": "obs", "d": rid,
         "seq": head.get("seq"), "base": head.get("base"), "s": status,
         "cond": lists["cond"], "pal": lists["pal"], "map": lists["map"],
-        "flags": lists["flag"], "cur": single["cur"], "msg": lists["msg"], "hist": lists["hist"],
+        "flags": lists["flag"], "under": lists["under"],
+        "cur": single["cur"], "msg": lists["msg"], "hist": lists["hist"],
         "windows": lists["win"], "need": single["need"],
     }
     for (kind, ev, wid, _f), slices in texts.items():

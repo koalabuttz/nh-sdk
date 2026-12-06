@@ -696,6 +696,11 @@ ag_validate_view(const struct agent_view *v, const struct agent_need *need)
             if ((v->flags[j][k] & ~AG_CELL_FLAGS_ALL)
                 || (v->flags[j][k] && v->map[j][k] == 0))
                 return false;
+            /* remembered terrain lies under a displayed cell, and is
+             * itself a published, non-blank palette entry */
+            if (v->under[j][k] >= v->npal
+                || (v->under[j][k] && v->map[j][k] == 0))
+                return false;
         }
     if (v->has_cursor
         && (v->cur_x < AG_MAP_MIN_X || v->cur_x > AG_MAP_MAX_X
@@ -1578,6 +1583,7 @@ enum ag_part_kind {
     AG_P_PAL,
     AG_P_MAP,
     AG_P_FLAG,
+    AG_P_UNDER,
     AG_P_MSG,
     AG_P_HIST,
     AG_P_WIN,
@@ -1723,6 +1729,8 @@ ag_emit_fields(struct ag_buf *o, const struct ag_parts *ps, uint64_t d,
         || !ag_emit_obj_members(o, ps, AG_P_MAP, "map", false)
         || !ag_putc(o, ',')
         || !ag_emit_obj_members(o, ps, AG_P_FLAG, "flags", false)
+        || !ag_putc(o, ',')
+        || !ag_emit_obj_members(o, ps, AG_P_UNDER, "under", false)
         || !ag_putc(o, ','))
         return false;
 
@@ -1913,6 +1921,24 @@ ag_build_parts(struct ag_parts *ps, const struct agent_view *v,
             ag_put_u64(&b, f);
             ag_putc(&b, ']');
             AG_EMIT_SIMPLE(AG_P_FLAG, (const char *) 0);
+        }
+    }
+    /* Remembered terrain under displayed monsters and objects (section
+     * 2.5), sparse and row-major like the map, by palette id. */
+    for (j = AG_MAP_MIN_Y; j <= AG_MAP_MAX_Y && ok; ++j) {
+        for (i = AG_MAP_MIN_X; i <= AG_MAP_MAX_X && ok; ++i) {
+            uint16_t id = v->under[j][i];
+
+            if (id == 0)
+                continue;
+            ag_putc(&b, '[');
+            ag_put_u64(&b, i);
+            ag_putc(&b, ',');
+            ag_put_u64(&b, j);
+            ag_putc(&b, ',');
+            ag_put_u64(&b, id);
+            ag_putc(&b, ']');
+            AG_EMIT_SIMPLE(AG_P_UNDER, (const char *) 0);
         }
     }
     if (v->has_cursor) {
@@ -2188,6 +2214,9 @@ ag_render_part_frags(const struct ag_parts *ps, const struct ag_part *p,
         break;
     case AG_P_FLAG:
         tag = "flag";
+        break;
+    case AG_P_UNDER:
+        tag = "under";
         break;
     case AG_P_MSG:
         tag = "msg";

@@ -739,7 +739,8 @@ test_cell_facts_and_took_time(void)
     CHECK(agent_commit(&sess, &view, &need) == AG_OK);
     /* sparse, row-major, between map and cur */
     CHECK(strstr(outstr(), "\"map\":[[1,0,2],[2,0,1],[3,0,1],[4,0,1]],"
-                           "\"flags\":[[1,0,1],[3,0,10]],\"cur\":")
+                           "\"flags\":[[1,0,1],[3,0,10]],\"under\":[],"
+                           "\"cur\":")
           != NULL);
     CHECK(strstr(outstr(), "{\"id\":1,\"kind\":\"command\","
                            "\"took_time\":true}") != NULL);
@@ -775,7 +776,7 @@ test_cell_facts_and_took_time(void)
     CHECK(agent_commit(&sess, &v, &need) != AG_OK);
     CHECK(io.outlen == 0);
     v = view;
-    v.flags[0][1] = 0x20;
+    v.flags[0][1] = 0x40;
     reset_io();
     CHECK(agent_commit(&sess, &v, &need) != AG_OK);
     CHECK(io.outlen == 0);
@@ -783,6 +784,48 @@ test_cell_facts_and_took_time(void)
     need.took_time = AG_TIME_NONE;
     reset_io();
     CHECK(agent_commit(&sess, &view, &need) != AG_OK);
+    CHECK(io.outlen == 0);
+}
+
+/* ---- remembered terrain under the map (section 2.5) ---- */
+static void
+test_under_terrain(void)
+{
+    struct agent_need need;
+    struct agent_view v;
+    static char arr[4096];
+
+    build_view(4);
+    view.flags[0][1] = AG_CELL_HERO | AG_CELL_DOOR;
+    view.under[0][1] = 1;
+    view.under[0][3] = 2;
+    need_cmd(&need, 1);
+    reset_io();
+    CHECK(agent_commit(&sess, &view, &need) == AG_OK);
+    /* sparse, row-major, between flags and cur */
+    CHECK(strstr(outstr(), "\"flags\":[[1,0,33]],"
+                           "\"under\":[[1,0,1],[3,0,2]],\"cur\":")
+          != NULL);
+
+    /* the chunk path carries the same triples as under parts */
+    reset_io();
+    agent_session_init(&sess, rd, wr, &io);
+    sess.force_chunk = true;
+    CHECK(agent_commit(&sess, &view, &need) == AG_OK);
+    CHECK(collect_parts(outstr(), "under", arr, sizeof arr));
+    CHECK(strcmp(arr, "[1,0,1],[3,0,2]") == 0);
+    agent_session_init(&sess, rd, wr, &io);
+
+    /* fail closed: terrain under a blank cell, or an undefined palette id */
+    v = view;
+    v.under[5][5] = 1;
+    reset_io();
+    CHECK(agent_commit(&sess, &v, &need) != AG_OK);
+    CHECK(io.outlen == 0);
+    v = view;
+    v.under[0][2] = (uint16_t) v.npal;
+    reset_io();
+    CHECK(agent_commit(&sess, &v, &need) != AG_OK);
     CHECK(io.outlen == 0);
 }
 
@@ -1719,6 +1762,7 @@ dump_vectors(void)
         view.flags[AG_MAP_MIN_Y][AG_MAP_MIN_X] = AG_CELL_HERO;
         view.flags[AG_MAP_MIN_Y][AG_MAP_MIN_X + 1] = AG_CELL_PET
                                                      | AG_CELL_DETECTED;
+        view.under[AG_MAP_MIN_Y][AG_MAP_MIN_X] = 1;
         need_cmd(&need3, 1);
         need3.took_time = AG_TIME_TOOK;
         sess.force_chunk = false;
@@ -2427,6 +2471,7 @@ main(int argc, char **argv)
     test_hello_and_closed_once();
     test_commit_shape();
     test_cell_facts_and_took_time();
+    test_under_terrain();
     test_two_phase_acceptance();
     test_action_grammar();
     test_aux_strict();

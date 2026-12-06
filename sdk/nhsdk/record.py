@@ -19,9 +19,18 @@ from __future__ import annotations
 import re
 from collections import deque
 from dataclasses import dataclass
-from typing import Iterator, Sequence
+from typing import Iterator, Literal, Sequence, TypeAlias
 
 from .wire import Need, Stats
+
+
+#: Where a logged line came from.  ``game``: an ordinary message.  ``look``:
+#: the answer to a free look (``;`` farlook, ``:`` look here), which takes no
+#: game time.  ``prompt``: a line the game printed while it waited for a map
+#: position, such as "Where do you want to travel to?" or "Pick a monster,
+#: object or location."  ``ending``: the text the game showed as the episode
+#: closed (see :attr:`Game.ending`).
+Source: TypeAlias = Literal["game", "look", "prompt", "ending"]
 
 
 @dataclass(frozen=True, slots=True)
@@ -31,12 +40,20 @@ class LogMessage:
     ``n`` is this message's sequence number in the log (0, 1, 2, ... in the
     order shown); use it as a cursor.  ``turn`` is the turn counter on screen
     when it appeared, kept as data: several messages, from several actions,
-    can share a turn.
+    can share a turn.  ``source`` says what kind of line it is (see
+    :data:`Source`); free looks and position prompts are left out of
+    ``since`` and ``last`` unless asked for.
     """
 
     n: int
     text: str
     turn: int | None
+    source: Source = "game"
+
+    @property
+    def free(self) -> bool:
+        """A free look's answer or a position prompt: not something that happened."""
+        return self.source in ("look", "prompt")
 
 
 class MessageLog:
@@ -51,7 +68,12 @@ class MessageLog:
         for m in game.log.since(cur):
             print(m.n, m.turn, m.text)
 
-    Only the newest ``keep`` messages are kept; sequence numbers keep counting.
+    ``since`` and ``last`` leave out free lines: the answers of free looks
+    (``look``, ``here``, a raw ``;`` or ``:``) and the prompts the game
+    prints while it waits for a map position ("Where do you want to travel
+    to?").  Pass ``free=True`` to get them too; iterating the log gives
+    everything.  Only the newest ``keep`` messages are kept; sequence numbers
+    keep counting.
     """
 
     def __init__(self, keep: int = 10000) -> None:
@@ -63,18 +85,27 @@ class MessageLog:
         """The sequence number the next message will get."""
         return self._next
 
-    def since(self, cursor: int) -> list[LogMessage]:
-        """Messages with ``n >= cursor``, oldest first."""
-        return [m for m in self._items if m.n >= cursor]
+    def since(self, cursor: int, free: bool = False) -> list[LogMessage]:
+        """Messages with ``n >= cursor``, oldest first.
 
-    def last(self, count: int = 10) -> list[LogMessage]:
-        """The newest ``count`` messages, oldest first."""
+        Free looks and position prompts only with ``free=True``.
+        """
+        return [m for m in self._items
+                if m.n >= cursor and (free or not m.free)]
+
+    def last(self, count: int = 10, free: bool = False) -> list[LogMessage]:
+        """The newest ``count`` messages, oldest first.
+
+        Free looks and position prompts neither count nor appear unless
+        ``free=True``.
+        """
         if count <= 0:
             return []
-        return list(self._items)[-count:]
+        return [m for m in self._items if free or not m.free][-count:]
 
-    def add(self, text: str, turn: int | None) -> LogMessage:
-        m = LogMessage(self._next, text, turn)
+    def add(self, text: str, turn: int | None,
+            source: Source = "game") -> LogMessage:
+        m = LogMessage(self._next, text, turn, source)
         self._next += 1
         self._items.append(m)
         return m
@@ -205,6 +236,21 @@ def _tombstone(lines: Sequence[str]) -> str | None:
         cause.append(w)
     parts = [name] + ([gold] if gold else []) + [" ".join(cause)] if cause else []
     return "Tombstone: " + ", ".join(p for p in parts if p) if parts else None
+
+
+_QUESTION = re.compile(r"\?\s*(\[[^\]]*\])?\s*(\(.*\))?\s*$")
+
+
+def death_lines(messages: Sequence[str], keep: int = 8) -> list[str]:
+    """The last command's messages, for an ending with no tombstone.
+
+    Answering ``q`` or Escape to "Do you want your possessions identified?"
+    ends the game without the tombstone, so the messages before it ("The
+    jackal bites!", "You die...") are all that names the cause.  Questions
+    are dropped; at most the last ``keep`` lines are kept.
+    """
+    out = [t for t in messages if t.strip() and not _QUESTION.search(t)]
+    return out[-keep:]
 
 
 def ending_lines(windows: Sequence[str]) -> list[str]:

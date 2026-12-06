@@ -11,8 +11,9 @@ import pytest
 
 from nhsdk import (
     AckNeed, ChoiceError, Fact, Game, GameOver, KeyNeed, MenuNeed, MessageLog,
-    RunawayLoop, YnNeed, here, look, settle, travel, travel_to,
+    RunawayLoop, YnNeed, here, inventory, look, settle, travel, travel_to,
 )
+from nhsdk.record import death_lines
 from nhsdk.paths import layout
 from nhsdk.record import ending_lines
 from nhsdk.wire import offered_letters
@@ -117,9 +118,11 @@ def test_outcome_and_log(valk: Game) -> None:
     cur = g.log.cursor
     g.press(":")
     assert g.last is not None and g.last.took_time is False
-    said = [m.text for m in g.log.since(cur)]
-    assert any("staircase up" in t for t in said)
-    assert g.last.messages and g.last.messages[0].n == cur
+    # a free look is in the log, tagged, but left out of since/last
+    said = [m for m in g.log.since(cur, free=True)]
+    assert any("staircase up" in m.text for m in said)
+    assert all(m.source == "look" for m in said)
+    assert g.log.since(cur) == [] and not g.last.messages
     m = g.mark()
     g.count("s", 3)
     out = g.since(m)
@@ -145,8 +148,17 @@ def test_here_look_and_travel_to(valk: Game) -> None:
 
 
 @live
-def test_travel_reaches_a_square(valk: Game) -> None:
-    g = valk
+def test_travel_reaches_a_square() -> None:
+    # Seeded: unseeded, the farthest '.' was sometimes floor seen through a
+    # doorway with no known way to it, and travel rightly made no progress.
+    g = _valkyrie(seed=101)
+    try:
+        _travel_far(g)
+    finally:
+        g.close()
+
+
+def _travel_far(g: Game) -> None:
     hero = g.obs.hero
     assert hero is not None
     floor = sorted(g.obs.find("."), key=lambda p: -abs(p[0] - hero[0]) - abs(p[1] - hero[1]))
@@ -158,10 +170,10 @@ def test_travel_reaches_a_square(valk: Game) -> None:
             if not g.at_command:
                 pytest.skip("travel ended at a question: %r" % (g.need,))
             continue
-        if r.reason != "stopped":
+        if r.reason not in ("stopped", "blocked"):   # a pet swaps next time
             break
     assert r.reason == "arrived", str(r)
-    assert g.obs.hero == target and r.outcome.moved
+    assert g.obs.hero == target
 
 
 @live
@@ -199,7 +211,7 @@ def test_settle_stops_at_questions(valk: Game) -> None:
     g.cancel()
     assert g.at_command
     assert travel(g, 1, 1).reason in ("no_progress", "stopped", "arrived",
-                                      "prompt")
+                                      "prompt", "door", "blocked")
 
 
 @live
@@ -238,3 +250,135 @@ def test_ending_is_logged(valk: Game) -> None:
     with pytest.raises(GameOver, match="You quit in"):
         g.press("s")
 
+
+
+def test_death_lines_drop_questions() -> None:
+    said = ["The jackal bites!", "You die...",
+            "Do you want your possessions identified? [ynq] (n)", ""]
+    assert death_lines(said) == ["The jackal bites!", "You die..."]
+    assert death_lines(["x%d" % i for i in range(20)], keep=3) == [
+        "x17", "x18", "x19"]
+
+
+@live
+def test_terrain_under_the_hero_and_doors() -> None:
+    # Seed 101: the hero starts on the up staircase in a room with three
+    # empty doorways, drawn '.' like the floor.
+    g = _valkyrie(seed=101)
+    try:
+        o = g.obs
+        hero = o.hero
+        assert hero is not None
+        assert o.under_hero == "<" and o.terrain(*hero).char == "<"
+        assert o.find("<") == [] and o.find("<", terrain=True) == [hero]
+        assert "Under the hero: <" in g.screen()
+        doors = o.where(Fact.DOOR)
+        assert doors and all(o.cell(*p).char == "." for p in doors)
+        assert not o.fact(*hero) & Fact.DOOR
+    finally:
+        g.close()
+
+
+@live
+def test_travel_says_a_door_stopped_it() -> None:
+    # Seed 104: a closed door three squares east of the start.  Travel never
+    # opens doors (the game skips autoopen while travelling); stepping into
+    # the door with its direction key does.
+    g = _valkyrie(seed=104)
+    try:
+        door = [p for p in g.obs.where(Fact.DOOR) if g.obs.cell(*p).char == "+"]
+        assert door
+        r = travel(g, *door[0])
+        assert r.reason == "door" and not r.ok, str(r)
+        assert r.blocker == door[0]
+        assert any("door is closed" in m.text for m in r.outcome.messages)
+        hero = g.obs.hero
+        assert hero is not None
+        dx, dy = door[0][0] - hero[0], door[0][1] - hero[1]
+        key = {(1, 0): "l", (-1, 0): "h", (0, 1): "j", (0, -1): "k"}[(dx, dy)]
+        for _ in range(5):          # "This door is locked" never comes here
+            g.press(key)
+            if g.obs.cell(*door[0]).char != "+":
+                break
+        assert g.obs.fact(*door[0]) & Fact.DOOR
+    finally:
+        g.close()
+
+
+@live
+def test_inventory_reads_and_closes(valk: Game) -> None:
+    g = valk
+    r = inventory(g)
+    assert r.ok and g.at_command and r.outcome.took_time is False
+    letters = {x.letter: x.text for x in r.rows}
+    assert "spear (weapon in" in letters["a"]   # right or left hand
+    assert "food ration" in letters["d"]      # one, or two in 1 game of 6
+    assert "Comestibles" in r.text and "d - " in r.text
+
+
+@live
+def test_screen_shows_an_open_menu(valk: Game) -> None:
+    g = valk
+    g.press("^O")
+    assert isinstance(g.need, MenuNeed)
+    assert "The Dungeons of Doom" in g.screen()
+    g.cancel()
+    assert g.at_command
+
+
+@live
+def test_travel_prompt_stays_out_of_the_log(valk: Game) -> None:
+    g = valk
+    cur = g.log.cursor
+    r = travel_to(g, "<")
+    hero = g.obs.hero
+    assert hero is not None
+    floor = [p for p in g.obs.find(".") if abs(p[0] - hero[0]) <= 3
+             and p[1] == hero[1]]
+    r = travel(g, *floor[0])
+    texts = [m.text for m in g.log.since(cur)]
+    assert not any("travel to" in t or "For instructions" in t for t in texts)
+    free = [m for m in g.log.since(cur, free=True) if m.source == "prompt"]
+    assert any("travel to" in m.text for m in free)
+    assert r.outcome.messages == () or all(not m.free
+                                           for m in r.outcome.messages)
+
+
+@live
+def test_ending_without_a_tombstone() -> None:
+    # Seed 42: an Archeologist who digs down dies at T:43.  Escaping every
+    # death question skips the tombstone; the cause is the last messages.
+    from test_seed import _create
+    g = Game.launch(seed=42)
+    try:
+        _create(g, "Archeologist")
+        g.count("s", 2)
+        for _ in range(80):
+            if g.need is None:
+                break
+            if isinstance(g.need, YnNeed) and "Do you want" in g.need.prompt:
+                g.cancel()
+                continue
+            if not g.at_command and not settle(g).ok:
+                continue
+            if any("too hard to dig" in m.text for m in g.log.last(3)):
+                for k in "jhlkyubn":
+                    if not g.at_command:
+                        g.cancel()
+                    g.press(k)
+                    if g.last is not None and g.last.moved:
+                        break
+            if not g.at_command:
+                continue
+            g.press("a")
+            if isinstance(g.need, YnNeed):
+                g.press("e")
+            if isinstance(g.need, KeyNeed) and g.need.kind == "direction":
+                g.press(">")
+            elif not g.at_command:
+                g.cancel()
+        assert g.closed
+        assert "You die..." in g.ending
+        assert not any(t.startswith("Tombstone:") for t in g.ending)
+    finally:
+        g.close()

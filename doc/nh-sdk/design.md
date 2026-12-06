@@ -51,6 +51,8 @@ how the pieces fit. Update it when a decision changes.
 | 2026-12-05 | The port may report whether the last command took game time, from the engine's own flag (`svc.context.move`) rather than the turn counter. A human can tell from the turn count, and a Fast hero sometimes acts without the counter moving, so the counter alone reads real actions as no-ops | decided (David) |
 | 2026-12-05 | Seeded episodes. The trusted launcher passes a seed in the bootstrap handshake, never on the player channel, and keeps it with the save. Every seeding of the generators derives from it; each new level from the seed and the level alone, so a level does not depend on when or how the hero got there (only on the game state that NetHack itself uses, such as experience level). A seeded game plays on a fixed calendar day and takes the hero's birthday from the seed | working direction |
 | 2026-12-05 | "The player's view" is read loosely: the port may publish per-cell facts that the display layer computes for every player (pet, object pile, statue, detected monster). Hidden facts are never published. Whether a monster is peaceful is not in the display layer and stays with farlook | decided (David) |
+| 2026-12-06 | Under that reading the port publishes the remembered terrain under displayed monsters and objects: what `#terrain` shows for the square, so a script can see the stairs the hero stands on. Not published while `#terrain` itself refuses (hallucinating, stunned, confused) | decided (David) |
+| 2026-12-06 | A door fact on cells: the glyph is a door or doorway, which tiles draw as a door while ASCII shares `|`, `-`, `.` with walls and floor | working direction |
 | 2026-12-06 | NH-Bench scores lives from an evaluation log the engine writes in C inside the window port (`win/agent/agent_eval.c`) and the launcher collects; the agent never sees it. The log holds facts only; every formula is in `sdk/nhsdk/bench.py`. A per-life turn cap is a launcher parameter, carried with the save like the seed. See `doc/nh-sdk/benchmark.md` | working direction |
 
 ## Architecture
@@ -159,6 +161,15 @@ evidence, has a bound, and never runs implicitly:
 | `settle` | `--More--` chains between scripts. It acknowledges display only and stops at every question, because a default answer cancelled prayers and refused prompts in batch 2 |
 | `travel`, `travel_to` | hand-written walking and pathing; the game's own `_` travel finds the path, and the stop contract follows RS-SDK's `walkTo` (`arrived`, `stopped`, `no_progress`); `no_progress` is any travel that did not move the hero, even when a turn passed |
 | `look`, `here` | farlook and `:` needed a position prompt and a text window each time |
+| `inventory` | in 5.0 `i` is a pick-one menu, so `settle` stops at it, and row text has no letter; two batch 4 bots lost items and turns parsing it (added 2026-12-06) |
+
+Batch 4 (2026-12-06) added two travel reasons, `door` and `blocked`, taken
+from the game's own message: travel never opens doors (autoopen is skipped
+while travelling) and a pet in a corridor stops it, and both had been
+`no_progress`, which made bots retry 100 to 250 times. Free looks and
+position prompts are tagged in the message log and left out of
+`since`/`last`, because both Opus bots' death histories were mostly
+farlook lines.
 
 Refused, and why: autoexplore, monster classification, and fight, rest, dig
 or eat loops decide how to play (principle 4). What agents learn about them

@@ -133,7 +133,8 @@ enum agent_color {
 #define AG_CELL_STATUE 0x04u   /* a statue drawn with a monster letter */
 #define AG_CELL_PILE 0x08u     /* more than one object stack */
 #define AG_CELL_DETECTED 0x10u /* a monster shown by detection, not sight */
-#define AG_CELL_FLAGS_ALL 0x1fu
+#define AG_CELL_DOOR 0x20u     /* a door or doorway, open, closed or empty */
+#define AG_CELL_FLAGS_ALL 0x3fu
 
 /* A public cell: [char, foreground, style, frame]. */
 struct agent_cell {
@@ -272,6 +273,9 @@ struct agent_view {
     size_t npal;
     uint16_t map[AG_MAP_ROWS][AG_MAP_COLS];     /* palette ids, row-major */
     uint8_t flags[AG_MAP_ROWS][AG_MAP_COLS];    /* AG_CELL_* per cell */
+    /* palette id of the remembered terrain (or seen trap) under a displayed
+     * monster or object, 0 where none is published (section 2.5) */
+    uint16_t under[AG_MAP_ROWS][AG_MAP_COLS];
     bool has_cursor;
     int cur_x, cur_y;
     struct agent_status status[AG_VIEW_MAX_STATUS];

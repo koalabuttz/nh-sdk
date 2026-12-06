@@ -556,6 +556,7 @@ extern void premap_detect(void);
 extern void dump_map(void);
 #endif
 extern void reveal_terrain(unsigned);
+extern int remembered_terrain_glyph(coordxy, coordxy);
 extern int wiz_mgender(void);
 
 /* ### dig.c ### */

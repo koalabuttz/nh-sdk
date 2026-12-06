@@ -14,7 +14,10 @@ from types import TracebackType
 from typing import IO, Callable, Concatenate, Iterable, ParamSpec, Sequence, TypeVar
 
 from .paths import Layout, layout
-from .record import LogMessage, Mark, MessageLog, Outcome, RunawayLoop, ending_lines
+from .record import (
+    LogMessage, Mark, MessageLog, Outcome, RunawayLoop, Source, death_lines,
+    ending_lines,
+)
 from .session import new_character_id, recorded_character, recorded_seed
 from .transport import LauncherTransport, SocketTransport, Transport
 from .wire import (
@@ -226,6 +229,10 @@ class Game:
     When the episode ends, the text the game showed on the way out (the
     tombstone, "Goodbye ...", the score) is added to ``log`` as plain lines
     and kept in ``ending``, if this game was the one that acknowledged it.
+    When there was no such text (``q`` or Escape at "Do you want your
+    possessions identified?" skips the tombstone), ``ending`` holds the
+    messages of the last command instead ("The jackal bites!", "You
+    die..."), which name the cause.
     """
 
     def __init__(self, transport: Transport, timeout: float = DEFAULT_TIMEOUT,
@@ -254,6 +261,8 @@ class Game:
         self._depth = 0
         self._span: Mark | None = None
         self._closing: list[str] = []   # text windows since the command prompt
+        self._cmd_cursor = 0            # log cursor at the last command prompt
+        self._looking = False           # a free look (; or :) is under way
         self.ending: tuple[str, ...] = ()
         self._wait()
 
@@ -408,8 +417,10 @@ class Game:
         ``x``, so coordinates can be read off; blank rows are left out unless
         ``full``.  The last line names what the game is waiting for and the
         call that answers it.  When the game shows a text window (the
-        tombstone, a "Things that are here" list), its text comes just
-        before that line.  ``obs.rows()`` is the raw 21 x 80 map.
+        tombstone, a "Things that are here" list) or a menu (the inventory,
+        ``^O``'s overview), its text comes just before that line.  When the
+        hero stands on something other than floor or corridor (stairs, an
+        altar, a fountain, a known trap), an "Under the hero" line names it.  ``obs.rows()`` is the raw 21 x 80 map.
         """
         o = self.obs
         out = [m.text for m in o.messages]
@@ -419,10 +430,18 @@ class Game:
             if full or row.strip():
                 out.append(("%2d " % y + row).rstrip())
         out += status_lines(o)
+        under = o.under_hero
+        if under is not None and under not in (".", "#"):
+            out.append("Under the hero: %s  (obs.under_hero; obs.terrain(x, y))"
+                       % under)
         if isinstance(self.need, AckNeed) and self.need.pages:
             body = self.text().strip("\n")
             if body.strip():
                 out += ["--- text window ---", body, "---"]
+        elif isinstance(self.need, MenuNeed) and self.need.pages:
+            body = self.text().strip("\n")
+            if body.strip():
+                out += ["--- menu (pick %s) ---" % self.need.mode, body, "---"]
         out.append(waiting_line(self.need, self._closed))
         return "\n".join(out)
 
@@ -441,6 +460,9 @@ class Game:
                     m.text for m in self.log.last(5)) or "(none)"))
         before = self._obs.stats.time if self._obs is not None else None
         yes = self._time_yes
+        if (isinstance(need, KeyNeed) and need.kind == "command"
+                and action.get("key") in (ord(";"), ord(":"))):
+            self._looking = True
         if isinstance(need, AckNeed) and action.get("ack") is True:
             rows = self._pages.get((need.id, need.content))
             if rows:
@@ -621,20 +643,31 @@ class Game:
         shown = [w for w in self._closing if w.strip()]
         lines = ending_lines(shown[-1:])
         turn = self._obs.stats.time if self._obs is not None else None
+        if not lines:
+            # no tombstone (q or Escape at the death questions): the last
+            # command's messages are the only record of the cause
+            self.ending = tuple(death_lines(
+                [m.text for m in self.log.since(self._cmd_cursor)]))
+            return
         for line in lines:
-            self.log.add(line, turn)
+            self.log.add(line, turn, "ending")
         self.ending = tuple(lines)
 
     def _observe(self, o: Obs) -> None:
         """Keep the messages and the time-taken answer of every snapshot."""
         turn = o.stats.time
+        need = o.need
+        source: Source = ("look" if self._looking
+                          else "prompt" if isinstance(need, PositionNeed)
+                          else "game")
         for m in o.messages:
             if m.e > self._seen_e:
                 self._seen_e = m.e
-                self.log.add(m.text, turn)
-        need = o.need
+                self.log.add(m.text, turn, source)
         if isinstance(need, KeyNeed) and need.kind == "command":
             self._closing = []
+            self._looking = False
+            self._cmd_cursor = self.log.cursor
         if isinstance(need, KeyNeed) and need.took_time is not None:
             if need.took_time:
                 self._time_yes += 1
