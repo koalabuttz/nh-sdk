@@ -31,6 +31,14 @@ def test_parse_obs() -> None:
     assert o.fact(5, 3) == Fact(0)
 
 
+def test_cell_is_bounds_checked() -> None:
+    o = parse_obs(OBS)
+    assert o.cell(0, 0).char == " " and o.cell(79, 20).char == " "
+    for x, y in ((80, 3), (-1, 3), (5, 21), (5, -1)):
+        with pytest.raises(IndexError, match="off the map"):
+            o.cell(x, y)
+
+
 def test_hero_falls_back_to_the_cursor() -> None:
     # Inside a vapor cloud the hero's square shows the cloud and no cell
     # carries the hero fact; the cursor sits on the hero at a command.

@@ -374,6 +374,15 @@ class Obs:
     raw: JSON = field(repr=False, compare=False)
 
     def cell(self, x: int, y: int) -> Cell:
+        """The cell at ``(x, y)``: ``x`` in 0..79, ``y`` in 0..20.
+
+        Raises IndexError naming the coordinates when either is outside
+        the map, negative ones included (a bare list index would wrap them
+        to the far edge).
+        """
+        if not (0 <= x < MAP_W and 0 <= y < MAP_H):
+            raise IndexError("cell (%d, %d) is off the map: x is 0..%d, y is 0..%d"
+                             % (x, y, MAP_W - 1, MAP_H - 1))
         return self.cells[y][x]
 
     def rows(self) -> list[str]:

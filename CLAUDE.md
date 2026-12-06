@@ -122,7 +122,8 @@ can print many messages and many actions take no turn.
 - `game.obs.hero`: the `(x, y)` of the hero: where it is drawn, or, inside
   a vapor cloud that hides it, the cursor at a command or direction prompt.
 - `game.obs.rows()`: the map as 21 strings of 80 characters, `[y][x]`.
-- `game.obs.cell(x, y)`: a `Cell` with `char`, `color`, `style`, `frame`.
+- `game.obs.cell(x, y)`: a `Cell` with `char`, `color`, `style`, `frame`;
+  `x` is 0..79 and `y` 0..20, and anything else raises `IndexError`.
 - `game.obs.find("@")`: every `(x, y)` showing a character.
 - `game.obs.fact(x, y)` and `game.obs.where(Fact.PET)`: what the display knows
   about a cell that its letter does not say: `Fact.HERO`, `Fact.PET`,
