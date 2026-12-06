@@ -21,15 +21,19 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Literal
 
+import re
+
 from .game import Game
 from .record import Mark, Outcome
-from .wire import AckNeed, KeyNeed, MenuNeed, Need, PositionNeed
+from .wire import AckNeed, Fact, KeyNeed, MenuNeed, MenuRow, Need, PositionNeed
 
 Reason = Literal[
     "done",            # the helper did what it was asked
     "arrived",         # travel: the hero is on the target square
     "stopped",         # travel: the hero moved but the game stopped short
-    "no_progress",     # nothing moved and no time passed; see the messages
+    "no_progress",     # travel: the hero did not move; see the messages
+    "door",            # travel: a closed door stopped it ("That door is closed.")
+    "blocked",         # travel: a monster or boulder in the way stopped it
     "not_found",       # travel_to: the game found no such map feature
     "prompt",          # a request the helper does not answer is open
     "not_at_command",  # the helper needs the command prompt; nothing was sent
@@ -45,8 +49,10 @@ class Result:
     ``ok`` is True only for ``done`` and ``arrived``.  ``outcome`` covers
     every action the helper sent, so ``result.outcome.messages`` holds what
     the game said.  ``need`` is the request now open (see ``prompt``),
-    ``text`` is what ``look`` and ``here`` read, and ``target`` is the square
-    ``travel`` aimed at.
+    ``text`` is what ``look``, ``here`` and ``inventory`` read, ``target`` is
+    the square ``travel`` aimed at, ``blocker`` the square that stopped it
+    (the closed door, or the pet in the way) when one neighbour of the hero
+    fits, and ``rows`` the item rows ``inventory`` read.
     """
 
     ok: bool
@@ -54,6 +60,8 @@ class Result:
     outcome: Outcome
     text: str = ""
     target: tuple[int, int] | None = None
+    blocker: tuple[int, int] | None = None
+    rows: tuple[MenuRow, ...] = ()
 
     @property
     def need(self) -> Need | None:
@@ -66,6 +74,8 @@ class Result:
         head = "%s (%s)" % (self.reason, "ok" if self.ok else "not ok")
         if self.target is not None:
             head += " target=%s" % (self.target,)
+        if self.blocker is not None:
+            head += " blocker=%s" % (self.blocker,)
         if self.text:
             head += "\n  text: " + self.text.replace("\n", "\n        ")
         return head + "\n  " + str(self.outcome).replace("\n", "\n  ")
@@ -114,6 +124,27 @@ def settle(game: Game, limit: int = 30) -> Result:
 # ---------------------------------------------------------------- travel
 
 
+# What the game says when something stops a step (src/hack.c test_move,
+# src/uhitm.c attack_checks, src/hack.c moverock).
+_DOOR = re.compile(r"^(That door is closed\.|This door is locked\.)")
+_BLOCKED = re.compile(r"is in the way!|is in your way\.|doesn't seem to move!"
+                      r"|boulder|You try to move")
+_PET_WAY = re.compile(r"^You stop\.\s+Your .* is in the way!")
+
+
+def _neighbour(game: Game, want: Fact, char: str | None = None
+               ) -> tuple[int, int] | None:
+    """The one neighbour of the hero carrying ``want`` (and showing ``char``)."""
+    hero = game.obs.hero
+    if hero is None:
+        return None
+    hx, hy = hero
+    hits = [(x, y) for x, y in game.obs.where(want)
+            if max(abs(x - hx), abs(y - hy)) == 1
+            and (char is None or game.obs.cell(x, y).char == char)]
+    return hits[0] if len(hits) == 1 else None
+
+
 def _after_travel(game: Game, mark: Mark, target: tuple[int, int]) -> Result:
     if game.need is None:
         return _finish(game, mark, "closed", target=target)
@@ -122,6 +153,14 @@ def _after_travel(game: Game, mark: Mark, target: tuple[int, int]) -> Result:
     if game.obs.hero == target:
         return _finish(game, mark, "arrived", ok=True, target=target)
     out = game.since(mark)
+    said = [m.text for m in out.messages]
+    if any(_DOOR.search(t) for t in said):
+        return Result(False, "door", out, target=target,
+                      blocker=_neighbour(game, Fact.DOOR, "+"))
+    if any(_BLOCKED.search(t) for t in said):
+        pet = (_neighbour(game, Fact.PET)
+               if any(_PET_WAY.search(t) for t in said) else None)
+        return Result(False, "blocked", out, target=target, blocker=pet)
     if not out.moved:
         return Result(False, "no_progress", out, target=target)
     return Result(False, "stopped", out, target=target)
@@ -132,18 +171,30 @@ def travel(game: Game, x: int, y: int) -> Result:
 
     The game finds the path, and it stops the travel itself when something
     needs attention (a monster comes into view, a door is closed, the path
-    runs out).  One call is one travel command; nothing is retried:
+    runs out).  Travel never opens a door: the game skips its automatic
+    door opening while running or travelling (``src/hack.c``, ``test_move``).
+    One call is one travel command; nothing is retried:
 
     * ``arrived``: the hero is on ``(x, y)``.
-    * ``stopped``: the hero moved but stopped short; ``result.outcome.messages``
-      often says why.  Calling again continues from there.
-    * ``no_progress``: the hero did not move.  A turn may still have passed
-      (``result.outcome.took_time``): when the game knows no way to the
-      square (it is unexplored, or behind a closed door or a boulder) the
-      hero stands still for a turn, often with no message.  A closed door
-      ("That door is closed."), a peaceful monster in the way, or a monster
-      holding the hero also end here.  Calling again repeats the same thing;
-      open the way or pick another square.
+    * ``door``: a closed door is in the path ("That door is closed.", or
+      "This door is locked.").  ``result.blocker`` is the door when one
+      closed door (``+`` with ``Fact.DOOR``) is next to the hero.  Step into
+      it with its direction key, which opens it, or use ``o``; then travel
+      again.  Calling travel again without that repeats the same stop.
+    * ``blocked``: a monster or a boulder is in the way ("You stop.  Your
+      little dog is in the way!", "... doesn't seem to move!", a boulder
+      that will not move).  ``result.blocker`` is the pet when the message
+      names yours and one pet is next to the hero.  A pet usually swaps
+      places on the next try; a peaceful or a stuck monster does not.
+    * ``stopped``: the hero moved but stopped short for another reason;
+      ``result.outcome.messages`` often says why.  Calling again continues
+      from there.
+    * ``no_progress``: the hero did not move and the game named no door or
+      blocker.  A turn may still have passed (``result.outcome.took_time``):
+      when the game knows no way to the square (it is unexplored, or behind
+      a door or boulder it has not reached) the hero stands still for a turn,
+      often with no message.  A monster holding the hero also ends here.
+      Calling again repeats the same thing; pick another square.
     * ``prompt``: travel ended at a request (``--More--``, a question).  Use
       ``settle`` for ``--More--``; answer a question yourself.
     * ``not_at_command``: the game was not at the command prompt.
@@ -179,7 +230,7 @@ def travel_to(game: Game, symbol: str) -> Result:
         return _finish(game, m, "prompt")
     cursor = game.log.cursor
     game.press(symbol)
-    said = [x.text for x in game.log.since(cursor)]
+    said = [x.text for x in game.log.since(cursor, free=True)]
     cur = game.obs.cursor
     if any(t.startswith("Can't find dungeon feature") for t in said) or cur is None:
         game.cancel()
@@ -208,7 +259,7 @@ def _read_until_command(game: Game, mark: Mark, cursor: int,
             game.ack()
             continue
         break
-    said = [x.text for x in game.log.since(cursor)]
+    said = [x.text for x in game.log.since(cursor, free=True)]
     text = "\n".join(said + lines)
     if game.need is None:
         return _finish(game, mark, "closed", text=text)
@@ -223,7 +274,9 @@ def look(game: Game, x: int, y: int) -> Result:
     The text is what the game says about the square, such as
     ``"d  a jackal"``, ``"f  tame kitten"``, ``"@  peaceful watchman"`` or
     ``"`  statue of a newt"``.  Farlook takes no game time.  The helper
-    does not classify the answer.
+    does not classify the answer.  Its lines are kept out of
+    ``game.log.since``/``last`` (they are tagged ``source="look"``), so a
+    script that looks every turn does not bury what happened.
     """
     m = game.mark()
     if not game.at_command:
@@ -252,4 +305,39 @@ def here(game: Game) -> Result:
     return _read_until_command(game, m, cursor)
 
 
-__all__ = ["Reason", "Result", "settle", "travel", "travel_to", "look", "here"]
+# ---------------------------------------------------------------- inventory
+
+
+def inventory(game: Game) -> Result:
+    """Read the inventory with ``i`` and close it again; takes no time.
+
+    In NetHack 5.0 ``i`` opens a pick-one menu (choosing an item offers
+    actions for it), so ``settle`` rightly stops there.  This helper reads
+    the menu and cancels it.  ``result.rows`` holds one :class:`MenuRow` per
+    item: ``row.letter`` is the inventory letter (``"a"``) and ``row.text``
+    the item without it (``"a +1 spear (weapon in right hand)"``).
+    ``result.text`` is the whole list as the game shows it, with the
+    letters and the class headers ("Weapons", "Comestibles").  The helper
+    does not interpret the items.
+    """
+    m = game.mark()
+    if not game.at_command:
+        return _finish(game, m, "not_at_command")
+    game.press("i")
+    need = game.need
+    if isinstance(need, MenuNeed):
+        rows = tuple(r for r in game.menu_rows()
+                     if r.selectable and r.letter is not None)
+        text = game.text()
+        game.cancel()
+        r = _finish(game, m, "done" if game.at_command else "prompt",
+                    ok=game.at_command, text=text)
+        return Result(r.ok, r.reason, r.outcome, r.text, rows=rows)
+    # an empty inventory is a message ("Not carrying anything."), and some
+    # interfaces show a text window
+    cursor = m.log_cursor
+    return _read_until_command(game, m, cursor)
+
+
+__all__ = ["Reason", "Result", "settle", "travel", "travel_to", "look", "here",
+           "inventory"]

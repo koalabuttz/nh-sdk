@@ -2349,6 +2349,26 @@ dump_map(void)
 }
 #endif /* DUMPLOG */
 
+/* What the hero remembers under whatever the map shows at (x, y): the
+ * terrain, or a trap the hero has seen, with monsters and objects removed.
+ * It is the glyph #terrain shows for that square, for the agent window port
+ * (win/agent), which publishes it beside the map so a script can see the
+ * stairs under the hero or under an object.  Returns GLYPH_UNEXPLORED when
+ * #terrain itself would refuse (hallucinating, stunned, confused) or the
+ * hero is engulfed or underwater, so nothing is published then. */
+int
+remembered_terrain_glyph(coordxy x, coordxy y)
+{
+    nhsym default_sym = svl.level.flags.arboreal ? S_tree : S_stone;
+
+    if (Hallucination || Stunned || Confusion || u.uswallow || Underwater)
+        return GLYPH_UNEXPLORED;
+    if (!isok(x, y))
+        return GLYPH_UNEXPLORED;
+    return reveal_terrain_getglyph(x, y, 0U, cmap_to_glyph(default_sym),
+                                   TER_TRP);
+}
+
 /* idea from crawl; show known portion of map without any monsters,
    objects, or traps occluding the view of the underlying terrain;
    in explore or wizard modes, can also display unexplored portion */

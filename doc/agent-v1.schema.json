@@ -108,10 +108,23 @@
       "prefixItems": [
         { "$ref": "#/$defs/map_x" },
         { "$ref": "#/$defs/map_y" },
-        { "type": "integer", "minimum": 1, "maximum": 31 }
+        { "type": "integer", "minimum": 1, "maximum": 63 }
       ],
       "items": false,
-      "description": "[x, y, facts]: display facts for one displayed cell, the OR of hero=1, pet=2, statue=4, pile=8, detected=16 (section 2.4). Only cells with at least one fact appear, and a fact never names a blank cell."
+      "description": "[x, y, facts]: display facts for one displayed cell, the OR of hero=1, pet=2, statue=4, pile=8, detected=16, door=32 (section 2.4). Only cells with at least one fact appear, and a fact never names a blank cell."
+    },
+
+    "under_triple": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 3,
+      "prefixItems": [
+        { "$ref": "#/$defs/map_x" },
+        { "$ref": "#/$defs/map_y" },
+        { "type": "integer", "minimum": 1, "maximum": 65535 }
+      ],
+      "items": false,
+      "description": "[x, y, palette_id]: the remembered terrain (or a seen trap) under a displayed monster or object (section 2.5). Never palette id 0."
     },
 
     "status_field_name": {
@@ -451,7 +464,7 @@
 
     "obs": {
       "type": "object",
-      "required": ["v", "ch", "type", "d", "seq", "base", "s", "cond", "pal", "map", "flags", "cur", "msg", "hist", "windows", "need"],
+      "required": ["v", "ch", "type", "d", "seq", "base", "s", "cond", "pal", "map", "flags", "under", "cur", "msg", "hist", "windows", "need"],
       "additionalProperties": false,
       "properties": {
         "v": { "$ref": "#/$defs/version" },
@@ -497,6 +510,11 @@
           "maxItems": 65535,
           "items": { "$ref": "#/$defs/flag_triple" }
         },
+        "under": {
+          "type": "array",
+          "maxItems": 65535,
+          "items": { "$ref": "#/$defs/under_triple" }
+        },
         "cur": {
           "oneOf": [
             {
@@ -515,7 +533,7 @@
           "description": "null at a final boundary; a tagged request otherwise"
         }
       },
-      "description": "A full observation always carries the complete fixed field set s, cond, pal, map, flags, cur, msg, hist, windows, need; an empty collection is present and empty. Unpainted map cells are omitted (sparse): a cell absent from map is the declared blank appearance, palette id 0."
+      "description": "A full observation always carries the complete fixed field set s, cond, pal, map, flags, under, cur, msg, hist, windows, need; an empty collection is present and empty. Unpainted map cells are omitted (sparse): a cell absent from map is the declared blank appearance, palette id 0."
     },
 
     "act": {
@@ -648,6 +666,12 @@
           "required": ["p", "val"],
           "additionalProperties": false,
           "properties": { "p": { "const": "flag" }, "val": { "$ref": "#/$defs/flag_triple" } }
+        },
+        {
+          "type": "object",
+          "required": ["p", "val"],
+          "additionalProperties": false,
+          "properties": { "p": { "const": "under" }, "val": { "$ref": "#/$defs/under_triple" } }
         },
         {
           "type": "object",

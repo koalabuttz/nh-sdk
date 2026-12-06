@@ -214,7 +214,8 @@ def rebuild(rid, chunks):
                 parts[("h", part["k"])] = part["val"]
             elif p == "s":
                 parts.setdefault("s", {})[part["k"]] = part["val"]
-            elif p in ("cond", "pal", "map", "flag", "msg", "hist", "win"):
+            elif p in ("cond", "pal", "map", "flag", "under", "msg",
+                       "hist", "win"):
                 parts.setdefault(p, []).append(part["val"])
             elif p in ("cur", "need"):
                 parts[p] = part["val"]
@@ -237,6 +238,7 @@ def rebuild(rid, chunks):
         "pal": parts.get("pal", []),
         "map": parts.get("map", []),
         "flags": parts.get("flag", []),
+        "under": parts.get("under", []),
         "cur": parts.get("cur"),
         "msg": parts.get("msg", []),
         "hist": parts.get("hist", []),

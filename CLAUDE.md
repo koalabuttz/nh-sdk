@@ -26,9 +26,15 @@ preference, pick one.
    is waiting for.
 2. **Write a script** in `bots/mybot/`. Keep each script to one task.
 3. **Run it.** `nhsdk run mybot bots/mybot/task.py`. The script must pass
-   `mypy --strict` first; if it does not, the game is not touched.
+   `mypy --strict` first; if it does not, the game is not touched. The check
+   covers every module the script imports from its folder too, so a shared
+   `lib.py` must be typed as strictly.
 4. **Look again**, write what you learned in `bots/mybot/lab_log.md`, and
    improve the script.
+
+Read `learnings/` before your first script: earlier bots died relearning
+the starting kit, food, prayer timing and the Gnomish Mines
+(`learnings/survival.md`).
 
 The game waits at the same prompt between scripts. NetHack is turn based:
 nothing happens while you think.
@@ -64,7 +70,7 @@ Every action blocks until the game waits on the player again, then
 |---|---|
 | `KeyNeed` kind `command`, `key`, `direction` | `game.press("h")`, `game.keys("hhjj")`, `game.press("^D")` for control keys; `game.count("s", 20)` types `20s` |
 | `YnNeed` (yes/no and item-letter prompts) | `game.press("y")`; `game.count("d", 3)` for counted answers; `need.choices` lists the legal keys when restricted; at an item prompt `need.letters` lists the offered item letters and `game.select("d")` picks one |
-| `MenuNeed` | `game.select("Valkyrie")`, `game.select("a")` or `game.select([row, ...])`: a row by its text, its letter, the row itself or its id; `game.select([])` selects nothing; `game.menu_rows()` lists the rows |
+| `MenuNeed` | `game.select("Valkyrie")`, `game.select("a")` or `game.select([row, ...])`: a row by its text, its letter, the row itself or its id; `game.select([])` selects nothing; `game.menu_rows()` lists the rows: `row.letter` is the item letter (`"d"`), which `row.text` does not include, and headers have `selectable` False |
 | `AckNeed` (`--More--`, text windows) | read `game.text()`, then `game.ack()` |
 | `LineNeed` kind `line` or `extcmd` | `game.type("pray")` |
 | `PositionNeed` (travel, farlook, targeting) | `game.position(x, y)` or move the cursor with `game.press(...)` |
@@ -88,7 +94,8 @@ After every action, `game.last` is an `Outcome` for that call:
   moving.
 - `moved`, `hero_before`, `hero_after`, `turns`, `hp_change`, `before` and
   `after` (typed status, see below).
-- `messages`: every message the call produced, in order.
+- `messages`: every message the call produced, in order (free lines left
+  out, see below).
 - `quiet`: no time, no movement, no message. The game most likely refused the
   action (a wall, a peaceful monster in the way, nothing to pick up). Look at
   `messages` and `need` before trying again.
@@ -107,11 +114,22 @@ returns older messages too when the action printed fewer than `n`. Use the
 cursor, not the turn counter, to tell new messages from old ones: one turn
 can print many messages and many actions take no turn.
 
+`since` and `last` leave out free lines, which say nothing about what
+happened: the answers to free looks (`look`, `here`, a raw `;` or `:`) and
+the prompts the game prints while it waits for a map position ("Where do you
+want to travel to?", "Pick a monster, object or location."). Each
+`LogMessage` has a `source` (`"game"`, `"look"`, `"prompt"`, `"ending"`);
+pass `free=True` to get every line. `game.obs.messages` is the screen's
+message line as it stands, so after a travel it can still show the travel
+prompt although the game is back at the command prompt: the last line of
+`game.screen()` says what the game is waiting for.
+
 ### Reading the screen
 
 - `game.screen()`: messages, the map with a column ruler and row numbers,
-  status, any text window the game is waiting on, and what the game is
-  waiting for, as text. Each map row starts with its `y` in three
+  status, what the hero stands on when it is not floor ("Under the hero:
+  >"), any text window or menu the game is waiting on (the inventory, the
+  `^O` overview), and what the game is waiting for, as text. Each map row starts with its `y` in three
   characters (` 5 `), so a character's index in that line is its `x` plus
   3. Read coordinates from `obs.rows()`, `obs.find()` or `obs.cell()`.
 - `game.obs.stats`: the status lines as typed values: `hp`, `hp_max`, `pw`,
@@ -124,11 +142,23 @@ can print many messages and many actions take no turn.
 - `game.obs.rows()`: the map as 21 strings of 80 characters, `[y][x]`.
 - `game.obs.cell(x, y)`: a `Cell` with `char`, `color`, `style`, `frame`;
   `x` is 0..79 and `y` 0..20, and anything else raises `IndexError`.
-- `game.obs.find("@")`: every `(x, y)` showing a character.
+- `game.obs.find("@")`: every `(x, y)` showing a character. The map shows
+  the top thing on a square, so stairs under the hero, a monster or an
+  object are not found this way; `game.obs.find(">", terrain=True)` matches
+  what the hero remembers under them instead.
+- `game.obs.terrain(x, y)`: the remembered terrain under whatever is drawn
+  at a square (or a trap the hero has seen there), as the game's `#terrain`
+  command shows it; the displayed cell where nothing covers it.
+  `game.obs.under_hero` is its character under the hero: `">"` when the
+  hero stands on the down stairs. Not available while hallucinating,
+  stunned, confused, engulfed or underwater (the game refuses `#terrain`
+  then too); `here(game)` still works.
 - `game.obs.fact(x, y)` and `game.obs.where(Fact.PET)`: what the display knows
   about a cell that its letter does not say: `Fact.HERO`, `Fact.PET`,
   `Fact.STATUE` (a statue drawn as a monster letter), `Fact.PILE` (more than
-  one object), `Fact.DETECTED` (a monster seen by detection or telepathy).
+  one object), `Fact.DETECTED` (a monster seen by detection or telepathy),
+  `Fact.DOOR` (a door or doorway: an open door is drawn `|` or `-` like a
+  wall and a doorway `.` like floor, and only this fact tells them apart).
   Whether a monster is peaceful is not a display fact: farlook (`;`) tells
   you.
 - `game.obs.messages`: the messages shown at this point.
@@ -141,7 +171,10 @@ actions raise `GameOver`.
 
 Keys use NetHack's default bindings with the number pad off: `h j k l y u b n`
 move, capitals run, `.` waits, `s` searches, `,` picks up, `i` shows the
-inventory, `#` opens an extended command, `S` saves.
+inventory, `#` opens an extended command, `S` saves. In NetHack 5.0 `i` is a
+pick-one menu (picking an item offers actions on it), not a display, so
+`settle` stops at it; read it with the `inventory` helper, or
+`game.menu_rows()` then `game.cancel()`.
 
 Two things the game does that look like the SDK misbehaving:
 
@@ -156,7 +189,7 @@ Two things the game does that look like the SDK misbehaving:
   while it is bitten. Deal with the monster, or force it with the `m`
   prefix: `game.keys("ms")`.
 
-## Helpers: `from nhsdk import settle, travel, travel_to, look, here`
+## Helpers: `from nhsdk import settle, travel, travel_to, look, here, inventory`
 
 A few short functions for things that cost earlier agents the most time. Each
 is a handful of raw calls (read `sdk/nhsdk/helpers.py` and copy one when it
@@ -167,17 +200,28 @@ sent, and `text` for the ones that read something.
 | Helper | What it does | Reasons |
 |---|---|---|
 | `settle(game)` | Acknowledges `--More--` and display-only windows until the command prompt. Never answers a question | `done`, `prompt` (see `result.need`), `limit`, `closed` |
-| `travel(game, x, y)` | The `_` travel command to a square; the game finds the path | `arrived`, `stopped` (moved, stopped short: call again or look), `no_progress` (did not move; a turn may have passed), `prompt`, `not_at_command`, `closed` |
+| `travel(game, x, y)` | The `_` travel command to a square; the game finds the path | `arrived`, `door` (a closed door is in the way; `result.blocker` is the door), `blocked` (a monster or boulder is in the way; `result.blocker` is your pet when it was the pet), `stopped` (moved, stopped short: call again or look), `no_progress` (did not move; a turn may have passed), `prompt`, `not_at_command`, `closed` |
 | `travel_to(game, "<")` | Travel to a map feature by its symbol (`<`, `>`, `_`, `{`, ...), found by the game, even under an object or under the hero; with several, the first in screen order from the cursor (`result.target`) | as `travel`, plus `not_found` |
 | `look(game, x, y)` | Farlook (`;`) at a square; free, takes no time | `done` with `text`, `prompt`, `not_at_command` |
 | `here(game)` | What is here (`:`); free | `done` with `text`, `not_at_command` |
+| `inventory(game)` | Reads the `i` menu and closes it; free | `done` with `rows` (each has `letter` and `text`) and `text` (the list as shown) |
 
 Travel stops for the same reasons a player's travel stops: a monster comes
 into view, a door, a message. `stopped` is not failure; look at
-`result.outcome.messages`. `no_progress` means calling again will do the same
-thing: when the game knows no way to the square (unexplored, or behind a
-closed door or a boulder), the hero stands still and a turn passes, often
-with no message at all.
+`result.outcome.messages`.
+
+Travel never opens a door: the game skips its automatic door opening while
+running or travelling (`src/hack.c`, `test_move`), so travelling again into a
+closed door stops at it every time. On `door`, step into the door with its
+direction key, which opens it ("The door opens.", or "This door is locked.",
+then kick it or go round), and travel again. On `blocked`, a pet usually
+swaps places on the next try ("You stop. Your little dog is in the way!" is
+a 1-in-7 roll); a peaceful monster or a boulder does not move.
+
+`no_progress` means calling again will do the same thing: when the game
+knows no way to the square (unexplored, or behind a door or boulder it has
+not reached), the hero stands still and a turn passes, often with no message
+at all.
 
 ## Sessions, saving, death
 
@@ -193,12 +237,14 @@ with no message at all.
   command prompt. `nhsdk stop BOT --abandon` ends it without saving.
 - Restoring removes the save: a character has one life, as in NetHack. When
   the hero dies the game asks a few questions ("Do you want your possessions
-  identified?" and so on; answer `n`, because `q` also skips the tombstone),
-  then shows the tombstone and "Goodbye" in a text window. Once that is
-  acknowledged the episode closes. Its words go into `game.log` and
-  `game.ending` ("Tombstone: Agent, 0 Au, killed by a jackal", "You died in
-  ..."), `nhsdk run` and `nhsdk state` print them, and the next
-  `nhsdk start` makes a new character.
+  identified?" and so on; answer `n`, because `q` or Escape, `game.cancel()`,
+  skips the tombstone), then shows the tombstone and "Goodbye" in a text
+  window. Once that is acknowledged the episode closes. Its words go into
+  `game.log` and `game.ending` ("Tombstone: Agent, 0 Au, killed by a
+  jackal", "You died in ..."), `nhsdk run` and `nhsdk state` print them, and
+  the next `nhsdk start` makes a new character. When the tombstone was
+  skipped, `game.ending` holds the last command's messages instead ("The
+  jackal bites!", "You die...").
 - Each run is a fresh process, so a script that keeps state in a file
   (a prayer timer, a map) must notice when the character changes.
   `game.character` is an id that is new for every new character and kept
@@ -237,4 +283,5 @@ nhsdk bug-report --bot mybot "select('Yes') picked the wrong row at the Is this 
 A person reads `reports/inbox.md` and decides what to fix. Then carry on.
 
 Known: choosing the tutorial at character creation closes the episode; answer
-"No, just start play".
+"No, just start play". Cancelling any character-creation menu (Escape,
+`game.cancel()`) also closes it, as in NetHack; pick a row instead.

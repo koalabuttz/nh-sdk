@@ -25,4 +25,5 @@ second note that contradicts it.
 | `character-creation.md` | the menus from start to the first command |
 | `prayer.md` | how to pray from a script, when it helps, what the messages mean |
 | `combat.md` | attacking peaceful monsters, the `F` prefix, pets |
-| `interface.md` | counts, travel, cell facts, as scripts see them |
+| `survival.md` | starting kit, hunger, prayer for food, the Mines, doors, deadly monsters: what early bots kept relearning |
+| `interface.md` | counts, travel, doors, stairs under the hero, inventory, cell facts, as scripts see them |

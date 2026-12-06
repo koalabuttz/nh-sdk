@@ -167,12 +167,34 @@ a hidden fact never is.
 | statue | 4 | `MG_STATUE` (a statue drawn with a monster letter) |
 | pile | 8 | `MG_OBJPILE` (more than one object stack) |
 | detected | 16 | `MG_DETECT` (a monster shown by detection, not sight) |
+| door | 32 | the glyph is a door symbol: `S_ndoor` (doorway, no door or broken), `S_vodoor`, `S_hodoor`, `S_vcdoor`, `S_hcdoor` |
 
 No other glyph flag crosses the boundary: gender, ridden, corpse, black-and-
 white and accessibility reasons stay private. Whether a monster is peaceful is
 not a display fact and is available only through farlook. Facts describe a
 displayed cell; a blank cell never carries one. They do not change the cell
 tuple or palette identity, so section 2.3's gate vector still holds.
+
+The door fact is the glyph's own identity rather than a glyph flag: a tiles
+player sees a door tile, while ASCII draws an open door with the wall
+characters `|` and `-` and a doorway with the floor `.`. Added 2026-12-06.
+
+### 2.5 Remembered terrain under the map
+
+Where the map shows a monster (the hero included), an object, a remembered
+invisible monster or a warning, the observation may also carry what the hero
+remembers under it: the terrain, or a trap the hero has seen. It is the glyph
+the game's own `#terrain` command shows for that square
+(`remembered_terrain_glyph` in `src/detect.c`, over
+`reveal_terrain_getglyph`), rendered with the same profile as the map. It
+exists so a client can see the staircase the hero stands on, as a player does
+by looking at the square; David decided on 2026-12-06 that it fits the loose
+player's-view rule.
+
+An entry is published only where that glyph renders to a non-blank cell whose
+character differs from the displayed one. Nothing is published while
+`#terrain` itself would refuse (hallucinating, stunned, confused), while the
+hero is engulfed or underwater, or outside normal play.
 
 ## 3. Profile and delivery policy
 
@@ -379,7 +401,7 @@ compatible startup or restore readiness and before any player payload.
 Fields: `v, ch, type, d, seq, base, s, cond, pal, map, flags, cur, msg, hist, windows, need`.
 
 ```json
-{"v":1,"ch":"player","type":"obs","d":2,"seq":1,"base":null,"s":{"time":{"text":"42","color":"none","style":0},"hitpoints":{"text":"11","color":"none","style":0}},"cond":[{"text":"Blind","color":"none","style":0}],"pal":[[0," ","none",0,"none"],[1,"@","white",32,"none"],[2,".","gray",0,"none"]],"map":[[8,10,1],[8,11,2]],"flags":[[8,10,1]],"cur":[8,11],"msg":[{"e":1,"text":"You hear someone counting money.","style":0}],"hist":[],"windows":[],"need":{"id":1,"kind":"command"}}
+{"v":1,"ch":"player","type":"obs","d":2,"seq":1,"base":null,"s":{"time":{"text":"42","color":"none","style":0},"hitpoints":{"text":"11","color":"none","style":0}},"cond":[{"text":"Blind","color":"none","style":0}],"pal":[[0," ","none",0,"none"],[1,"@","white",32,"none"],[2,".","gray",0,"none"]],"map":[[8,10,1],[8,11,2]],"flags":[[8,10,1]],"under":[],"cur":[8,11],"msg":[{"e":1,"text":"You hear someone counting money.","style":0}],"hist":[],"windows":[],"need":{"id":1,"kind":"command"}}
 ```
 
 * `seq` versions durable presentation; the first `seq` is 1 and it increments
@@ -417,6 +439,9 @@ Fields: `v, ch, type, d, seq, base, s, cond, pal, map, flags, cur, msg, hist, wi
 * `flags` is an array of `[x,y,facts]` triples, row-major and sparse like
   `map`: only displayed cells that carry at least one display fact appear, and
   `facts` is the OR of the bits in section 2.4.
+* `under` is an array of `[x,y,palette_id]` triples, row-major and sparse:
+  the remembered terrain under a displayed cell (section 2.5). The palette id
+  names an entry of `pal`, never 0, and the cell at `[x,y]` is never blank.
 * `cur` is `[x,y]` or `null`. Cursor removal is explicit.
 * `msg` is an ordered array of message/presentation events `{e,text,style}`.
   `e` is a presentation-derived event id, never an engine identifier.
@@ -510,6 +535,7 @@ Enumerated part paths for v1 (no arbitrary JSON-pointer patch language):
 | `pal` | `{"p":"pal","val":[...]}` | one palette definition | array element |
 | `map` | `{"p":"map","val":[x,y,id]}` | one map triple | array element |
 | `flag` | `{"p":"flag","val":[x,y,facts]}` | one cell-fact triple | array element |
+| `under` | `{"p":"under","val":[x,y,id]}` | one remembered-terrain triple | array element |
 | `msg` | `{"p":"msg","val":{...}}` | one message event | array element |
 | `hist` | `{"p":"hist","val":{...}}` | one history event | array element |
 | `win` | `{"p":"win","val":{...}}` | one window descriptor | array element |
