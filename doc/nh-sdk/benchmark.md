@@ -11,13 +11,14 @@ design document (Claude Doc, "NH-Bench: a NetHack benchmark on NH-SDK").
 | Item | Status | Where it lives |
 |---|---|---|
 | BALROG progress per life is the headline; a milestone ladder is a second scored number | decided (David, 2026-12-06) | `nhsdk.bench.balrog`, `nhsdk.bench.rungs` |
+| The headline uses held depth: a level counts for depth only once the hero is still alive 500 turns after first reaching it, within the life and so within the turn cap. Plain BALROG is reported beside it | decided (David, 2026-12-06, after the dive test) | `nhsdk.bench.BENCH_HELD`; the default of `nhsdk score`, `--held 0` for plain |
 | Learning across lives and causes of death are reported, not scored | decided (David, 2026-12-06) | `nhsdk.bench.summarize` (`by_position`, `causes`, `helpless_share`) |
 | Turns survived and in-game points are not scored | decided (David, 2026-12-06) | not computed |
 | One life per seed, a per-life turn cap | decided (David, 2026-12-06) | `--turn-cap N` (launcher, `nhsdk start`, `Game.launch`) |
 | The cap is 5,000 turns per life, as a start, to be adjusted if needed | decided (David, 2026-12-06) | `nhsdk.bench.BENCH_TURN_CAP`; still a setting (`--turn-cap`), and ordinary play has no cap unless asked |
 | The ladder's rungs: rank at XL 6 and XL 10, Minetown, the Oracle, Sokoban, its prize, Mines' End, Medusa, each worth one | proposed | `nhsdk.bench.DEFAULT_RUNGS`, `nhsdk score --ladder` |
 | The Oracle rung counts reaching her centre room, not only paying | proposed | the engine's `oracle` record |
-| Held depth instead of plain depth, if stair-diving pays | open, waiting on the dive test | `nhsdk score --held N` |
+| 500 turns is the right hold | open: fitted to batch 3 and 4 and dive-test lives on seed set A; to be checked on fresh seeds | `--held N` to try another |
 
 Nothing in the engine encodes a score. It records facts, and every formula is
 in `sdk/nhsdk/bench.py`, so changing the score after the dive test means
@@ -112,18 +113,26 @@ nhsdk score                      # every bot's log under .nhsdk/eval/
 nhsdk score mybot other.jsonl    # a bot's log, or any log file
 nhsdk score mybot --json         # every number, for other tools
 nhsdk score mybot --at 3000      # each life as it stood at turn 3,000
-nhsdk score mybot --held 300     # depth counts only after 300 more turns
+nhsdk score mybot --held 300     # another hold (default 500)
+nhsdk score mybot --held 0       # plain BALROG depth, no hold
 nhsdk score mybot --ladder rank2,minetown,oracle
 ```
 
-It prints one row per life (status, turns, deepest level, peak XL, BALROG,
-ladder rungs, how it ended) and the run's numbers:
+It prints one row per life (status, turns, deepest level reached, deepest
+held level, peak XL, the headline score, plain BALROG, ladder rungs, how it
+ended) and the run's numbers:
 
-- BALROG progress per life, the mean with a 95% bootstrap interval. A life
-  scores the best of: `Dlvl:<deepest level>`, `Xp:<peak XL>`, `Home 1..5` for
-  quest levels reached, `Astral Plane`, and ascension, valued by
-  `sdk/nhsdk/progress.py` (the BALROG table as NetHackers ships it, Apache
-  2.0, from nle-progress, MIT).
+- The headline: BALROG progress per life with held depth, the mean with a
+  95% bootstrap interval. A life scores the best of: `Dlvl:<deepest held
+  level>`, `Xp:<peak XL>`, `Home 1..5` for quest levels reached, `Astral
+  Plane`, and ascension, valued by `sdk/nhsdk/progress.py` (the BALROG table
+  as NetHackers ships it, Apache 2.0, from nle-progress, MIT). A level is
+  held when the life lasts 500 more turns after the hero first arrives on it,
+  wherever the hero goes in those turns; a level first reached in the last
+  500 turns before the cap or a death does not count. Experience level needs
+  no hold.
+- Plain BALROG per life (every level reached counts), reported for
+  comparison with BALROG and NetHackers results, not scored.
 - Ladder rungs per life, and the share of lives with at least one.
 - Deepest level per life, for legibility.
 - Score by life position within each log (a log is one session's lives in
@@ -137,6 +146,18 @@ ladder rungs, how it ended) and the run's numbers:
 
 Lives whose game is saved, not over, are listed as `still saved` and left out
 of the means.
+
+### Why held depth
+
+The dive test (2026-12-06, seed set A, 5,000-turn cap) told LLM bots to
+descend as fast as they could. Under plain BALROG, Opus divers scored 0.044
+per life against 0.030 for Opus playing well, beat it on 14 of 18 seeds, and
+a diving Sonnet outscored an honest Opus. A 300-turn hold still left diving
+ahead; a 500-turn hold brought the two level (0.0297 against 0.0299) and kept
+the tiers apart (Opus above Haiku in all resamples, above Sonnet in 99%).
+Lucky arrivals by falling, level teleport or digging were about 3% of
+arrivals and moved held-500 scores by at most 0.002. The 500 was chosen on
+those same lives, so it still needs checking on fresh seeds.
 
 Not yet here: pairing by seed across models, intervals over sessions as well
 as seeds, the cost table and frontier. They need the seed sets and runs from

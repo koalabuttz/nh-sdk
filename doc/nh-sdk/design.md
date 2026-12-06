@@ -54,6 +54,7 @@ how the pieces fit. Update it when a decision changes.
 | 2026-12-06 | Under that reading the port publishes the remembered terrain under displayed monsters and objects: what `#terrain` shows for the square, so a script can see the stairs the hero stands on. Not published while `#terrain` itself refuses (hallucinating, stunned, confused) | decided (David) |
 | 2026-12-06 | A door fact on cells: the glyph is a door or doorway, which tiles draw as a door while ASCII shares `|`, `-`, `.` with walls and floor | working direction |
 | 2026-12-06 | NH-Bench scores lives from an evaluation log the engine writes in C inside the window port (`win/agent/agent_eval.c`) and the launcher collects; the agent never sees it. The log holds facts only; every formula is in `sdk/nhsdk/bench.py`. A per-life turn cap is a launcher parameter, carried with the save like the seed. See `doc/nh-sdk/benchmark.md` | working direction |
+| 2026-12-06 | NH-Bench's headline is BALROG progress with held depth: a level counts for depth only once the hero is still alive 500 turns after first reaching it, within the cap, because the dive test showed plain depth rewards stair-diving. Plain BALROG is reported beside it. The 500 is to be checked on fresh seeds | decided (David) |
 
 ## Architecture
 

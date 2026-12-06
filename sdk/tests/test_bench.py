@@ -69,6 +69,28 @@ def test_held_depth_needs_the_hero_to_live_on() -> None:
     assert bench.balrog(a) == pytest.approx(value("Dlvl:10"))
 
 
+def test_headline_is_held_depth() -> None:
+    """A dive that dies fast scores nothing; plain BALROG is still shown."""
+    diver, steady = bench.read_lines(_lines(
+        _level("dive", 1, 1), _level("dive", 2, 50), _level("dive", 10, 400),
+        {"life": "dive", "ev": "end", "turn": 450, "how": "died",
+         "killer": "killed by a soldier ant"},
+        _level("cap", 1, 1), _level("cap", 4, 3000), _level("cap", 5, 4600),
+        {"life": "cap", "ev": "end", "turn": 5000, "how": "cap"},
+    ))
+    assert bench.BENCH_HELD == 500
+    d = bench.life_row(diver)
+    assert d["balrog"] == 0.0 and d["held_depth"] == 1
+    assert d["balrog_plain"] == pytest.approx(value("Dlvl:10"))
+    c = bench.life_row(steady)        # Dlvl 5 came too late in the cap
+    assert c["held_depth"] == 4 and c["max_depth"] == 5
+    assert c["balrog"] == pytest.approx(value("Dlvl:4"))
+    s = bench.summarize([diver, steady])
+    assert s["held"] == 500 and s["balrog"].mean < s["balrog_plain"].mean
+    assert bench.summarize([diver], held=None)["balrog"].mean \
+        == pytest.approx(value("Dlvl:10"))
+
+
 def test_ladder_counts_reaching_the_oracle() -> None:
     (a,) = bench.read_lines(_lines(
         {"life": "o", "ev": "start", "turn": 1},
