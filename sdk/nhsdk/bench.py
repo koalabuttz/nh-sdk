@@ -10,7 +10,10 @@ change without touching the engine or re-running a game:
   level and its peak experience level (plus the quest home levels, the
   Astral Plane and ascension), each valued by :mod:`nhsdk.progress`.  With
   ``held=N`` a level counts for depth only once the hero has lived ``N``
-  more turns after first reaching it (the fallback if stair-diving pays).
+  more turns after first reaching it, within the life (and so within the
+  turn cap).  The headline uses held depth with :data:`BENCH_HELD` turns,
+  because the dive test showed plain depth rewards stair-diving; plain
+  BALROG is still reported beside it.
 - :func:`rungs`: the milestone ladder, the rungs a life reached.
 - :func:`death_class`: why a life ended, in the classes of the design's
   cause-of-death report.
@@ -36,6 +39,12 @@ from .progress import ASCENSION, value
 #: adjusted if needed).  Benchmark runs pass it to the launcher as
 #: ``--turn-cap``; ordinary play sessions have no cap unless asked.
 BENCH_TURN_CAP = 5000
+
+#: The headline's hold: a level counts for depth only once the hero is still
+#: alive this many turns after first reaching it (David, 2026-12-06, after
+#: the dive test).  Fitted to batch 3 and 4 data; still to be checked on
+#: fresh seeds.  ``held=None`` anywhere below means plain BALROG depth.
+BENCH_HELD = 500
 
 #: The ladder proposed in the design (all rungs weighted one).  "oracle" is
 #: reaching the Oracle's centre room or paying her; the rest are engine
@@ -334,16 +343,24 @@ def bootstrap(values: Sequence[float], *, reps: int = 2000,
 
 
 def life_row(life: Life, *, ladder: Sequence[str] = DEFAULT_RUNGS,
-             at: int | None = None, held: int | None = None) -> dict[str, Any]:
-    """One life as a flat record, for tables and JSON."""
+             at: int | None = None, held: int | None = BENCH_HELD
+             ) -> dict[str, Any]:
+    """One life as a flat record, for tables and JSON.
+
+    ``balrog`` is the headline (held depth unless ``held`` is None);
+    ``balrog_plain`` and ``max_depth`` use every level reached.
+    """
     end = life.end
     return {
         "life": life.life, "source": life.source, "seed": life.seed,
         "role": life.role, "status": life.status, "turns": life.turns,
         "turn_cap": life.turn_cap,
-        "max_depth": max_depth(life, at=at, held=held),
+        "max_depth": max_depth(life, at=at),
+        "held_depth": max_depth(life, at=at, held=held),
         "max_xl": max_xl(life, at=at),
         "balrog": balrog(life, at=at, held=held),
+        "balrog_plain": balrog(life, at=at),
+        "held": held,
         "rungs": rungs(life, ladder, at=at),
         "achievements": sorted(life.achievements),
         "oracle_turn": life.oracle_turn,
@@ -357,7 +374,7 @@ def life_row(life: Life, *, ladder: Sequence[str] = DEFAULT_RUNGS,
 
 
 def summarize(lives: Sequence[Life], *, ladder: Sequence[str] = DEFAULT_RUNGS,
-              at: int | None = None, held: int | None = None
+              at: int | None = None, held: int | None = BENCH_HELD
               ) -> dict[str, Any]:
     """Scored numbers and the two reports for a set of lives.
 
@@ -386,7 +403,9 @@ def summarize(lives: Sequence[Life], *, ladder: Sequence[str] = DEFAULT_RUNGS,
         # lives played under another cap than the benchmark's are not
         # comparable with a benchmark run; this shows any mix
         "turn_caps": sorted({lf.turn_cap for lf in done}),
+        "held": held,
         "balrog": bootstrap([r["balrog"] for r in rows]),
+        "balrog_plain": bootstrap([r["balrog_plain"] for r in rows]),
         "rungs": bootstrap([float(len(r["rungs"])) for r in rows]),
         "max_depth": bootstrap([float(r["max_depth"]) for r in rows]),
         "any_rung": sum(1 for r in rows if r["rungs"]) / len(rows)

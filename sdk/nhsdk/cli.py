@@ -441,6 +441,11 @@ def pid_kill(lay: Layout, bot: str) -> bool:
     return bool(pids)
 
 
+def bench_held() -> int:
+    from .bench import BENCH_HELD
+    return BENCH_HELD
+
+
 def cmd_score(lay: Layout, args: argparse.Namespace) -> int:
     """Score lives from evaluation logs: a bot's, a file, or every bot's."""
     from . import bench
@@ -462,24 +467,26 @@ def cmd_score(lay: Layout, args: argparse.Namespace) -> int:
         lives += bench.read_log(p)
     ladder = tuple(args.ladder.split(",")) if args.ladder \
         else bench.DEFAULT_RUNGS
-    summary = bench.summarize(lives, ladder=ladder, at=args.at,
-                              held=args.held)
+    held: int | None = args.held if args.held > 0 else None
+    summary = bench.summarize(lives, ladder=ladder, at=args.at, held=held)
     if args.json:
         out = dict(summary)
-        for k in ("balrog", "rungs", "max_depth"):
+        for k in ("balrog", "balrog_plain", "rungs", "max_depth"):
             m = summary[k]
             out[k] = {"mean": m.mean, "low": m.low, "high": m.high, "n": m.n}
         print(json.dumps(out, indent=1))
         return 0
-    print("%-28s %-8s %6s %5s %3s %7s  %s"
-          % ("life", "status", "turns", "dlvl", "xl", "balrog", "rungs / end"))
+    print("%-28s %-8s %6s %5s %4s %3s %7s %7s  %s"
+          % ("life", "status", "turns", "dlvl", "held", "xl", "score",
+             "plain", "rungs / end"))
     for r in summary["rows"]:
         end = r["killer"] or r["how"] or ""
         if r["helpless"]:
             end += ", while " + r["helpless"]
-        print("%-28s %-8s %6d %5d %3d %7.4f  %s%s"
+        print("%-28s %-8s %6d %5d %4d %3d %7.4f %7.4f  %s%s"
               % (r["life"][-28:], r["status"], r["turns"], r["max_depth"],
-                 r["max_xl"], r["balrog"], ",".join(r["rungs"]) or "-",
+                 r["held_depth"], r["max_xl"], r["balrog"],
+                 r["balrog_plain"], ",".join(r["rungs"]) or "-",
                  "  (" + end + ")" if end else ""))
     print()
     print("lives scored: %d%s" % (summary["lives"],
@@ -489,7 +496,11 @@ def cmd_score(lay: Layout, args: argparse.Namespace) -> int:
     if caps and caps != [bench.BENCH_TURN_CAP]:
         print("turn caps: %s (the benchmark uses %d; 0 means none)"
               % (", ".join(str(c) for c in caps), bench.BENCH_TURN_CAP))
-    print("BALROG progress per life: %s" % summary["balrog"])
+    print("score per life (BALROG, %s): %s"
+          % ("held depth, %d turns" % held if held else "plain depth",
+             summary["balrog"]))
+    if held:
+        print("plain BALROG per life:    %s" % summary["balrog_plain"])
     print("ladder rungs per life:    %s" % summary["rungs"])
     print("deepest level per life:   %s" % summary["max_depth"])
     print("by life position: %s" % ", ".join(
@@ -537,9 +548,10 @@ def main(argv: list[str] | None = None) -> int:
     sc.add_argument("--json", action="store_true")
     sc.add_argument("--at", type=int, default=None,
                     help="score each life as it stood at this turn")
-    sc.add_argument("--held", type=int, default=None,
-                    help="count a level for depth only after the hero lived "
-                    "this many more turns")
+    sc.add_argument("--held", type=int, default=bench_held(),
+                    help="count a level for depth only once the hero lived "
+                    "this many more turns (default %d, the benchmark's "
+                    "headline; 0 for plain BALROG depth)" % bench_held())
     sc.add_argument("--ladder", default=None,
                     help="comma-separated rungs (default: %s)"
                     % ",".join(("rank2", "rank3", "minetown", "oracle",
