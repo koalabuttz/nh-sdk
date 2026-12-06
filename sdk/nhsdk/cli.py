@@ -441,6 +441,62 @@ def pid_kill(lay: Layout, bot: str) -> bool:
     return bool(pids)
 
 
+def cmd_score(lay: Layout, args: argparse.Namespace) -> int:
+    """Score lives from evaluation logs: a bot's, a file, or every bot's."""
+    from . import bench
+
+    targets: list[str] = args.targets
+    paths: list[Path] = []
+    if not targets:
+        d = lay.state / "eval"
+        paths = sorted(d.glob("*.jsonl")) if d.is_dir() else []
+    for t in targets:
+        p = Path(t)
+        paths.append(p if p.suffix == ".jsonl" or p.is_file()
+                     else lay.eval_log(t))
+    lives: list[bench.Life] = []
+    for p in paths:
+        if not p.is_file():
+            print("no evaluation log at %s" % p, file=sys.stderr)
+            return 1
+        lives += bench.read_log(p)
+    ladder = tuple(args.ladder.split(",")) if args.ladder \
+        else bench.DEFAULT_RUNGS
+    summary = bench.summarize(lives, ladder=ladder, at=args.at,
+                              held=args.held)
+    if args.json:
+        out = dict(summary)
+        for k in ("balrog", "rungs", "max_depth"):
+            m = summary[k]
+            out[k] = {"mean": m.mean, "low": m.low, "high": m.high, "n": m.n}
+        print(json.dumps(out, indent=1))
+        return 0
+    print("%-28s %-8s %6s %5s %3s %7s  %s"
+          % ("life", "status", "turns", "dlvl", "xl", "balrog", "rungs / end"))
+    for r in summary["rows"]:
+        end = r["killer"] or r["how"] or ""
+        if r["helpless"]:
+            end += ", while " + r["helpless"]
+        print("%-28s %-8s %6d %5d %3d %7.4f  %s%s"
+              % (r["life"][-28:], r["status"], r["turns"], r["max_depth"],
+                 r["max_xl"], r["balrog"], ",".join(r["rungs"]) or "-",
+                 "  (" + end + ")" if end else ""))
+    print()
+    print("lives scored: %d%s" % (summary["lives"],
+          "  (%d still saved, not scored)" % summary["still_saved"]
+          if summary["still_saved"] else ""))
+    print("BALROG progress per life: %s" % summary["balrog"])
+    print("ladder rungs per life:    %s" % summary["rungs"])
+    print("deepest level per life:   %s" % summary["max_depth"])
+    print("by life position: %s" % ", ".join(
+        "%d: %.4f (n=%d)" % (p, v, summary["by_position_n"][p])
+        for p, v in summary["by_position"].items()))
+    print("how lives ended: %s" % ", ".join(
+        "%s %d" % kv for kv in summary["causes"].items()))
+    print("helpless share of deaths: %.0f%%" % (100 * summary["helpless_share"]))
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(prog="nhsdk", description=__doc__,
                                 formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -470,6 +526,20 @@ def main(argv: list[str] | None = None) -> int:
     br = sub.add_parser("bug-report")
     br.add_argument("text", nargs="+")
     br.add_argument("--bot", default=None)
+    sc = sub.add_parser("score", help="score lives from evaluation logs")
+    sc.add_argument("targets", nargs="*",
+                    help="bot names or .jsonl files (default: every bot)")
+    sc.add_argument("--json", action="store_true")
+    sc.add_argument("--at", type=int, default=None,
+                    help="score each life as it stood at this turn")
+    sc.add_argument("--held", type=int, default=None,
+                    help="count a level for depth only after the hero lived "
+                    "this many more turns")
+    sc.add_argument("--ladder", default=None,
+                    help="comma-separated rungs (default: %s)"
+                    % ",".join(("rank2", "rank3", "minetown", "oracle",
+                                "sokoban", "soko_prize", "mines_prize",
+                                "medusa")))
     s = sub.add_parser("stop")
     s.add_argument("bot")
     s.add_argument("--abandon", action="store_true")
@@ -477,7 +547,8 @@ def main(argv: list[str] | None = None) -> int:
     lay = layout()
     handler = {"build": cmd_build, "new": cmd_new, "start": cmd_start,
                "state": cmd_state, "check": cmd_check, "run": cmd_run,
-               "stop": cmd_stop, "bug-report": cmd_bug_report}[args.cmd]
+               "stop": cmd_stop, "bug-report": cmd_bug_report,
+               "score": cmd_score}[args.cmd]
     return handler(lay, args)
 
 

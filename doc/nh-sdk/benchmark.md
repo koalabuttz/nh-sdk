@@ -1,0 +1,141 @@
+# NH-Bench: the evaluation log and the scorer
+
+This is the first piece of NH-Bench, the NetHack benchmark built on NH-SDK.
+It covers how a life is recorded and how it is scored. Seed sets, the bench
+mode that hides the seed and refuses second games, the reference folder and
+Harbor packaging come later. The design and its reasoning are in the NH-Bench
+design document (Claude Doc, "NH-Bench: a NetHack benchmark on NH-SDK").
+
+## What is decided and what is a parameter
+
+| Item | Status | Where it lives |
+|---|---|---|
+| BALROG progress per life is the headline; a milestone ladder is a second scored number | decided (David, 2026-12-06) | `nhsdk.bench.balrog`, `nhsdk.bench.rungs` |
+| Learning across lives and causes of death are reported, not scored | decided (David, 2026-12-06) | `nhsdk.bench.summarize` (`by_position`, `causes`, `helpless_share`) |
+| Turns survived and in-game points are not scored | decided (David, 2026-12-06) | not computed |
+| One life per seed, a per-life turn cap | decided (David, 2026-12-06) | `--turn-cap N` (launcher, `nhsdk start`, `Game.launch`) |
+| The cap is 5,000 turns | proposed | a parameter, no default |
+| The ladder's rungs: rank at XL 6 and XL 10, Minetown, the Oracle, Sokoban, its prize, Mines' End, Medusa, each worth one | proposed | `nhsdk.bench.DEFAULT_RUNGS`, `nhsdk score --ladder` |
+| The Oracle rung counts reaching her centre room, not only paying | proposed | the engine's `oracle` record |
+| Held depth instead of plain depth, if stair-diving pays | open, waiting on the dive test | `nhsdk score --held N` |
+
+Nothing in the engine encodes a score. It records facts, and every formula is
+in `sdk/nhsdk/bench.py`, so changing the score after the dive test means
+editing Python and re-running `nhsdk score` on logs already written.
+
+## The evaluation log
+
+When the launcher is given `--eval-out FILE`, the engine writes one JSON line
+per life event to `eval.jsonl` in its private episode root
+(`win/agent/agent_eval.c`). After the worker exits, however it exits, the
+launcher appends those lines to `FILE` under a file lock, each stamped with
+`"life": LABEL` from `--life`. The player channel never carries the log, the
+seed or the cap.
+
+An `nhsdk` session always asks for the log: it goes to
+`.nhsdk/eval/BOT.jsonl`, labelled with the character id (`game.character`).
+`Game.launch(eval_out=...)` does the same for a script that owns its game.
+
+Every line has `ev` and `turn` (the game's turn counter when the engine saw
+the event, at most one turn late; a record that ends a life is exact).
+
+| `ev` | When | Other fields |
+|---|---|---|
+| `start` | a new game, on its first turn | `seed` (or null), `turn_cap` (0 for none), `version`, `git`, `role`, `race`, `gender`, `align`, `xl` |
+| `restore` | a restored game | as `start`, plus `dnum`, `dlevel`, `depth`, `maxdepth`, `xl`, `maxxl`, `achievements` (the life so far) |
+| `level` | the first arrival on a level | `dnum`, `dlevel`, `dungeon` ("The Gnomish Mines"), `depth`, `special` (the special level's file name, such as `oracle`, `minetn-3`, `soko4-1`, or null) |
+| `xl` | a new peak experience level | `xl` |
+| `ach` | an achievement the engine recorded | `id`, `name` (below) |
+| `oracle` | the first time inside the Oracle's centre room | |
+| `saving`, `saved` | around a save (`S`); the life continues after a restore | `saving` has the position and maxima |
+| `end` | the life is over | `how`, `killer`, `helpless`, `repeat`, `occupation`, `dungeon`, `dnum`, `dlevel`, `depth`, `maxdepth`, `xl`, `maxxl`, `hp`, `hpmax`, `hunger`, `achievements` |
+| `overflow` | a record did not fit 4 KB and was dropped | |
+
+`how` is one of `died`, `choked`, `poisoned`, `starved`, `drowned`, `burned`,
+`dissolved`, `crushed`, `stoned`, `slimed`, `genocided`, `panicked`,
+`tricked`, `quit`, `escaped`, `ascended`, or `cap` (alive at the turn cap).
+`killer` is the game's own death text ("killed by a jackal"). `helpless` is
+what the hero was helpless from ("frozen by a floating eye's gaze",
+"fainted from lack of food"), as the xlogfile's `while` field. `repeat` is a
+counted command still running (`20s`), and `occupation` an activity such as
+"searching", both as the player set them.
+
+Achievement names, from `enum achievements` in `include/you.h`: `bell`,
+`gehennom`, `candelabrum`, `book`, `invocation`, `amulet`, `endgame`,
+`astral`, `ascended`, `mines_prize`, `soko_prize`, `medusa`, `blind`,
+`nudist`, `mines`, `minetown`, `shop`, `temple`, `oracle` (paid for a
+consultation), `novel`, `sokoban`, `bigroom`, `rank1` to `rank8` (rank titles
+at XL 3, 6, 10, 14, 18, 22, 26, 30), `tune`.
+
+A life with no `end` and no `saved` stopped without the game knowing why: the
+episode was abandoned or crashed. The scorer calls it `unfinished` and scores
+it as it stood.
+
+### Why the stock xlogfile is not enough
+
+The xlogfile (`src/topten.c`) has no experience level beyond the coarse rank
+titles, writes nothing for a life that is alive when the cap ends it, and has
+no turn for each level, which held depth would need. The staged data
+directory also has no xlogfile. The log above adds those and keeps the
+xlogfile's useful fields (death text, helplessness, achievements).
+
+### Why C and not a Lua hook
+
+The log is written in C inside the agent window port, next to the other
+engine hooks, for three reasons. Every fact it needs is a C field
+(`u.ulevelpeak`, `u.uachieved[]`, the level `VISITED` flags, `gm.multi_reason`,
+`formatkiller()`), and Lua exposes only part of them, so a Lua version would
+need new bindings anyway. The death record has to be written inside
+`really_done()` before the disclosure questions, where the agent could still
+abandon the episode, and Lua has no hook there. And the log is trusted
+evaluation output: keeping it in the port means it is built, tested and
+reviewed with the launcher that carries it, and no Lua script shipped with the
+game data can change it.
+
+## The turn cap
+
+`--turn-cap N` (launcher), `nhsdk start BOT --turn-cap N` and
+`Game.launch(turn_cap=N)` end a new game's life after turn N, alive. When the
+turn counter passes N, before anything happens on turn N + 1, the engine
+writes the `end` record with `how: "cap"`, shows the player a text window
+("Turn limit reached: this life ends after turn N, alive."), and ends the
+episode with no save, no death, no bones and no score entry. The cap travels
+with a save like the seed, so a restored life keeps it and a caller cannot
+change it. The proposed value (5,000) is not a default anywhere.
+
+## The scorer: `nhsdk score`
+
+```sh
+nhsdk score                      # every bot's log under .nhsdk/eval/
+nhsdk score mybot other.jsonl    # a bot's log, or any log file
+nhsdk score mybot --json         # every number, for other tools
+nhsdk score mybot --at 3000      # each life as it stood at turn 3,000
+nhsdk score mybot --held 300     # depth counts only after 300 more turns
+nhsdk score mybot --ladder rank2,minetown,oracle
+```
+
+It prints one row per life (status, turns, deepest level, peak XL, BALROG,
+ladder rungs, how it ended) and the run's numbers:
+
+- BALROG progress per life, the mean with a 95% bootstrap interval. A life
+  scores the best of: `Dlvl:<deepest level>`, `Xp:<peak XL>`, `Home 1..5` for
+  quest levels reached, `Astral Plane`, and ascension, valued by
+  `sdk/nhsdk/progress.py` (the BALROG table as NetHackers ships it, Apache
+  2.0, from nle-progress, MIT).
+- Ladder rungs per life, and the share of lives with at least one.
+- Deepest level per life, for legibility.
+- Score by life position within each log (a log is one session's lives in
+  order): the learning chart.
+- How lives ended, in the design's classes: `helpless_hunger` (starved or
+  fainted), `helpless_frozen` (killed while helpless), `busy` (killed while a
+  counted command or an occupation ran), `fight` (killed by something,
+  usually a monster), `other`, plus `cap`, `quit` and `unfinished`; and the
+  helpless share of deaths. The classes are approximate and live in
+  `bench.death_class`.
+
+Lives whose game is saved, not over, are listed as `still saved` and left out
+of the means.
+
+Not yet here: pairing by seed across models, intervals over sessions as well
+as seeds, the cost table and frontier. They need the seed sets and runs from
+more than one model, which come with the later steps.
