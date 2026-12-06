@@ -61,13 +61,27 @@ separate descriptor owned only by the trusted supervisor.
 
 Seeds are implemented this way. The launcher's `--seed N` (a decimal number
 below 2^64) sets `AG_HS_F_SEEDED` and `seed` in the bootstrap handshake
-(version 2, `win/agent/agent_handshake.h`); the worker refuses unknown flags
+(version 3, `win/agent/agent_handshake.h`); the worker refuses unknown flags
 and a seed without the flag. A seeded episode derives every seeding of its
 generators from the seed and plays on a fixed calendar day (`src/rnd.c`,
 `src/calendar.c`). The launcher records the seed in the save's provenance
 record, so a restore stays seeded without being told, and a different
 `--seed` cannot be forced onto it. Neither `hello` nor any player record
 carries the seed.
+
+The evaluation log and the turn cap follow the same path. `--eval-out FILE`
+sets `AG_HS_F_EVAL`: the worker writes one JSON line per life event to
+`eval.jsonl` in its private episode root (`win/agent/agent_eval.c`), and once
+the worker has exited the launcher appends those lines to `FILE` under a lock,
+each stamped with `--life LABEL` when one is given. `--turn-cap N` sets
+`turn_cap`: when the turn counter passes N the engine records the life as it
+stands, shows the player a text window saying the turn limit was reached, and
+ends the episode without a save, a death, bones or a score entry. The cap and
+the label are kept in the save's provenance record like the seed, so a
+restored life keeps both and a caller cannot change them by restoring. The
+player channel carries neither the log nor the cap; the player learns of the
+cap only from that final window. The record kinds are listed at the top of
+`agent_eval.c` and in `doc/nh-sdk/benchmark.md`.
 
 The agent is untrusted. It receives only the projection defined here. It never
 receives engine objects, raw glyph ids, tile or species indices, background-map
