@@ -397,9 +397,22 @@ class Obs:
 
     @property
     def hero(self) -> tuple[int, int] | None:
-        """Where the hero is drawn, or None when the map does not show it."""
+        """Where the hero is, as the player sees it.
+
+        The cell drawn as the hero, or, when no cell is (inside a vapor
+        cloud, whose glyph covers the hero's square), the cursor while the
+        game waits for a command or a direction: the game puts the cursor
+        on the hero then, as a player sees on screen.  None at other
+        requests when the hero is not drawn.
+        """
         at = self.where(Fact.HERO)
-        return at[0] if at else None
+        if at:
+            return at[0]
+        need = self.need
+        if (isinstance(need, KeyNeed) and need.kind in ("command", "direction")
+                and self.cursor is not None):
+            return self.cursor
+        return None
 
     def status_text(self, name: str) -> str | None:
         v = self.status.get(name)

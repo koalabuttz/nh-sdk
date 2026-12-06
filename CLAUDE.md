@@ -114,7 +114,8 @@ print many messages and many actions take no turn.
   `hunger` (`"Hungry"`, `"Weak"` ... or None), `encumbrance`, `strength`
   (text, such as `"18/50"`), `dexterity` ... `charisma`, `alignment`, `title`.
   `game.obs.status_text("hitpoints")` and `game.obs.status` give the raw text.
-- `game.obs.hero`: the `(x, y)` where the hero is drawn.
+- `game.obs.hero`: the `(x, y)` of the hero: where it is drawn, or, inside
+  a vapor cloud that hides it, the cursor at a command or direction prompt.
 - `game.obs.rows()`: the map as 21 strings of 80 characters, `[y][x]`.
 - `game.obs.cell(x, y)`: a `Cell` with `char`, `color`, `style`, `frame`.
 - `game.obs.find("@")`: every `(x, y)` showing a character.

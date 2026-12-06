@@ -28,7 +28,24 @@ def test_parse_obs() -> None:
     assert o.status_text("time") == "7"
     assert o.need == KeyNeed(4, "command")
     assert len(o.rows()) == 21 and len(o.rows()[0]) == 80
-    assert o.hero is None and o.fact(5, 3) == Fact(0)
+    assert o.fact(5, 3) == Fact(0)
+
+
+def test_hero_falls_back_to_the_cursor() -> None:
+    # Inside a vapor cloud the hero's square shows the cloud and no cell
+    # carries the hero fact; the cursor sits on the hero at a command.
+    cloud = dict(OBS, pal=[[0, " ", "none", 0, "none"], [1, "#", "gray", 0, "none"]])
+    assert parse_obs(cloud).hero == (5, 3)
+    direction = dict(cloud, need={"id": 4, "kind": "direction"})
+    assert parse_obs(direction).hero == (5, 3)
+    # at other requests the cursor may be elsewhere (a menu, a target)
+    target = {"id": 4, "kind": "position", "prompt": "Where?",
+              "x0": 1, "y0": 0, "x1": 79, "y1": 20}
+    assert parse_obs(dict(cloud, need=target)).hero is None
+    assert parse_obs(dict(cloud, cur=None)).hero is None
+    # a drawn hero wins over the cursor
+    drawn = dict(OBS, flags=[[5, 3, 1]], cur=[9, 9])
+    assert parse_obs(drawn).hero == (5, 3)
 
 
 def test_parse_facts_and_took_time() -> None:
