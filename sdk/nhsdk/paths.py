@@ -34,12 +34,21 @@ class Layout:
 
     @property
     def state(self) -> Path:
-        """Untracked working state: staged data and episode roots."""
+        """Untracked working state: episode roots, runtime files, caches.
+
+        ``$NHSDK_STATE`` moves it out of the checkout.  A benchmark container
+        uses that to give the bot a folder of its own while the game build
+        stays read-only under a root-owned checkout (``nhsdk.harbor``).
+        """
+        env = os.environ.get("NHSDK_STATE")
+        if env:
+            return Path(env).resolve()
         return self.root / ".nhsdk"
 
     @property
     def data(self) -> Path:
-        return self.state / "data"
+        """The staged game data, built with the checkout."""
+        return self.root / ".nhsdk" / "data"
 
     @property
     def sysconf(self) -> Path:

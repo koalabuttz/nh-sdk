@@ -162,9 +162,9 @@ Lucky arrivals by falling, level teleport or digging were about 3% of
 arrivals and moved held-500 scores by at most 0.002. The 500 was chosen on
 those same lives, so it still needs checking on fresh seeds.
 
-Not yet here: pairing by seed across models, intervals over sessions as well
-as seeds, the cost table and frontier. They need runs from more than one
-model, which come with the later steps.
+Pairing by seed across models, the cost table and the cost/score frontier
+are in `nhsdk harbor report`, which reads Harbor jobs (`harbor.md`). Not yet
+here: intervals over sessions as well as seeds.
 
 ## Seed sets
 

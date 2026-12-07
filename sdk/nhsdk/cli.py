@@ -686,6 +686,9 @@ def main(argv: list[str] | None = None) -> int:
     s = sub.add_parser("stop")
     s.add_argument("bot")
     s.add_argument("--abandon", action="store_true")
+    from . import harbor
+    harbor.add_arguments(sub.add_parser(
+        "harbor", help="NH-Bench as Harbor tasks (doc/nh-sdk/harbor.md)"))
     bn = sub.add_parser("bench", help="benchmark mode and seed sets")
     bsub = bn.add_subparsers(dest="bench_cmd", required=True)
 
@@ -729,6 +732,8 @@ def main(argv: list[str] | None = None) -> int:
     bv.add_argument("private")
     bv.add_argument("--json", action="store_true")
     args = p.parse_args(argv)
+    if args.cmd == "harbor":
+        return harbor.run_command(args)
     lay = layout()
     if args.cmd == "bench":
         return {"seeds": cmd_bench_seeds, "run": cmd_bench_run,
