@@ -9,6 +9,10 @@
     nhsdk stop BOT           save BOT's game (S) and end the session
     nhsdk stop BOT --abandon end the session without saving
     nhsdk bug-report TEXT    report an SDK bug or rough edge (reports/inbox.md)
+    nhsdk score [BOT|FILE]   score lives from evaluation logs
+    nhsdk bench seeds SET    list a seed set (dev, heldout, calibration)
+    nhsdk bench run BOT ...  benchmark mode: play seeds in order, one life each
+    nhsdk bench verify DIR   check a benchmark run's log against its manifest
 """
 
 from __future__ import annotations
@@ -24,6 +28,7 @@ import sys
 import time
 from pathlib import Path
 from types import ModuleType
+from typing import TYPE_CHECKING
 
 from .game import Game, GameOver
 from .paths import Layout, layout
@@ -33,6 +38,9 @@ from .wire import (
     AckNeed, ChunkAssembler, Closed, KeyNeed, Obs, Page, WireError, YnNeed,
     parse_record,
 )
+
+if TYPE_CHECKING:
+    from .seeds import SeedSet
 
 DEFAULT_MAX_IDLE = 500
 
@@ -111,8 +119,24 @@ def _wait_gone(lay: Layout, bot: str) -> None:
         time.sleep(0.1)
 
 
+def _bench_refusal(lay: Layout, bot: str, what: str) -> int | None:
+    """In a benchmark run the runner starts and ends every life."""
+    from .benchrun import describe_marker, marker_file, read_marker
+    m = read_marker(lay, bot)
+    if m is None:
+        return None
+    print("%s is in a benchmark run, which starts and ends every life "
+          "itself, so `nhsdk %s` is refused. %s\n(Not in a run any more? "
+          "Remove %s.)" % (bot, what, describe_marker(m), marker_file(lay, bot)),
+          file=sys.stderr)
+    return 2
+
+
 def cmd_start(lay: Layout, args: argparse.Namespace) -> int:
     bot: str = args.bot
+    refused = _bench_refusal(lay, bot, "start")
+    if refused is not None:
+        return refused
     if _alive(lay, bot):
         print("%s already has a running session" % bot)
         return 0
@@ -233,9 +257,19 @@ def final_messages(lay: Layout, bot: str, count: int = 15) -> list[str]:
     return texts[-count:]
 
 
+def _bench_line(lay: Layout, bot: str) -> str | None:
+    from .benchrun import describe_marker, read_marker
+    m = read_marker(lay, bot)
+    return None if m is None else describe_marker(m)
+
+
 def _no_session(lay: Layout, bot: str) -> int:
-    print("%s has no running session. `nhsdk start %s` restores its save or "
-          "makes a new character." % (bot, bot))
+    bench = _bench_line(lay, bot)
+    if bench is not None:
+        print("%s has no running session.  %s" % (bot, bench))
+    else:
+        print("%s has no running session. `nhsdk start %s` restores its "
+              "save or makes a new character." % (bot, bot))
     last = final_messages(lay, bot)
     if last:
         print("The last episode's final messages:")
@@ -250,6 +284,9 @@ def cmd_state(lay: Layout, args: argparse.Namespace) -> int:
     except ConnectionError:
         return _no_session(lay, args.bot)
     with g:
+        bench = _bench_line(lay, args.bot)
+        if bench is not None:
+            print(bench)
         print(g.screen())
         if g.closed:
             last = final_messages(lay, args.bot)
@@ -372,6 +409,9 @@ def cmd_bug_report(lay: Layout, args: argparse.Namespace) -> int:
 
 def cmd_stop(lay: Layout, args: argparse.Namespace) -> int:
     bot: str = args.bot
+    refused = _bench_refusal(lay, bot, "stop")
+    if refused is not None:
+        return refused
     if not _alive(lay, bot):
         print("%s has no running session" % bot)
         return 0
@@ -512,6 +552,92 @@ def cmd_score(lay: Layout, args: argparse.Namespace) -> int:
     return 0
 
 
+def _seed_set_from(args: argparse.Namespace) -> "SeedSet":
+    from .seeds import read_key, seed_set
+    key = read_key(Path(args.key_file) if args.key_file else None) \
+        if args.set == "heldout" else None
+    return seed_set(args.set, key, args.size)
+
+
+def cmd_bench_seeds(lay: Layout, args: argparse.Namespace) -> int:
+    """List a seed set.  Held-out seeds print only with --show."""
+    try:
+        ss = _seed_set_from(args)
+    except (LookupError, ValueError, OSError) as e:
+        print(e, file=sys.stderr)
+        return 2
+    print("set %s: %d seeds, %d groups of up to 5%s"
+          % (ss.name, len(ss), ss.groups,
+             ", key sha256 %s" % ss.key_fingerprint
+             if ss.key_fingerprint else ""))
+    if ss.name == "heldout" and not args.show:
+        print("(held-out seeds are secret; --show prints them)")
+        return 0
+    groups = [args.group] if args.group is not None else range(ss.groups)
+    for k in groups:
+        try:
+            print("group %d: %s" % (k, " ".join(str(x) for x in ss.group(k))))
+        except ValueError as e:
+            print(e, file=sys.stderr)
+            return 2
+    return 0
+
+
+def cmd_bench_run(lay: Layout, args: argparse.Namespace) -> int:
+    from . import benchrun
+    from .bench import BENCH_TURN_CAP
+    try:
+        if args.seeds_file:
+            spec = benchrun.RunSpec(
+                benchrun.read_seeds_file(Path(args.seeds_file)),
+                name=args.name or "file", group=args.group)
+        else:
+            if args.set is None or args.group is None:
+                print("give --seeds-file, or --set and --group",
+                      file=sys.stderr)
+                return 2
+            ss = _seed_set_from(args)
+            spec = benchrun.RunSpec(ss.group(args.group), name=ss.name,
+                                    group=args.group,
+                                    key_fingerprint=ss.key_fingerprint)
+    except (LookupError, ValueError, OSError) as e:
+        print(e, file=sys.stderr)
+        return 2
+    spec.turn_cap = args.turn_cap or BENCH_TURN_CAP
+    try:
+        return benchrun.run(args.bot, spec, Path(args.private), lay=lay,
+                            socket_mode=int(args.socket_mode, 8),
+                            gap=args.gap)
+    except (FileExistsError, RuntimeError, ValueError) as e:
+        print(e, file=sys.stderr)
+        return 2
+
+
+def cmd_bench_verify(lay: Layout, args: argparse.Namespace) -> int:
+    from . import benchrun
+    from .bench import BENCH_HELD
+    private = Path(args.private)
+    try:
+        v = benchrun.verify(private)
+    except (OSError, ValueError, KeyError) as e:
+        print("cannot read the run in %s: %s" % (private, e), file=sys.stderr)
+        return 2
+    score = benchrun.run_score(v, BENCH_HELD)
+    if args.json:
+        print(json.dumps({"ok": v.ok, "problems": v.problems,
+                          "played": v.played, "unplayed": v.unplayed,
+                          "score": score}, indent=1))
+    else:
+        print("lives played: %d, not reached: %d" % (v.played,
+                                                     len(v.unplayed)))
+        for p in v.problems:
+            print("problem: " + p)
+        print("run score (BALROG per life, held depth %d turns, lives not "
+              "reached count zero): %.4f" % (BENCH_HELD, score))
+        print("verified" if v.ok else "NOT verified")
+    return 0 if v.ok else 1
+
+
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(prog="nhsdk", description=__doc__,
                                 formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -560,8 +686,53 @@ def main(argv: list[str] | None = None) -> int:
     s = sub.add_parser("stop")
     s.add_argument("bot")
     s.add_argument("--abandon", action="store_true")
+    bn = sub.add_parser("bench", help="benchmark mode and seed sets")
+    bsub = bn.add_subparsers(dest="bench_cmd", required=True)
+
+    def set_args(q: argparse.ArgumentParser, required: bool) -> None:
+        q.add_argument("--set", required=required,
+                       choices=("dev", "heldout", "calibration"))
+        q.add_argument("--group", type=int, default=None,
+                       help="the group of five seeds (0-based)")
+        q.add_argument("--key-file", default=None,
+                       help="the held-out key (else $NHBENCH_KEY_FILE or "
+                       "$NHBENCH_KEY)")
+        q.add_argument("--size", type=int, default=None,
+                       help="seeds in the set (default: the standard size)")
+
+    bs = bsub.add_parser("seeds", help="list a seed set")
+    bs.add_argument("set", choices=("dev", "heldout", "calibration"))
+    bs.add_argument("--group", type=int, default=None)
+    bs.add_argument("--key-file", default=None)
+    bs.add_argument("--size", type=int, default=None)
+    bs.add_argument("--show", action="store_true",
+                    help="print held-out seeds (secret)")
+    brn = bsub.add_parser("run", help="play seeds in order as BOT, one life "
+                          "each; the bot attaches with nhsdk state/run")
+    brn.add_argument("bot")
+    set_args(brn, False)
+    brn.add_argument("--seeds-file", default=None,
+                     help="one seed per line, instead of --set/--group")
+    brn.add_argument("--name", default=None,
+                     help="label for a --seeds-file run in its manifest")
+    brn.add_argument("--private", required=True,
+                     help="a new folder for the run's secrets: saves, "
+                     "episodes, the evaluation log and the manifest")
+    brn.add_argument("--turn-cap", type=int, default=None,
+                     help="turns per life (default: the benchmark's 5000)")
+    brn.add_argument("--socket-mode", default="600",
+                     help="octal permission bits of the bot's socket "
+                     "(666 or 660 when the bot runs as another user)")
+    brn.add_argument("--gap", type=float, default=1.0,
+                     help="seconds between one life's end and the next")
+    bv = bsub.add_parser("verify", help="check a run against its manifest")
+    bv.add_argument("private")
+    bv.add_argument("--json", action="store_true")
     args = p.parse_args(argv)
     lay = layout()
+    if args.cmd == "bench":
+        return {"seeds": cmd_bench_seeds, "run": cmd_bench_run,
+                "verify": cmd_bench_verify}[args.bench_cmd](lay, args)
     handler = {"build": cmd_build, "new": cmd_new, "start": cmd_start,
                "state": cmd_state, "check": cmd_check, "run": cmd_run,
                "stop": cmd_stop, "bug-report": cmd_bug_report,

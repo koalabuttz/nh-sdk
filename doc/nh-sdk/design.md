@@ -55,6 +55,7 @@ how the pieces fit. Update it when a decision changes.
 | 2026-12-06 | A door fact on cells: the glyph is a door or doorway, which tiles draw as a door while ASCII shares `|`, `-`, `.` with walls and floor | working direction |
 | 2026-12-06 | NH-Bench scores lives from an evaluation log the engine writes in C inside the window port (`win/agent/agent_eval.c`) and the launcher collects; the agent never sees it. The log holds facts only; every formula is in `sdk/nhsdk/bench.py`. A per-life turn cap is a launcher parameter, carried with the save like the seed. See `doc/nh-sdk/benchmark.md` | working direction |
 | 2026-12-06 | NH-Bench's headline is BALROG progress with held depth: a level counts for depth only once the hero is still alive 500 turns after first reaching it, within the cap, because the dive test showed plain depth rewards stair-diving. Plain BALROG is reported beside it. The 500 is to be checked on fresh seeds | decided (David) |
+| 2026-12-07 | Benchmark mode: a trusted runner (`nhsdk bench run`) starts every life itself, in a fixed seed order, one life per seed, with the fixed Valkyrie and the 5,000-turn cap; the bot only attaches to the socket. Seeds, saves and the evaluation log stay in a private folder, the seed reaches the launcher in a file rather than its command line, and `game.seed` is None. Seed sets follow NetHackers: seed i is derived by HMAC-SHA256 from a key, `public` for the 20-seed development set and a secret for the 30-seed held-out set, played in groups of five. See `doc/nh-sdk/benchmark.md` | working direction (sizes and groups of five proposed in the design, not formally decided) |
 
 ## Architecture
 
@@ -145,8 +146,10 @@ Build: `nhsdk build`, or by hand as in `test/agent/README.md`.
 - `helpers.py`: the helper tier (below).
 - `bench.py`, `progress.py`: the NH-Bench scorer over the evaluation log
   (`nhsdk score`; see `doc/nh-sdk/benchmark.md`).
+- `seeds.py`, `benchrun.py`: NH-Bench seed sets and benchmark mode
+  (`nhsdk bench seeds | run | verify`; see `doc/nh-sdk/benchmark.md`).
 - `cli.py`: `nhsdk build | new | start | state | check | run | stop |
-  bug-report | score`. `run` stops a script after 500 actions in a row that pass no
+  bug-report | score | bench`. `run` stops a script after 500 actions in a row that pass no
   game time (`RunawayLoop`; `--max-idle`), and prints the last messages when
   the episode closes.
 
@@ -211,9 +214,9 @@ refusals.
 
 - Choosing the tutorial at character creation closes the episode. Answer
   "No, just start play" until this is fixed in the window port.
-- Seeds are plain numbers that the agent can see. A benchmark needs a held-out
-  set derived from a secret key, as NetHackers does, and a launcher that does
-  not reveal it.
+- Outside a benchmark run, seeds are plain numbers the agent can see. A
+  benchmark run (`nhsdk bench run`) hides them and derives its held-out set
+  from a secret key; see `doc/nh-sdk/benchmark.md`.
 - No MCP `execute_code` server yet; agents use `nhsdk run` from a shell.
 - No live spectating yet. The session writes a transcript to
   `.nhsdk/bots/BOT/transcript.jsonl`.
