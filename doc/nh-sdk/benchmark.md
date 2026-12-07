@@ -166,6 +166,29 @@ Pairing by seed across models, the cost table and the cost/score frontier
 are in `nhsdk harbor report`, which reads Harbor jobs (`harbor.md`). Not yet
 here: intervals over sessions as well as seeds.
 
+## The reference wiki (on and off)
+
+`wiki/` is a markdown reference on NetHack 5.0 written from the game's
+source (see `wiki/README.md`). David decided (2026-12-06) that the main
+score runs with the reference available and a second number runs the same
+bots without it.
+
+- **On/off switch.** `nhsdk.bench.reference_paths()` lists the folders that
+  make up the reference: `wiki` and `learnings`. The reference-on arm puts
+  them in the agent's workspace; the off arm leaves them out and removes the
+  block of `CLAUDE.md` between `<!-- wiki:start -->` and
+  `<!-- wiki:end -->`. The wiki's generators live in `tools/wiki/`, outside
+  the folder, so removing `wiki/` removes nothing else.
+- **Decided (David, 2026-12-07):** `learnings/` counts as reference and is
+  hidden in the reference-off arm. Bots do not write to it (or to the wiki)
+  until a lesson is checked; they keep notes in their lab log.
+- **Source tree.** `src/`, `include/`, `dat/`, `doc/Guidebook.txt` and
+  `doc/fixes*` hold every fact the wiki does, so the benchmark image should
+  ship neither in either arm.
+- **Freshness.** `python3 tools/wiki/gen_tables.py --check` and
+  `gen_roles.py --check` fail when generated pages differ from the source;
+  `sdk/tests/test_wiki.py` runs them with a link check.
+
 ## Seed sets
 
 `sdk/nhsdk/seeds.py` follows NetHackers' arena (`arena/seeds.py`, Apache

@@ -46,6 +46,21 @@ BENCH_TURN_CAP = 5000
 #: fresh seeds.  ``held=None`` anywhere below means plain BALROG depth.
 BENCH_HELD = 500
 
+#: The reference folder an agent may read in the benchmark's main
+#: ("reference on") arm, relative to the checkout.  The second number comes
+#: from the same bots without any of it (David, 2026-12-06).
+REFERENCE_PATHS = ("wiki", "learnings")
+
+
+def reference_paths() -> tuple[str, ...]:
+    """The folders that make up the reference: present in the main arm,
+    removed (with the guide's ``<!-- wiki:start/end -->`` block) in the
+    reference-off arm.  The game's own source tree (``src/``, ``include/``,
+    ``dat/``, ``doc/``) holds everything the wiki does, so neither arm
+    should ship it."""
+    return REFERENCE_PATHS
+
+
 #: The ladder proposed in the design (all rungs weighted one).  "oracle" is
 #: reaching the Oracle's centre room or paying her; the rest are engine
 #: achievements: rank titles at XL 6 and XL 10, Minetown, Sokoban, its

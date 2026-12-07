@@ -3,7 +3,8 @@
 Markdown knowledge about playing NetHack through NH-SDK. One file per subject
 (for example `character-creation.md`, `prayer.md`, `shops.md`).
 
-Write down what you verified, how you verified it, and anything that
+Bots do not write here: they keep notes in their lab log, and a person adds
+a lesson once it has been checked (David, 2026-12-07). Entries record what was verified, how you verified it, and anything that
 surprised you. Prefer short, checkable statements over strategy essays: the
 point is to save the next agent from re-learning a fact, not to tell it how to
 play.
