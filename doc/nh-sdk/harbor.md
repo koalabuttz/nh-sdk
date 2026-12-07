@@ -28,7 +28,7 @@ also saved as `jobs/<job>/nh-bench-report.md` and `.json`. Useful options:
 | `-k N` | 1 | attempts per task |
 | `-n N` | 4 | trials at once |
 | `--agent-timeout S` | 10800 | wall-clock seconds for one group of five lives |
-| `--network open\|allowlist` | `open` | see Network below |
+| `--network allowlist\|open` | `allowlist` | see Network below |
 | `--image TAG`, `--no-image` | `nh-bench:latest` | the base image; `--no-image` uses it as it is (push it to a registry for cloud environments) |
 | `--prices F` | | price table for agents that report tokens but not cost |
 | `-- ARGS` | | passed to `harbor run` as they are, e.g. `-- -e modal` |
@@ -103,11 +103,8 @@ deliberate, for the reason in step 3.
 
 ### Network
 
-By default the container's network is open, because the agent needs its
-model API and, with Harbor's installed agents, the package hosts it installs
-from. The blind arm's instruction asks the agent not to look NetHack up
-online, which is a request, not a guarantee. `--network allowlist` makes the
-environment an allowlist: the model APIs (`api.anthropic.com`,
+By default (decided by David, 2026-12-07) the container's network is an
+allowlist, so no arm can read NetHack material online. The allowlist holds the model APIs (`api.anthropic.com`,
 `api.openai.com`, `generativelanguage.googleapis.com`, `openrouter.ai`) and
 the install hosts (npm, PyPI, `claude.ai`, Debian, `astral.sh`), plus any
 `--allow-host`. GitHub is left out because it hosts NetHack's source and
@@ -116,6 +113,8 @@ agent is installed, so the list holds for setup too, and an agent that
 installs from elsewhere needs `--allow-host`. The allowlist needs Harbor's
 egress sidecar and a kernel with nftables; it was not exercised here (the
 sandbox this was built in has no nftables), only the open network was.
+`--network open` drops it, for environments that cannot enforce one; the
+blind arm's instruction still asks the agent not to look NetHack up.
 
 ## The report
 
@@ -151,7 +150,7 @@ prints, for each configuration (model, agent, arm):
 script and spends nothing: a baseline and a smoke test.
 
 ```sh
-nhsdk harbor tasks --set calibration --groups 0 --out /tmp/tasks
+nhsdk harbor tasks --set calibration --groups 0 --out /tmp/tasks --network open
 PYTHONPATH=bench/harbor harbor run -p /tmp/tasks \
     -a scripted_agent:ScriptedAgent -m scripted/searcher -o /tmp/jobs
 nhsdk harbor report /tmp/jobs

@@ -131,7 +131,7 @@ def _toml_str(s: str) -> str:
     return json.dumps(s)
 
 
-#: With ``--network allowlist``, the hosts the container may reach: the
+#: With ``--network allowlist`` (the default), the hosts the container may reach: the
 #: model APIs and the places Harbor's installed agents download from.
 #: Everything else (NetHack wikis, spoilers) is shut off, so the blind arm
 #: stays blind and the reference arm has only its folder.  ``--allow-host``
@@ -637,10 +637,11 @@ def add_arguments(p: argparse.ArgumentParser) -> None:
         q.add_argument("--agent-timeout", type=int, default=AGENT_TIMEOUT,
                        help="agent wall-clock seconds per group (default %d)"
                        % AGENT_TIMEOUT)
-        q.add_argument("--network", choices=("open", "allowlist"),
-                       default="open",
-                       help="open (default), or allowlist: only model APIs "
-                       "and agent install hosts, so no NetHack spoilers")
+        q.add_argument("--network", choices=("allowlist", "open"),
+                       default="allowlist",
+                       help="allowlist (default): only model APIs and agent "
+                       "install hosts, so no NetHack spoilers; open: no "
+                       "limit (for environments without egress control)")
         q.add_argument("--allow-host", action="append", default=[],
                        help="another host for the allowlist (repeatable)")
 
