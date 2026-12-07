@@ -257,6 +257,13 @@ at all.
   if state.get("character") != game.character:
       state = {"character": game.character}   # a new character
   ```
+- In a benchmark run (`nhsdk state` says "Benchmark run: life N of M"),
+  the run starts every life for you: the character is already a Valkyrie at
+  the first command prompt, `nhsdk start` and `nhsdk stop` are refused,
+  `game.seed` is None, each life ends at the turn cap (shown in
+  `nhsdk state`), and when a life ends the next one starts by itself. Use
+  `nhsdk state` and `nhsdk run` as usual; `game.character` tells the lives
+  apart. Saving with `S` is allowed and the life carries on.
 - Only one script controls a bot at a time. A new connection (including
   `nhsdk state`) takes over from the previous one.
 - `nhsdk run` stops a script that sends 500 actions in a row without any game

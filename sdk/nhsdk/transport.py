@@ -95,14 +95,19 @@ class LauncherTransport:
                  seed: int | None = None,
                  turn_cap: int | None = None,
                  eval_out: Path | None = None,
-                 life: str | None = None) -> None:
+                 life: str | None = None,
+                 private_root: Path | None = None,
+                 seed_file: Path | None = None) -> None:
         if not lay.is_built():
             raise RuntimeError("no agent build; run `nhsdk build` first")
         if not lay.is_staged():
             raise RuntimeError("no staged game data; run `nhsdk build` first")
-        lay.episodes.mkdir(parents=True, exist_ok=True)
+        # The episode root holds the running game's files, its save and its
+        # evaluation records; a benchmark run keeps it in a private folder.
+        root = lay.episodes if private_root is None else private_root
+        root.mkdir(parents=True, exist_ok=True)
         argv = [str(lay.launcher), "--worker", str(lay.worker),
-                "--private-root", str(lay.episodes), "--data", str(lay.data),
+                "--private-root", str(root), "--data", str(lay.data),
                 "--sysconf", str(lay.sysconf),
                 "--deadline", str(EPISODE_DEADLINE)]
         if save_out is not None:
@@ -110,7 +115,15 @@ class LauncherTransport:
             argv += ["--save-out", str(save_out)]
         if restore_in is not None:
             argv += ["--mode", "restore", "--restore-in", str(restore_in)]
-        if seed is not None:
+        if seed is not None and seed_file is not None:
+            # Any user can read a command line (ps), so a hidden seed goes
+            # to the launcher in a file only this user can read.
+            fd = os.open(seed_file, os.O_WRONLY | os.O_CREAT | os.O_TRUNC,
+                         0o600)
+            with os.fdopen(fd, "w") as f:
+                f.write("%d\n" % check_seed(seed))
+            argv += ["--seed-file", str(seed_file.resolve())]
+        elif seed is not None:
             argv += ["--seed", str(check_seed(seed))]
         if turn_cap is not None:
             argv += ["--turn-cap", str(check_turn_cap(turn_cap))]

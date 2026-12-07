@@ -102,7 +102,8 @@ usage(void)
     fputs("usage: nethack-agent --worker PATH [--data DIR] [--config DIR]\n"
           "       [--sysconf FILE] [--private-root DIR] [--profile NAME]\n"
           "       [--mode new|restore] [--restore-in DIR] [--save-out DIR]\n"
-          "       [--deadline SECONDS] [--seed N] [--turn-cap N]\n"
+          "       [--deadline SECONDS] [--seed N | --seed-file FILE]\n"
+          "       [--turn-cap N]\n"
           "       [--eval-out FILE] [--life LABEL]\n", stderr);
 }
 
@@ -164,6 +165,26 @@ static int r_meta_write(const char *dir, const char *body, size_t len);
 static const char *r_meta_get(const char *body, size_t len, const char *key,
                               char *out, size_t cap);
 static int r_single_artifact(const char *dir, char *name, size_t cap);
+
+static int r_parse_seed(const char *text, unsigned long long *out);
+
+/* A file holding one seed, optionally followed by a newline. */
+static int
+r_read_seed_file(const char *path, unsigned long long *out)
+{
+    char buf[32];
+    size_t n;
+    FILE *f = fopen(path, "r");
+
+    if (!f)
+        return -1;
+    n = fread(buf, 1, sizeof buf - 1, f);
+    (void) fclose(f);
+    buf[n] = '\0';
+    while (n > 0 && (buf[n - 1] == '\n' || buf[n - 1] == '\r'))
+        buf[--n] = '\0';
+    return r_parse_seed(buf, out);
+}
 
 /* A seed is a decimal unsigned 64-bit number with no sign or spaces. */
 static int
@@ -1361,6 +1382,19 @@ main(int argc, char **argv)
         if (strcmp(a, "--seed") == 0 && v) {
             if (r_parse_seed(v, &cfg.seed) != 0) {
                 r_diag("--seed takes a decimal number below 2^64");
+                return 2;
+            }
+            cfg.seeded = 1;
+            ++i;
+            continue;
+        }
+        if (strcmp(a, "--seed-file") == 0 && v) {
+            /* The seed read from a file, so it never shows in this
+             * process's command line, which any user can read
+             * (/proc/PID/cmdline, ps): a benchmark run hides the seed
+             * from a bot that runs as another user. */
+            if (r_read_seed_file(v, &cfg.seed) != 0) {
+                r_diag("--seed-file: cannot read a decimal seed below 2^64");
                 return 2;
             }
             cfg.seeded = 1;

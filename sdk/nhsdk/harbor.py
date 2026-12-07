@@ -94,11 +94,11 @@ def runner_argv() -> list[str]:
 class Group:
     """Seeds played together in one task."""
     set_name: str
-    index: int            # 1-based within the set
+    index: int            # 0-based within the set, as nhsdk.seeds counts
     seeds: tuple[int, ...]
 
     def name(self, arm: str) -> str:
-        return "%s-g%02d-%s" % (self.set_name, self.index, arm)
+        return "%s-g%d-%s" % (self.set_name, self.index, arm)
 
 
 def groups_of(set_name: str, seeds: Sequence[int],
@@ -109,36 +109,22 @@ def groups_of(set_name: str, seeds: Sequence[int],
     if len(seeds) % size:
         raise ValueError("%d seeds do not split into groups of %d"
                          % (len(seeds), size))
-    return [Group(set_name, i // size + 1, tuple(seeds[i:i + size]))
+    return [Group(set_name, i // size, tuple(seeds[i:i + size]))
             for i in range(0, len(seeds), size)]
 
 
 def read_seeds(path: Path) -> list[int]:
     """Seeds from a file: one whole number per line, ``#`` comments."""
-    out: list[int] = []
-    for line in path.read_text().splitlines():
-        line = line.split("#", 1)[0].strip()
-        if line:
-            n = int(line)
-            if not 0 <= n < 2 ** 63:
-                raise ValueError("seed out of range: %d" % n)
-            out.append(n)
-    return out
+    from .benchrun import read_seeds_file
+    return list(read_seeds_file(path))
 
 
 def seed_set(name: str, key_file: Path | None = None) -> list[int]:
-    """A named seed set from ``nhsdk.seeds`` (bench mode), in order."""
-    import importlib
-    try:
-        mod = importlib.import_module("nhsdk.seeds")
-    except ImportError as e:
-        raise RuntimeError("this checkout has no nhsdk.seeds; pass "
-                           "--seeds-file instead") from e
-    key = mod.read_key(key_file) if key_file is not None else None
-    if key is None and name not in ("dev", "calibration"):
-        key = mod.read_key(None)
-    s = mod.seed_set(name, key=key)
-    return [int(x) for x in s.seeds]
+    """A named seed set from ``nhsdk.seeds``, in order.  The held-out set
+    needs its key (``key_file``, else $NHBENCH_KEY_FILE or $NHBENCH_KEY)."""
+    from . import seeds
+    key = seeds.read_key(key_file) if name == "heldout" else None
+    return list(seeds.seed_set(name, key=key).seeds)
 
 
 def _toml_str(s: str) -> str:
@@ -632,7 +618,7 @@ def add_arguments(p: argparse.ArgumentParser) -> None:
         q.add_argument("--key-file", type=Path, default=None,
                        help="secret key for the heldout set")
         q.add_argument("--groups", default=None,
-                       help="which groups, e.g. 1,3 (default: all)")
+                       help="which groups, 0-based, e.g. 0,2 (default: all)")
         q.add_argument("--arms", default=",".join(ARMS),
                        help="ref, blind or both (default: ref,blind)")
         q.add_argument("--image", default=DEFAULT_TAG,

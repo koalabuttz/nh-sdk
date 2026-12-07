@@ -44,11 +44,14 @@ import sys
 import threading
 import time
 from pathlib import Path
-from typing import IO
+from typing import IO, TYPE_CHECKING, Callable
 
 from .paths import Layout, layout
 from .transport import LauncherTransport
 from .wire import JSON
+
+if TYPE_CHECKING:
+    from .game import Game
 
 ALLOWED_FROM_CLIENT = frozenset({"act", "get_page"})
 
@@ -92,28 +95,80 @@ def recorded_character(lay: Layout, bot: str) -> str | None:
         return None
 
 
-def has_save(lay: Layout, bot: str) -> bool:
-    d = runtime_dir(lay, bot) / "save"
+def save_present(d: Path) -> bool:
+    """Whether the folder ``d`` holds a saved game."""
     return d.is_dir() and any(p.name != "META" and not p.name.startswith(".")
                               for p in d.iterdir())
 
 
+def has_save(lay: Layout, bot: str) -> bool:
+    return save_present(runtime_dir(lay, bot) / "save")
+
+
+class _Tap:
+    """The launcher seen through a transport that remembers the handshake
+    and the latest snapshot, so the session can drive the game itself (a
+    benchmark run creates the character) and then hand it to clients."""
+
+    def __init__(self, inner: LauncherTransport) -> None:
+        self.inner = inner
+        self.hello: JSON | None = None
+        self.last_obs: JSON | None = None
+
+    def send(self, obj: JSON) -> None:
+        self.inner.send(obj)
+
+    def recv(self, timeout: float) -> JSON | None:
+        rec = self.inner.recv(timeout)
+        if rec is not None:
+            if rec.get("type") == "hello":
+                self.hello = rec
+            elif rec.get("type") == "obs":
+                self.last_obs = rec
+        return rec
+
+    def close(self) -> None:
+        pass  # the session closes the launcher
+
+
 class Session:
+    """One episode served on the bot's socket.
+
+    ``private`` is a benchmark run's folder for everything the bot must not
+    read: the saved game, the episode root and the evaluation log.  With it
+    the seed is not written where ``game.seed`` reads it, so a script cannot
+    learn it.  ``prelude`` runs on the new game before any client attaches
+    (a benchmark run creates the fixed character with it).  ``socket_mode``
+    is the socket's permission bits: 0o600 lets only this user connect; a
+    run whose game belongs to another user than the bot needs more.
+    ``status`` is told "playing" once clients may attach, and ``on_term``
+    is called on SIGTERM, after the episode is told to end.
+    """
+
     def __init__(self, lay: Layout, bot: str, seed: int | None = None,
-                 turn_cap: int | None = None) -> None:
+                 turn_cap: int | None = None, *,
+                 private: Path | None = None,
+                 prelude: Callable[[Game], None] | None = None,
+                 socket_mode: int = 0o600,
+                 status: Callable[[str], None] | None = None,
+                 on_term: Callable[[], None] | None = None) -> None:
         self.lay = lay
+        self.on_term = on_term
         self.bot = bot
+        self.socket_mode = socket_mode
+        self.prelude = prelude
+        self.status = status
         rt = runtime_dir(lay, bot)
         rt.mkdir(parents=True, exist_ok=True)
-        save = rt / "save"
+        self.save_dir = save = (rt if private is None else private) / "save"
         restore: Path | None = None
-        if has_save(lay, bot):
-            restore = rt / "restoring"
+        if save_present(save):
+            restore = save.parent / "restoring"
             shutil.rmtree(restore, ignore_errors=True)
             save.rename(restore)
             seed = None  # the launcher reads it from the save
             turn_cap = None  # and the cap
-        elif seed is not None:
+        elif seed is not None and private is None:
             seed_file(lay, bot).write_text("%d\n" % seed)
         else:
             seed_file(lay, bot).unlink(missing_ok=True)
@@ -122,10 +177,14 @@ class Session:
         # a restored life keeps the label stored with its save
         life = recorded_character(lay, bot) if restore is None else None
         self.transcript: IO[str] = open(rt / "transcript.jsonl", "a")
-        self.game = LauncherTransport(lay, save_out=save, restore_in=restore,
-                                      transcript=self.transcript, seed=seed,
-                                      turn_cap=turn_cap,
-                                      eval_out=lay.eval_log(bot), life=life)
+        self.game = _Tap(LauncherTransport(
+            lay, save_out=save, restore_in=restore,
+            transcript=self.transcript, seed=seed, turn_cap=turn_cap,
+            eval_out=lay.eval_log(bot) if private is None
+            else private / "eval.jsonl",
+            life=life,
+            private_root=None if private is None else private / "episodes",
+            seed_file=None if private is None else private / "seed"))
         self.lock = threading.Lock()
         self.hello: JSON | None = None
         self.last_obs: JSON | None = None
@@ -160,9 +219,8 @@ class Session:
                     if t == "closed":
                         if self.restore is not None:
                             # Restore never started; keep the save.
-                            shutil.rmtree(runtime_dir(self.lay, self.bot) / "save",
-                                          ignore_errors=True)
-                            self.restore.rename(runtime_dir(self.lay, self.bot) / "save")
+                            shutil.rmtree(self.save_dir, ignore_errors=True)
+                            self.restore.rename(self.save_dir)
                             self.restore = None
                         return
         finally:
@@ -224,6 +282,20 @@ class Session:
                 self._send({"v": 1, "ch": "control", "type": "closed"})
         threading.Thread(target=self.pump_client, args=(conn,), daemon=True).start()
 
+    def _terminate(self, *_: object) -> None:
+        self.done.set()
+        if self.on_term is not None:
+            self.on_term()
+
+    def _run_prelude(self, prelude: Callable[[Game], None]) -> None:
+        from .game import Game  # game imports this module
+        g = Game(self.game)
+        prelude(g)
+        self.hello = self.game.hello
+        self.last_obs = self.game.last_obs
+        if g.closed:
+            self.done.set()
+
     # -- main ------------------------------------------------------------
 
     def serve(self) -> int:
@@ -233,11 +305,23 @@ class Session:
             path.unlink()
         srv = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
         srv.bind(str(path))
-        os.chmod(path, 0o600)
+        os.chmod(path, self.socket_mode)
         srv.listen(4)
         srv.settimeout(0.5)
+        if self.prelude is not None and self.restore is None:
+            try:
+                self._run_prelude(self.prelude)
+            except BaseException:
+                srv.close()
+                path.unlink(missing_ok=True)
+                self.game.inner.close()
+                self.transcript.close()
+                raise
         threading.Thread(target=self.pump_game, daemon=True).start()
-        signal.signal(signal.SIGTERM, lambda *_: self.done.set())
+        if threading.current_thread() is threading.main_thread():
+            signal.signal(signal.SIGTERM, self._terminate)
+        if self.status is not None:
+            self.status("playing")
         pid = pid_file(self.lay, self.bot)
         pid.write_text("%d\n" % os.getpid())
         try:
@@ -254,7 +338,7 @@ class Session:
             if path.exists():
                 path.unlink()
             pid.unlink(missing_ok=True)
-            self.game.close()
+            self.game.inner.close()
             self.transcript.close()
         return 0
 
