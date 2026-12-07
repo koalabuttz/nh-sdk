@@ -560,7 +560,12 @@ def main(argv: list[str] | None = None) -> int:
     s = sub.add_parser("stop")
     s.add_argument("bot")
     s.add_argument("--abandon", action="store_true")
+    from . import harbor
+    harbor.add_arguments(sub.add_parser(
+        "harbor", help="NH-Bench as Harbor tasks (doc/nh-sdk/harbor.md)"))
     args = p.parse_args(argv)
+    if args.cmd == "harbor":
+        return harbor.run_command(args)
     lay = layout()
     handler = {"build": cmd_build, "new": cmd_new, "start": cmd_start,
                "state": cmd_state, "check": cmd_check, "run": cmd_run,
