@@ -131,20 +131,27 @@ def _toml_str(s: str) -> str:
     return json.dumps(s)
 
 
-#: Hosts the agent may reach while it plays: the model APIs.  Everything
-#: else (NetHack wikis, spoilers) is shut off, so the blind arm stays blind
-#: and the reference arm has only its folder.  ``--allow-host`` adds more;
-#: ``--open-network`` drops the allowlist.
+#: With ``--network allowlist``, the hosts the container may reach: the
+#: model APIs and the places Harbor's installed agents download from.
+#: Everything else (NetHack wikis, spoilers) is shut off, so the blind arm
+#: stays blind and the reference arm has only its folder.  ``--allow-host``
+#: adds more.  Harbor's Docker environment cannot narrow the network after
+#: the agent is installed, so the list covers setup too.
 MODEL_API_HOSTS = ("api.anthropic.com", "api.openai.com",
                    "generativelanguage.googleapis.com", "openrouter.ai")
+#: GitHub is left out on purpose: it hosts NetHack's source and spoilers.
+INSTALL_HOSTS = ("registry.npmjs.org", "nodejs.org", "pypi.org",
+                 "files.pythonhosted.org", "downloads.claude.ai", "claude.ai",
+                 "deb.debian.org", "astral.sh")
 
 
 def task_toml(group: Group, arm: str, *, base_image: str,
               agent_timeout: int, version: str,
-              allow_hosts: Sequence[str] | None = MODEL_API_HOSTS) -> str:
+              allow_hosts: Sequence[str] | None = None) -> str:
     """The task's ``task.toml`` (Harbor task schema 1.3).
 
-    ``allow_hosts`` None leaves the agent's network open.
+    ``allow_hosts`` None leaves the network open; a list makes it the
+    container's allowlist.
     """
     network = ""
     if allow_hosts is not None:
@@ -174,7 +181,7 @@ base_image = {base_image}
 # The agent runs as an unprivileged user; root hosts the game.
 user = "{player}"
 timeout_sec = {timeout}.0
-{network}
+
 [verifier]
 # Shared: the verifier reads the evaluation log the game wrote in this
 # container, in a folder the agent cannot read or write.
@@ -188,7 +195,7 @@ workdir = "{workspace}"
 cpus = 2
 memory_mb = 4096
 storage_mb = 10240
-
+{network}
 [environment.healthcheck]
 # Runs as root before the agent: starts the game host for this group.
 command = "nhsdk harbor up"
@@ -323,7 +330,7 @@ def write_task(out: Path, group: Group, arm: str, *, base_image: str,
                reference: Sequence[Path] = (), guide: Path | None = None,
                guidebook: Path | None = None, agent_timeout: int = AGENT_TIMEOUT,
                version: str = "",
-               allow_hosts: Sequence[str] | None = MODEL_API_HOSTS) -> Path:
+               allow_hosts: Sequence[str] | None = None) -> Path:
     """Write one task folder under ``out`` and return it."""
     if arm not in ARMS:
         raise ValueError("arm is one of %s" % ", ".join(ARMS))
@@ -367,7 +374,7 @@ def write_tasks(out: Path, groups: Sequence[Group], *, base_image: str,
                 arms: Sequence[str] = ARMS, reference: Sequence[Path] = (),
                 guide: Path | None = None, guidebook: Path | None = None,
                 agent_timeout: int = AGENT_TIMEOUT, version: str = "",
-                allow_hosts: Sequence[str] | None = MODEL_API_HOSTS
+                allow_hosts: Sequence[str] | None = None
                 ) -> list[Path]:
     """Write every (group, arm) task under ``out``."""
     out.mkdir(parents=True, exist_ok=True)
@@ -458,18 +465,20 @@ def _chown_player(path: Path) -> None:
             pass
 
 
-def stop_runner(timeout: float = 30.0) -> None:
-    """End the game host: the life in play ends where it stands."""
+def stop_runner(timeout: float = 60.0) -> None:
+    """End the game host: the life in play ends where it stands.
+
+    Only the runner gets SIGTERM: it ends the life through the launcher,
+    which writes that life's evaluation records on the way out.  Signalling
+    the whole process group would kill the launcher first and lose them.
+    """
     pid = runner_pid()
     if pid is None or not _pid_alive(pid):
         return
     try:
-        os.killpg(pid, signal.SIGTERM)
-    except (ProcessLookupError, PermissionError):
-        try:
-            os.kill(pid, signal.SIGTERM)
-        except ProcessLookupError:
-            return
+        os.kill(pid, signal.SIGTERM)
+    except ProcessLookupError:
+        return
     deadline = time.monotonic() + timeout
     while time.monotonic() < deadline and _pid_alive(pid):
         time.sleep(0.2)
@@ -628,10 +637,12 @@ def add_arguments(p: argparse.ArgumentParser) -> None:
         q.add_argument("--agent-timeout", type=int, default=AGENT_TIMEOUT,
                        help="agent wall-clock seconds per group (default %d)"
                        % AGENT_TIMEOUT)
+        q.add_argument("--network", choices=("open", "allowlist"),
+                       default="open",
+                       help="open (default), or allowlist: only model APIs "
+                       "and agent install hosts, so no NetHack spoilers")
         q.add_argument("--allow-host", action="append", default=[],
-                       help="another host the agent may reach (repeatable)")
-        q.add_argument("--open-network", action="store_true",
-                       help="no network allowlist for the agent")
+                       help="another host for the allowlist (repeatable)")
 
     im = sub.add_parser("image", help="build the base image from HEAD")
     im.add_argument("--tag", default=DEFAULT_TAG)
@@ -687,8 +698,8 @@ def _groups(args: argparse.Namespace) -> list[Group]:
 def _write(args: argparse.Namespace, out: Path) -> list[Path]:
     from .paths import repo_root
     root = repo_root()
-    hosts: list[str] | None = None if args.open_network else \
-        [*MODEL_API_HOSTS, *args.allow_host]
+    hosts: list[str] | None = None if args.network == "open" else \
+        [*MODEL_API_HOSTS, *INSTALL_HOSTS, *args.allow_host]
     arms = [a.strip() for a in args.arms.split(",") if a.strip()]
     return write_tasks(out, _groups(args), base_image=args.image, arms=arms,
                        reference=reference_dirs(root),

@@ -274,8 +274,8 @@ def report(trials: Sequence[Trial]) -> dict[str, Any]:
             "cost_usd": _sum(t.cost_usd for t in ts),
             "cost_per_life": c.cost_per_life(),
             "cost_sources": sorted({t.cost_source for t in ts}),
-            "input_tokens_per_life": tok_in / all_lives if tok_in and all_lives else None,
-            "output_tokens_per_life": tok_out / all_lives if tok_out and all_lives else None,
+            "input_tokens_per_life": tok_in / all_lives if tok_in is not None and all_lives else None,
+            "output_tokens_per_life": tok_out / all_lives if tok_out is not None and all_lives else None,
             "agent_hours": (_sum(t.agent_seconds for t in ts) or 0) / 3600,
         })
     fronts: dict[str, list[str]] = {}
