@@ -7,7 +7,7 @@ source file and function a fact comes from, so a claim can be checked.
 
 How to use it: `grep -ri "floating eye" wiki/` finds a topic; read only the
 pages you need. It is read-only. What you learn in play goes in your lab log
-or `learnings/` (verified in play, dated), which is kept separate.
+(`learnings/` is also read-only to bots; people add checked lessons).
 
 ## Pages
 

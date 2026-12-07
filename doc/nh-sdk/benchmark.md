@@ -176,9 +176,9 @@ bots without it.
   block of `CLAUDE.md` between `<!-- wiki:start -->` and
   `<!-- wiki:end -->`. The wiki's generators live in `tools/wiki/`, outside
   the folder, so removing `wiki/` removes nothing else.
-- **Open for David:** whether `learnings/` belongs to the reference (it is
-  listed now) and whether bots may write back to it. The wiki itself is
-  read-only to bots.
+- **Decided (David, 2026-12-07):** `learnings/` counts as reference and is
+  hidden in the reference-off arm. Bots do not write to it (or to the wiki)
+  until a lesson is checked; they keep notes in their lab log.
 - **Source tree.** `src/`, `include/`, `dat/`, `doc/Guidebook.txt` and
   `doc/fixes*` hold every fact the wiki does, so the benchmark image should
   ship neither in either arm.
