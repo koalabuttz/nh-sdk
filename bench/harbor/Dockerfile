@@ -13,18 +13,20 @@
 ARG BASE=python:3.13-slim
 
 FROM ${BASE} AS build
-RUN apt-get update \
+# A C compiler and make (skipped when the base image has them).
+RUN (command -v cc && command -v make) >/dev/null || { apt-get update \
  && apt-get install -y --no-install-recommends gcc make libc6-dev \
- && rm -rf /var/lib/apt/lists/*
+ && rm -rf /var/lib/apt/lists/*; }
 COPY . /opt/nh-sdk
 WORKDIR /opt/nh-sdk
 RUN pip install --no-cache-dir -e sdk \
  && NHSDK_ROOT=/opt/nh-sdk nhsdk build
 
 FROM ${BASE}
-RUN apt-get update \
+# pkill, for the verifier to stop what the agent left running.
+RUN command -v pkill >/dev/null || { apt-get update \
  && apt-get install -y --no-install-recommends procps \
- && rm -rf /var/lib/apt/lists/*
+ && rm -rf /var/lib/apt/lists/*; }
 # Only what playing needs. repo_root() looks for win/agent and sys/unix.
 COPY --from=build /opt/nh-sdk/sdk /opt/nh-sdk/sdk
 COPY --from=build /opt/nh-sdk/src/nethack /opt/nh-sdk/src/nethack-agent /opt/nh-sdk/src/
