@@ -192,6 +192,10 @@ bots without it.
 as seeds, the cost table and frontier. They need runs from more than one
 model, which come with the later steps.
 
+Pairing by seed across models, the cost table and the cost/score frontier
+are in `nhsdk harbor report`, which reads Harbor jobs (`harbor.md`). Not yet
+here: intervals over sessions as well as seeds.
+
 ## Seed sets
 
 `sdk/nhsdk/seeds.py` follows NetHackers' arena (`arena/seeds.py`, Apache
