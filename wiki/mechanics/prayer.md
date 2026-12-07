@@ -120,4 +120,4 @@ you."
 Praying on an altar of your own alignment also blesses water potions
 there; on a cross-aligned altar it curses them and the prayer counts as
 too soon. Sacrifice and altar identification are in
-[altars-fountains-sinks.md](altars-fountains-sinks.md).
+[altars-and-fountains.md](altars-and-fountains.md).

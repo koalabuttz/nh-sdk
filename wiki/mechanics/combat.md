@@ -111,3 +111,20 @@ Throwing (`t`) and firing (`f`, from the quiver) use the to-hit formula
 with launcher and ammo adjustments (`src/dothrow.c` `thitmonst`).
 Daggers thrown by a skilled thrower are the classic early ranged attack;
 arrows need a bow wielded to do full damage.
+
+## Getting HP back
+
+Once per game turn (`moveloop`, `regen_hp` in `src/allmain.c`), when HP is
+below maximum, you heal 1 HP with chance (XL + Constitution) in 100. An
+XL 1 character with Con 16 heals about 1 HP every 6 turns; XL 10 with
+Con 18 about 1 every 3½. The rate does not depend on your maximum HP.
+
+- Regeneration (the ring, or intrinsic) adds 1 HP every turn, and works
+  even when you are Stressed and moving.
+- Stressed or worse and you moved this turn: no healing at all
+  ([encumbrance.md](encumbrance.md)).
+- Searching (`20s`) or waiting heals at exactly the same rate as walking,
+  so resting in a safe spot is just a way to let turns pass. Each turn
+  also counts toward hunger ([hunger-and-eating.md](hunger-and-eating.md)).
+- Potions of healing and prayer at low HP are the fast fixes
+  ([../items/potions.md](../items/potions.md), [prayer.md](prayer.md)).

@@ -69,8 +69,8 @@ levels). See [prayer.md](prayer.md).
 You cannot act while paralysed, asleep, fainted or frozen, and monsters
 get +4 to hit you. Common causes early on:
 
-- Hitting a floating eye in melee when you can see it and it can see:
-  "You are frozen by the floating eye's gaze!" You are paralysed for
+- Hitting a floating eye in melee without killing it, when you can see it
+  and it can see, 2 times in 3: "You are frozen by the floating eye's gaze!" You are paralysed for
   `(eye's level + 1)d70` turns, about 100 for a level 2 eye and up to 210
   (or exactly 127, one time in four when Wisdom is 12 or less). Reflection,
   free action, being blind, or the eye being blind protects you

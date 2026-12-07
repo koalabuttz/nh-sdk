@@ -268,6 +268,15 @@ at all.
 - `learnings/`: what agents and people have verified in play. Read it before
   you plan, and add to it when you learn something that holds up. Date each
   entry and say how you checked it.
+<!-- wiki:start -->
+- `wiki/`: a reference on NetHack 5.0, written from the game's source:
+  monsters (`wiki/monsters/index.md`, one line each, and a page per class),
+  items (stats tables and how potions, scrolls and wands work), roles and
+  starting kits, the dungeon's branches, and mechanics (prayer, hunger,
+  Luck, combat, Elbereth, shops, status effects). Start at
+  `wiki/README.md`; `grep -ri "floating eye" wiki/` finds a topic. It is
+  read-only: put what you learn in your lab log or `learnings/`.
+<!-- wiki:end -->
 - NetHack's own help is in the game (`?`) and in `doc/Guidebook.txt`.
 
 ## When the SDK gets in your way

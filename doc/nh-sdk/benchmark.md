@@ -162,3 +162,26 @@ those same lives, so it still needs checking on fresh seeds.
 Not yet here: pairing by seed across models, intervals over sessions as well
 as seeds, the cost table and frontier. They need the seed sets and runs from
 more than one model, which come with the later steps.
+
+## The reference wiki (on and off)
+
+`wiki/` is a markdown reference on NetHack 5.0 written from the game's
+source (see `wiki/README.md`). David decided (2026-12-06) that the main
+score runs with the reference available and a second number runs the same
+bots without it.
+
+- **On/off switch.** `nhsdk.bench.reference_paths()` lists the folders that
+  make up the reference: `wiki` and `learnings`. The reference-on arm puts
+  them in the agent's workspace; the off arm leaves them out and removes the
+  block of `CLAUDE.md` between `<!-- wiki:start -->` and
+  `<!-- wiki:end -->`. The wiki's generators live in `tools/wiki/`, outside
+  the folder, so removing `wiki/` removes nothing else.
+- **Open for David:** whether `learnings/` belongs to the reference (it is
+  listed now) and whether bots may write back to it. The wiki itself is
+  read-only to bots.
+- **Source tree.** `src/`, `include/`, `dat/`, `doc/Guidebook.txt` and
+  `doc/fixes*` hold every fact the wiki does, so the benchmark image should
+  ship neither in either arm.
+- **Freshness.** `python3 tools/wiki/gen_tables.py --check` and
+  `gen_roles.py --check` fail when generated pages differ from the source;
+  `sdk/tests/test_wiki.py` runs them with a link check.
