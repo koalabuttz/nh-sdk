@@ -10,7 +10,13 @@ from __future__ import annotations
 import enum
 import json
 from dataclasses import dataclass, field
-from typing import Any, Final, Literal, Mapping, Sequence, TypeAlias, Union, cast
+from typing import (
+    TYPE_CHECKING, Any, Final, Iterable, Iterator, Literal, Mapping, Sequence,
+    TypeAlias, Union, cast, overload,
+)
+
+if TYPE_CHECKING:
+    from .shop import ShopInfo
 
 MAP_W: Final = 80
 MAP_H: Final = 21
@@ -78,6 +84,59 @@ class StatusValue:
     text: str
     color: Color
     style: int
+
+
+class Conditions:
+    """The status conditions shown ("Blind", "Stun", "Conf", ...).
+
+    Behaves like a tuple of :class:`StatusValue` (index, iterate, ``len``,
+    compare equal to a tuple), but ``in`` also takes the condition's name,
+    compared without regard to case, so ``"Blind" in obs.conditions`` works
+    and type-checks.  ``names`` lists the texts.
+    """
+
+    __slots__ = ("_items",)
+
+    def __init__(self, items: Iterable[StatusValue] = ()) -> None:
+        self._items: tuple[StatusValue, ...] = tuple(items)
+
+    @property
+    def names(self) -> tuple[str, ...]:
+        return tuple(c.text for c in self._items)
+
+    def has(self, name: str) -> bool:
+        """Whether a condition named ``name`` is shown (case-insensitive)."""
+        want = name.strip().lower()
+        return any(c.text.strip().lower() == want for c in self._items)
+
+    def __contains__(self, item: object) -> bool:
+        if isinstance(item, str):
+            return self.has(item)
+        return item in self._items
+
+    def __iter__(self) -> Iterator[StatusValue]:
+        return iter(self._items)
+
+    def __len__(self) -> int:
+        return len(self._items)
+
+    @overload
+    def __getitem__(self, i: int) -> StatusValue: ...
+    @overload
+    def __getitem__(self, i: slice) -> tuple[StatusValue, ...]: ...
+    def __getitem__(self, i: int | slice) -> StatusValue | tuple[StatusValue, ...]:
+        return self._items[i]
+
+    def __eq__(self, other: object) -> bool:
+        if isinstance(other, Conditions):
+            return self._items == other._items
+        return self._items == other
+
+    def __hash__(self) -> int:
+        return hash(self._items)
+
+    def __repr__(self) -> str:
+        return "Conditions(%r)" % (self._items,)
 
 
 @dataclass(frozen=True, slots=True)
@@ -370,12 +429,19 @@ class Obs:
     under: Mapping[tuple[int, int], Cell]
     cursor: tuple[int, int] | None
     status: Mapping[str, StatusValue]
-    conditions: tuple[StatusValue, ...]
+    conditions: Conditions
     messages: tuple[Message, ...]
     history: tuple[Message, ...]
     windows: tuple[Window, ...]
     need: Need | None
     raw: JSON = field(repr=False, compare=False)
+    #: The shop the hero entered and has not left, as the entry message and
+    #: ``Iu`` show it (see ``nhsdk.shop``).  Set by ``Game``, never by the wire.
+    shop: ShopInfo | None = None
+
+    def has_condition(self, name: str) -> bool:
+        """Whether the status line shows the condition ``name`` ("Blind")."""
+        return self.conditions.has(name)
 
     def cell(self, x: int, y: int) -> Cell:
         """The cell at ``(x, y)``: ``x`` in 0..79, ``y`` in 0..20.
@@ -576,7 +642,7 @@ def parse_obs(rec: JSON) -> Obs:
         under=under,
         cursor=(int(cur[0]), int(cur[1])) if cur else None,
         status={k: _status(v) for k, v in rec["s"].items() if v is not None},
-        conditions=tuple(_status(c) for c in rec["cond"]),
+        conditions=Conditions(_status(c) for c in rec["cond"]),
         messages=tuple(_msg(m) for m in rec["msg"]),
         history=tuple(_msg(m) for m in rec["hist"]),
         windows=tuple(

@@ -35,8 +35,8 @@ from .paths import Layout, layout
 from .record import RunawayLoop, ending_lines
 from .session import has_save, pid_file, recorded_seed, runtime_dir
 from .wire import (
-    AckNeed, ChunkAssembler, Closed, KeyNeed, Obs, Page, WireError, YnNeed,
-    parse_record,
+    AckNeed, ChunkAssembler, Closed, KeyNeed, Obs, Page, Stats, WireError,
+    YnNeed, parse_record,
 )
 
 if TYPE_CHECKING:
@@ -140,6 +140,10 @@ def cmd_start(lay: Layout, args: argparse.Namespace) -> int:
     if _alive(lay, bot):
         print("%s already has a running session" % bot)
         return 0
+    if lost_session(lay, bot):
+        print((LOST_SESSION % (bot, bot, bot)).split(" `nhsdk start")[0]
+              + " Starting a new character.")
+        pid_file(lay, bot).unlink(missing_ok=True)
     rt = runtime_dir(lay, bot)
     rt.mkdir(parents=True, exist_ok=True)
     restoring = has_save(lay, bot)
@@ -263,7 +267,29 @@ def _bench_line(lay: Layout, bot: str) -> str | None:
     return None if m is None else describe_marker(m)
 
 
+def lost_session(lay: Layout, bot: str) -> bool:
+    """The bot's session process died without ending the episode or saving.
+
+    A session removes its process-id file when it ends.  One left behind
+    with no live process means the session was killed (a usage limit that
+    stops the agent, a crash, a reboot): the game was not saved, and the
+    character is gone.
+    """
+    if not pid_file(lay, bot).is_file() or has_save(lay, bot):
+        return False
+    return not session_pids(lay, bot)
+
+
+LOST_SESSION = ("%s: the session died without saving (its process is gone, "
+                "which a usage limit, a crash or a reboot does); the character "
+                "is lost. `nhsdk start %s` makes a new one. Save with `nhsdk "
+                "stop %s` before you stop playing.")
+
+
 def _no_session(lay: Layout, bot: str) -> int:
+    if lost_session(lay, bot):
+        print(LOST_SESSION % (bot, bot, bot))
+        return 1
     bench = _bench_line(lay, bot)
     if bench is not None:
         print("%s has no running session.  %s" % (bot, bench))
@@ -359,16 +385,30 @@ def cmd_run(lay: Layout, args: argparse.Namespace) -> int:
     except ConnectionError:
         return _no_session(lay, args.bot)
     status = 0
+    started = time.time()
+    first = g.obs.stats
+    error: str | None = None
     with g:
         try:
             entry(g)
         except GameOver as e:
+            error = "GameOver: %s" % e
             print("game over: %s" % e)
         except RunawayLoop as e:
+            error = "RunawayLoop"
             print("run stopped: %s" % e)
             print("(raise the bound with --max-idle N, or 0 for none)")
             status = 3
+        except BaseException as e:
+            error = "%s: %s" % (type(e).__name__, e)
+            raise
         finally:
+            if g.dying:
+                # the hero died: answer the end-of-game questions so the
+                # tombstone is read and the next `nhsdk start` is a new life
+                g.finish()
+                print("The hero died. %s" % (" / ".join(g.ending) or "(no ending text)"))
+            _log_run(lay, args.bot, script, g, first, started, status, error)
             print("--- after the script ---")
             if g.closed:
                 print("The episode has closed. Its last messages:")
@@ -377,6 +417,61 @@ def cmd_run(lay: Layout, args: argparse.Namespace) -> int:
             else:
                 print(g.screen())
     return status
+
+
+def runs_log(lay: Layout, bot: str) -> Path:
+    return runtime_dir(lay, bot) / "runs.jsonl"
+
+
+def _log_run(lay: Layout, bot: str, script: Path, g: Game, first: Stats,
+             started: float, status: int, error: str | None) -> None:
+    """Append one line about this run to ``runs.jsonl`` (``nhsdk runs BOT``).
+
+    Counts every ``nhsdk run`` exactly, so a report says how many runs a bot
+    made instead of estimating.  Holds nothing a player cannot see (no seed).
+    """
+    after = g.obs.stats if g._obs is not None else first
+    rec = {
+        "at": datetime.datetime.now(datetime.timezone.utc).isoformat(
+            timespec="seconds"),
+        "script": script.name, "status": status, "error": error,
+        "seconds": round(time.time() - started, 1), "actions": g.actions,
+        "turn_before": first.time, "turn_after": after.time,
+        "depth": after.depth, "hp": after.hp, "closed": g.closed,
+        "character": g.character,
+    }
+    try:
+        with open(runs_log(lay, bot), "a", encoding="utf-8") as f:
+            f.write(json.dumps(rec) + "\n")
+    except OSError:
+        pass
+
+
+def cmd_runs(lay: Layout, args: argparse.Namespace) -> int:
+    """Count and list the bot's ``nhsdk run`` calls from its run log."""
+    path = runs_log(lay, args.bot)
+    if not path.is_file():
+        print("%s has no recorded runs" % args.bot)
+        return 0
+    recs: list[dict[str, object]] = []
+    for line in path.read_text(encoding="utf-8").splitlines():
+        try:
+            rec = json.loads(line)
+        except ValueError:
+            continue
+        if isinstance(rec, dict):
+            recs.append(rec)
+    chars = {str(r.get("character")) for r in recs}
+    print("%s: %d runs, %d actions, %d characters, %d scripts raised or "
+          "stopped" % (args.bot, len(recs),
+                       sum(int(str(r.get("actions") or 0)) for r in recs),
+                       len(chars), sum(1 for r in recs if r.get("error"))))
+    for r in recs[-args.last:]:
+        print("  %s  %-18s T:%s->%s  Dlvl:%s  %s actions  %ss%s" % (
+            r["at"], r["script"], r["turn_before"], r["turn_after"], r["depth"],
+            r["actions"], r["seconds"],
+            "  [%s]" % r["error"] if r.get("error") else ""))
+    return 0
 
 
 def _git_commit(root: Path) -> str:
@@ -516,15 +611,16 @@ def cmd_score(lay: Layout, args: argparse.Namespace) -> int:
             out[k] = {"mean": m.mean, "low": m.low, "high": m.high, "n": m.n}
         print(json.dumps(out, indent=1))
         return 0
-    print("%-28s %-8s %6s %5s %4s %3s %7s %7s  %s"
-          % ("life", "status", "turns", "dlvl", "held", "xl", "score",
+    print("%-28s %-6s %-8s %6s %5s %4s %3s %7s %7s  %s"
+          % ("life", "seed", "status", "turns", "dlvl", "held", "xl", "score",
              "plain", "rungs / end"))
     for r in summary["rows"]:
         end = r["killer"] or r["how"] or ""
         if r["helpless"]:
             end += ", while " + r["helpless"]
-        print("%-28s %-8s %6d %5d %4d %3d %7.4f %7.4f  %s%s"
-              % (r["life"][-28:], r["status"], r["turns"], r["max_depth"],
+        print("%-28s %-6s %-8s %6d %5d %4d %3d %7.4f %7.4f  %s%s"
+              % (r["life"][-28:],
+                 "-" if r.get("seed") is None else r["seed"], r["status"], r["turns"], r["max_depth"],
                  r["held_depth"], r["max_xl"], r["balrog"],
                  r["balrog_plain"], ",".join(r["rungs"]) or "-",
                  "  (" + end + ")" if end else ""))
@@ -646,6 +742,9 @@ def main(argv: list[str] | None = None) -> int:
     b.add_argument("--force", action="store_true")
     for name in ("new", "state"):
         sub.add_parser(name).add_argument("bot")
+    rn = sub.add_parser("runs", help="count and list a bot's recorded runs")
+    rn.add_argument("bot")
+    rn.add_argument("--last", type=int, default=10, help="how many to list")
     st = sub.add_parser("start")
     st.add_argument("bot")
     st.add_argument("--seed", type=int, default=None,
@@ -741,7 +840,7 @@ def main(argv: list[str] | None = None) -> int:
     handler = {"build": cmd_build, "new": cmd_new, "start": cmd_start,
                "state": cmd_state, "check": cmd_check, "run": cmd_run,
                "stop": cmd_stop, "bug-report": cmd_bug_report,
-               "score": cmd_score}[args.cmd]
+               "score": cmd_score, "runs": cmd_runs}[args.cmd]
     return handler(lay, args)
 
 

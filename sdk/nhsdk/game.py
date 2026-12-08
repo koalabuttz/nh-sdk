@@ -8,7 +8,9 @@ the player again, so a script always acts on a fresh, complete snapshot.
 
 from __future__ import annotations
 
+import dataclasses
 import functools
+import re
 from pathlib import Path
 from types import TracebackType
 from typing import IO, Callable, Concatenate, Iterable, ParamSpec, Sequence, TypeVar
@@ -19,6 +21,7 @@ from .record import (
     ending_lines,
 )
 from .session import new_character_id, recorded_character, recorded_seed
+from .shop import ShopTracker, read_unpaid
 from .transport import LauncherTransport, SocketTransport, Transport
 from .wire import (
     JSON, AckNeed, Closed, Hello, Invalid, KeyNeed, LineNeed, MenuNeed,
@@ -32,9 +35,16 @@ R = TypeVar("R")
 ESC = 27
 DEFAULT_TIMEOUT = 60.0
 
+# The questions the game asks once the hero has died (or quit): "Do you want
+# your possessions identified?", "Do you want to see your attributes?", ...
+_END_QUESTION = re.compile(r"^Do you want (your possessions identified|to see )")
+
 
 class GameOver(Exception):
-    """The episode has closed (death, quit, save, or the session ended)."""
+    """The episode is over: it has closed (death, quit, save, the session
+    ended), or the hero has died and the game is asking the end-of-game
+    questions.  In that second case ``finish(game)`` answers them and
+    returns the ending."""
 
 
 class InvalidAction(Exception):
@@ -251,7 +261,6 @@ class Game:
         self._closed = False
         self._pages: dict[tuple[int, str], list[Row]] = {}
         self.log = MessageLog()
-        self.last: Outcome | None = None
         self._seen_e = 0
         self._time_yes = 0
         self._time_no = 0
@@ -263,8 +272,17 @@ class Game:
         self._closing: list[str] = []   # text windows since the command prompt
         self._cmd_cursor = 0            # log cursor at the last command prompt
         self._looking = False           # a free look (; or :) is under way
+        self._prompt_es: set[int] = set()   # messages that were only prompts
+        self._shop = ShopTracker()
+        self._probing = False           # a shop bill read is under way
+        self._bill_stale = False
+        self._dying = False             # the end-of-game questions are open
+        self._finishing = False
         self.ending: tuple[str, ...] = ()
         self._wait()
+        #: What the most recent action call did (an empty outcome before the
+        #: first one).  Never None: ``game.last.took_time is False`` is safe.
+        self.last: Outcome = self.since(self.mark())
 
     # ------------------------------------------------------------ opening
 
@@ -326,6 +344,59 @@ class Game:
         if self._obs is None:
             raise GameOver("the game closed before showing anything")
         return self._obs
+
+    @property
+    def hero(self) -> tuple[int, int]:
+        """Where the hero is drawn, as ``(x, y)``, never None.
+
+        ``obs.hero`` is Optional because the hero is not drawn while, for
+        example, a menu covers the map or the hero is engulfed.  This raises
+        ``LookupError`` then, which keeps ``mypy --strict`` scripts free of
+        ``assert hero is not None``.
+        """
+        h = self.obs.hero
+        if h is None:
+            raise LookupError("the hero is not drawn at this request")
+        return h
+
+    def _stat(self, name: str, value: int | None) -> int:
+        if value is None:
+            raise LookupError("the status lines do not show %s" % name)
+        return value
+
+    @property
+    def hp(self) -> int:
+        """Hit points as shown (``LookupError`` if the status does not show them)."""
+        return self._stat("hit points", self.obs.stats.hp)
+
+    @property
+    def hp_max(self) -> int:
+        return self._stat("maximum hit points", self.obs.stats.hp_max)
+
+    @property
+    def turn(self) -> int:
+        """The turn counter (``T:``) as shown."""
+        return self._stat("the turn counter", self.obs.stats.time)
+
+    @property
+    def depth(self) -> int:
+        """The dungeon level number (``Dlvl:``) as shown."""
+        return self._stat("a dungeon level number", self.obs.stats.depth)
+
+    @property
+    def actions(self) -> int:
+        """How many actions this connection has sent to the game."""
+        return self._actions
+
+    @property
+    def dying(self) -> bool:
+        """The hero has died: the game asks the end-of-game questions.
+
+        Every action but ``finish(game)`` raises :class:`GameOver` from here
+        on, so a script cannot send keys to "Do you want your possessions
+        identified?" by mistake.
+        """
+        return self._dying and not self._closed
 
     @property
     def need(self) -> Need | None:
@@ -473,7 +544,7 @@ class Game:
             while True:
                 rec = self._recv()
                 if isinstance(rec, Invalid):
-                    raise InvalidAction(rec.code, action)
+                    raise self._refused(rec.code, action)
                 if isinstance(rec, Obs):
                     self._wait(first=rec)
                     return self.obs
@@ -529,7 +600,7 @@ class Game:
         """Answer a line or extended-command prompt."""
         need = self._require()
         if not isinstance(need, LineNeed):
-            raise InvalidAction("kind", {"text": text})
+            raise self._refused("kind", {"text": text})
         return self.act({"text": text})
 
     @_recorded
@@ -550,7 +621,7 @@ class Game:
                 raise ValueError("a count is at least 1: %r" % n)
             k = chr(key_byte(key))
             return self.keys(str(n) + k)
-        raise InvalidAction("kind", {"count": n})
+        raise self._refused("kind", {"count": n})
 
     @_recorded
     def select(self, rows: Iterable[MenuRow | int | str] | str,
@@ -560,7 +631,10 @@ class Game:
         Name each row by the row itself, its row id, its item letter
         (``"a"``), or its text (``"Valkyrie"``, ``"no, just start play"``); a
         single string names one row.  At an item prompt such as "What do you
-        want to eat? [de or ?*]" pass one offered letter (``need.letters``).  Text is case-insensitive and ignores a
+        want to eat? [de or ?*]" pass one item letter: an offered one
+        (``need.letters``), or any other inventory letter, since the offered
+        list leaves out some items the game accepts (the wielded weapon at
+        the throw prompt).  Text is case-insensitive and ignores a
         leading article.  Each name must pick exactly one selectable row, or
         :class:`ChoiceError` lists the rows and nothing is sent.
         """
@@ -568,7 +642,7 @@ class Game:
         if isinstance(need, YnNeed) and need.letters is not None:
             return self._select_letter(need, rows)
         if not isinstance(need, MenuNeed):
-            raise InvalidAction("kind", {"menu": None})
+            raise self._refused("kind", {"menu": None})
         menu = self.menu_rows()
         wants = [rows] if isinstance(rows, str) else list(rows)
         ids = [pick_row(menu, w).r for w in wants]
@@ -584,9 +658,13 @@ class Game:
             raise ChoiceError(
                 "an item prompt takes one item letter (it shows no item "
                 "names; 'i' lists the inventory, '?' the candidates)", listed)
-        if wants[0] not in offered:
-            raise ChoiceError("%r is not offered by %r" % (wants[0], need.prompt),
-                              listed)
+        if wants[0] not in offered and not wants[0].isalpha() \
+                and wants[0] not in "$-":
+            raise ChoiceError("%r is not an item letter" % wants[0], listed)
+        # The offered letters leave out items the game still accepts: the
+        # throw prompt does not list the wielded weapon, yet naming it works.
+        # So an item letter that is not offered is sent anyway; the game
+        # either acts or asks again, and ``game.last`` shows which.
         return self.press(wants[0])
 
     @_recorded
@@ -615,7 +693,57 @@ class Game:
         if need is None:
             raise GameOver("the episode has closed" + (
                 ": " + " / ".join(self.ending) if self.ending else ""))
+        if self._dying and not self._finishing:
+            last = [m.text for m in self.log.since(self._cmd_cursor)
+                    if not _END_QUESTION.match(m.text)][-4:]
+            raise GameOver("the hero has died and the game is asking the "
+                           "end-of-game questions (%s); call finish(game) to "
+                           "answer them and read the ending%s"
+                           % (need.kind, ": " + " / ".join(last) if last else ""))
         return need
+
+    def _refused(self, code: str, action: JSON) -> InvalidAction:
+        """An :class:`InvalidAction` that names what the game is waiting for.
+
+        The usual cause is a key sent while a question is open (a ``y`` at a
+        "Really attack?" prompt, a command at a ``--More--``).
+        """
+        return InvalidAction(
+            code, action, "game refused %r (%s) while %s" % (
+                action, code,
+                waiting_line(self.need, self._closed).strip("[]")))
+
+    def finish(self, limit: int = 30) -> tuple[str, ...]:
+        """After death: answer the end-of-game questions with no and return the ending.
+
+        The questions ("Do you want your possessions identified?" and the
+        like) are answered ``n``; the text windows are acknowledged, so the
+        tombstone is read.  Returns ``game.ending`` (empty if the hero is
+        alive: nothing is sent unless the hero is dying).  Bounded by
+        ``limit`` answers.
+        """
+        if self._closed or not self._dying:
+            return self.ending
+        self._finishing = True
+        try:
+            for _ in range(limit):
+                need = self.need
+                if need is None:
+                    break
+                if isinstance(need, AckNeed):
+                    self.ack()
+                elif isinstance(need, YnNeed):
+                    self.press("n")
+                elif isinstance(need, MenuNeed):
+                    if need.mode == "none":
+                        self.select([])
+                    else:
+                        self.cancel()
+                else:
+                    self.cancel()
+        finally:
+            self._finishing = False
+        return self.ending
 
     def _recv(self) -> Hello | Obs | Page | Invalid | Closed:
         raw = self._t.recv(self.timeout)
@@ -653,17 +781,30 @@ class Game:
             self.log.add(line, turn, "ending")
         self.ending = tuple(lines)
 
-    def _observe(self, o: Obs) -> None:
-        """Keep the messages and the time-taken answer of every snapshot."""
+    def _observe(self, o: Obs) -> Obs:
+        """Keep the messages and the time-taken answer of every snapshot.
+
+        Returns the snapshot a script sees: the prompt lines the game printed
+        while waiting for a map position ("Where do you want to travel
+        to?") are dropped from ``messages`` once the game is back at a
+        command, so a stale prompt does not look like the game still
+        asking; and ``shop`` says which shop the hero is in.
+        """
         turn = o.stats.time
         need = o.need
         source: Source = ("look" if self._looking
                           else "prompt" if isinstance(need, PositionNeed)
                           else "game")
+        fresh: list[str] = []
         for m in o.messages:
             if m.e > self._seen_e:
                 self._seen_e = m.e
                 self.log.add(m.text, turn, source)
+                fresh.append(m.text)
+                if source == "prompt":
+                    self._prompt_es.add(m.e)
+        if isinstance(need, YnNeed) and _END_QUESTION.match(need.prompt):
+            self._dying = True
         if isinstance(need, KeyNeed) and need.kind == "command":
             self._closing = []
             self._looking = False
@@ -673,6 +814,37 @@ class Game:
                 self._time_yes += 1
             else:
                 self._time_no += 1
+        msgs = o.messages
+        if (isinstance(need, KeyNeed) and need.kind == "command"
+                and any(m.e in self._prompt_es for m in msgs)):
+            msgs = tuple(m for m in msgs if m.e not in self._prompt_es)
+        shop, stale = self._shop.update(
+            [m.text for m in o.messages], o.hero, o.stats.depth,
+            [] if self._probing else fresh)
+        if stale:
+            self._bill_stale = True
+        return dataclasses.replace(o, messages=msgs, shop=shop)
+
+    def _refresh_bill(self) -> None:
+        """Read ``Iu`` (free) when the bill may have changed, then go on."""
+        if (self._probing or not self._bill_stale or self._shop.shop is None
+                or not self.at_command or self._finishing):
+            return
+        self._probing = True
+        keep = (self._actions, self._idle, self._time_yes, self._time_no,
+                self._cmd_cursor, self._looking)
+        self._looking = True
+        try:
+            got = read_unpaid(self)
+        finally:
+            (self._actions, self._idle, self._time_yes, self._time_no,
+             self._cmd_cursor, self._looking) = keep
+            self._probing = False
+        self._bill_stale = False
+        if got is not None:
+            self._shop.set_bill(*got)
+            if self._obs is not None:
+                self._obs = dataclasses.replace(self._obs, shop=self._shop.shop)
 
     def _wait(self, first: Obs | None = None) -> None:
         """Read until the game waits on the player or the episode closes."""
@@ -681,9 +853,9 @@ class Game:
             if rec is None:
                 rec = self._recv()
             if isinstance(rec, Obs):
-                self._obs = rec
-                self._observe(rec)
+                self._obs = self._observe(rec)
                 if rec.need is not None:
+                    self._refresh_bill()
                     return
             elif isinstance(rec, Closed):
                 return

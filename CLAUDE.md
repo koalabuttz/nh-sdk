@@ -162,12 +162,36 @@ prompt although the game is back at the command prompt: the last line of
   Whether a monster is peaceful is not a display fact: farlook (`;`) tells
   you.
 - `game.obs.messages`: the messages shown at this point.
-- `game.obs.conditions`: status conditions such as `Blind` or `Stun`.
+- `game.obs.conditions`: status conditions such as `Blind` or `Stun`. It is
+  a sequence of `StatusValue`, and `in` takes the name, any case:
+  `"Blind" in game.obs.conditions`, or `game.obs.has_condition("blind")`;
+  `conditions.names` lists the texts.
+- `game.obs.shop`: None, or a `ShopInfo` while the hero is in a shop: `owner`,
+  `kind` ("general store"), `unpaid` (items `Iu` lists, with `cost`),
+  `unpaid_total`, `fees` (usage fees the shopkeeper announced), `owes` (their
+  sum), `bill_known`. It comes from what a player reads: the entry message
+  and `Iu` (free, read for you when a message mentions money or unpaid
+  goods; `shop_bill(game)` reads it on demand). Leaving is inferred (no
+  message when nothing is owed): by changing level, standing outside the
+  door on the street side, or "You stole ..."; a teleport inside the level
+  is not noticed. Whether the shopkeeper is peaceful is a farlook question.
+  Never dig down, kick doors or pick up gold inside a shop without paying:
+  see `learnings/survival.md`.
+- Typed accessors for `mypy --strict` scripts: `game.hero` (x, y),
+  `game.hp`, `game.hp_max`, `game.turn`, `game.depth` are never None (they
+  raise `LookupError` when the status does not show them); `game.last` is
+  never None (an empty outcome before the first action) and
+  `game.last.spent_time` is a plain bool. Use these instead of
+  `assert x is not None` lines.
 
 If the game refuses an action it raises `InvalidAction` with a code (`kind`,
 `range`, `stale`, `incomplete`, `schema`, `choice`). No turn passes and the
-same request is still open, so you can try again. When the episode ends,
-actions raise `GameOver`.
+same request is still open, so you can try again; the error text names what
+the game is waiting for (usually a key was sent while a question is open).
+When the episode ends, actions raise `GameOver`. So do they once the hero has
+died and the game asks "Do you want your possessions identified?" (`game.dying`
+is True): call `finish(game)`, which answers those questions and returns the
+ending.
 
 Keys use NetHack's default bindings with the number pad off: `h j k l y u b n`
 move, capitals run, `.` waits, `s` searches, `,` picks up, `i` shows the
@@ -200,8 +224,11 @@ sent, and `text` for the ones that read something.
 | Helper | What it does | Reasons |
 |---|---|---|
 | `settle(game)` | Acknowledges `--More--` and display-only windows until the command prompt. Never answers a question | `done`, `prompt` (see `result.need`), `limit`, `closed` |
-| `travel(game, x, y)` | The `_` travel command to a square; the game finds the path | `arrived`, `door` (a closed door is in the way; `result.blocker` is the door), `blocked` (a monster or boulder is in the way; `result.blocker` is your pet when it was the pet), `stopped` (moved, stopped short: call again or look), `no_progress` (did not move; a turn may have passed), `prompt`, `not_at_command`, `closed` |
-| `travel_to(game, "<")` | Travel to a map feature by its symbol (`<`, `>`, `_`, `{`, ...), found by the game, even under an object or under the hero; with several, the first in screen order from the cursor (`result.target`) | as `travel`, plus `not_found` |
+| `overview(game)` | Reads the `^O` dungeon overview and parses it: `result.overview.branch` (the branch you are in, such as "The Gnomish Mines"), `.in_mines`, `.here`, `.branch_stairs("mines")` (depth and link of every branch staircase seen), per-level notes. Do not match "Mines" in the raw text: "Stairs down to The Gnomish Mines." is printed on a main-dungeon level. Free | `done`, `not_at_command` |
+| `finish(game)` | After death: answers the end-of-game questions with `n`, reads the tombstone, returns `closed` with the ending as `text` (`game.ending`). Does nothing for a living hero (`alive`). `nhsdk run` calls it for you | `closed`, `alive` |
+| `shop_bill(game)` | Reads the bill now (`Iu`, free) and returns `result.shop` | `done`, `not_found` (not in a shop), `not_at_command` |
+| `travel(game, x, y)` | The `_` travel command to a square; the game finds the path | `arrived`, `door` (a closed door is in the way; `result.blocker` is the door), `blocked` (a monster or boulder is in the way; `result.blocker` is your pet when it was the pet), `trap` (the only way on the map leads over a trap you have seen: the game's travel never steps on one, and says nothing; `result.blocker` is that trap, so `look` it, or step round or over it with `m`+direction yourself), `stopped` (moved, stopped short: call again or look), `no_progress` (did not move; a turn may have passed), `prompt`, `not_at_command`, `closed` |
+| `travel_to(game, "<")` | Travel to a map feature by its symbol (`<`, `>`, `_`, `{`, ...), found by the game, even under an object or under the hero. Doors, walls and floor are never matched (`not_found`): find a door with `obs.where(Fact.DOOR)` and use `travel`; with several, the first in screen order from the cursor (`result.target`) | as `travel`, plus `not_found` |
 | `look(game, x, y)` | Farlook (`;`) at a square; free, takes no time | `done` with `text`, `prompt`, `not_at_command` |
 | `here(game)` | What is here (`:`); free | `done` with `text`, `not_at_command` |
 | `inventory(game)` | Reads the `i` menu and closes it; free | `done` with `rows` (each has `letter` and `text`) and `text` (the list as shown) |
@@ -237,8 +264,9 @@ at all.
   command prompt. `nhsdk stop BOT --abandon` ends it without saving.
 - Restoring removes the save: a character has one life, as in NetHack. When
   the hero dies the game asks a few questions ("Do you want your possessions
-  identified?" and so on; answer `n`, because `q` or Escape, `game.cancel()`,
-  skips the tombstone), then shows the tombstone and "Goodbye" in a text
+  identified?" and so on; `finish(game)` answers them `n`, because `q` or
+  Escape skips the tombstone, and `nhsdk run` calls it when a script ends
+  with the hero dying), then shows the tombstone and "Goodbye" in a text
   window. Once that is acknowledged the episode closes. Its words go into
   `game.log` and `game.ending` ("Tombstone: Agent, 0 Au, killed by a
   jackal", "You died in ..."), `nhsdk run` and `nhsdk state` print them, and
@@ -264,6 +292,17 @@ at all.
   `nhsdk state`), and when a life ends the next one starts by itself. Use
   `nhsdk state` and `nhsdk run` as usual; `game.character` tells the lives
   apart. Saving with `S` is allowed and the life carries on.
+- A session that is killed (the 5-hour usage limit stops the agent, a crash,
+  a reboot) is not saved: the character is gone. `nhsdk state` and `nhsdk
+  start` say so ("the session died without saving") instead of silently
+  starting over. Save with `nhsdk stop BOT` before a long pause.
+- Every `nhsdk run` is logged to `.nhsdk/bots/BOT/runs.jsonl` (script, turns,
+  depth, actions, errors); `nhsdk runs BOT` counts them and lists the last
+  ones, so a lab log can quote exact numbers. `nhsdk score` shows each
+  life's seed.
+- `game.obs.messages` no longer carries the "Where do you want to travel to?"
+  prompt lines once the game is back at the command prompt (they stay in
+  `game.log` with `source="prompt"`).
 - Only one script controls a bot at a time. A new connection (including
   `nhsdk state`) takes over from the previous one.
 - `nhsdk run` stops a script that sends 500 actions in a row without any game

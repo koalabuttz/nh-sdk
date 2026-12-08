@@ -224,3 +224,11 @@ refusals.
   reads. An observe-only connection would let a person watch a script.
 - No interactive `nhsdk keys` or REPL for driving a game by hand yet.
 - The knowledge base is small: character creation, prayer, combat, interface.
+
+## Batch 5 backlog (PR 11)
+
+- Death: once "Do you want your possessions identified?" is open every action but `finish(game)` raises `GameOver` (`game.dying`), and the error for any refused action names what the game is waiting for. `nhsdk run` finishes a dying hero itself.
+- `obs.shop` (David, 2026-12-07): shop name, kind, debt and unpaid items, read like a player does (entry message, `Iu`, the shopkeeper's usage-fee words). Leaving is inferred from the level and the hero's side of the door because the game prints nothing when nothing is owed. Peaceful stays farlook-only. Python only; no wire change.
+- `overview(game)` parses `^O` into branches, levels and branch stairs; `travel` has a `trap` reason found from the displayed map (the game's travel refuses seen traps silently, `src/hack.c` `test_move`); `travel_to` reports doors as `not_found` (`getpos` never matches doors).
+- Typed accessors (`game.hero`, `hp`, `turn`, `depth`, non-Optional `game.last`), `Conditions` with name lookup, and a stale-prompt filter on `obs.messages` replace the friction under `mypy --strict`.
+- Run log (`runs.jsonl`, `nhsdk runs`), seed column in `nhsdk score`, lost-session notice in `state` and `start`.
