@@ -172,6 +172,11 @@ class Outcome:
         return self.after.hp - self.before.hp
 
     @property
+    def spent_time(self) -> bool:
+        """The game says time passed (``took_time is True``), as a plain bool."""
+        return self.took_time is True
+
+    @property
     def quiet(self) -> bool:
         """Nothing observable happened: no time, no movement, no message."""
         return (self.took_time is not True and not self.turns

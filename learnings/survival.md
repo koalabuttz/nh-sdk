@@ -100,3 +100,11 @@ fact here cost bots in those batches at least one life before they found it.
 - Food on a shop floor is the shopkeeper's. Eating it bills you ("You owe
   ... for it!"); leaving without paying (`p`) angers the shopkeeper, who is
   far stronger than an early character. One batch 4 death.
+- Digging a hole through a shop floor makes the shopkeeper grab your
+  backpack as you fall ("grabs your backpack!", `src/shk.c` `shopdig`): you
+  keep nothing. Walk out first.
+- Breaking a shop or Minetown door (kicking it open) makes its keeper demand
+  payment, and an unpaid demand angers them (`src/dokick.c`, `pay_for_damage`;
+  batch 5: four deaths). Use the door's own open command.
+- `obs.shop` says when you are in a shop and what you owe, from the entry
+  message and `Iu`; read it before you leave (see `CLAUDE.md`).

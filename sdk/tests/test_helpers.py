@@ -10,6 +10,7 @@ from typing import Iterator
 import pytest
 
 from nhsdk import (
+    finish,
     AckNeed, ChoiceError, Fact, Game, GameOver, KeyNeed, MenuNeed, MessageLog,
     RunawayLoop, YnNeed, here, inventory, look, settle, travel, travel_to,
 )
@@ -207,7 +208,7 @@ def test_settle_stops_at_questions(valk: Game) -> None:
     with pytest.raises(ChoiceError):
         g.select("food ration")  # item prompts take letters
     with pytest.raises(ChoiceError):
-        g.select("Z")
+        g.select("3")
     g.cancel()
     assert g.at_command
     assert travel(g, 1, 1).reason in ("no_progress", "stopped", "arrived",
@@ -235,15 +236,12 @@ def test_ending_is_logged(valk: Game) -> None:
     g = valk
     g.press("#")
     g.type("quit")
-    screens: list[str] = []
-    while g.need is not None:
-        if isinstance(g.need, YnNeed):
-            g.press("y" if "quit" in g.need.prompt else "n")
-        else:
-            screens.append(g.screen())  # shows a waiting text window
-            g.ack()
-    assert any("--- text window ---" in x and "You quit in" in x
-               for x in screens)
+    g.press("y")
+    assert g.dying and not g.closed
+    with pytest.raises(GameOver, match=r"finish\(game\)"):
+        g.press("n")
+    r = finish(g)
+    assert r.reason == "closed" and r.ok and "You quit in" in r.text
     assert g.ending and g.ending[0].endswith("Agent the Valkyrie...")
     assert any(e.startswith("You quit in The Dungeons of Doom") for e in g.ending)
     assert [m.text for m in g.log.last(len(g.ending))] == list(g.ending)
@@ -357,7 +355,11 @@ def test_ending_without_a_tombstone() -> None:
             if g.need is None:
                 break
             if isinstance(g.need, YnNeed) and "Do you want" in g.need.prompt:
+                g._finishing = True     # escaping is what this test is about
                 g.cancel()
+                continue
+            if g._finishing and isinstance(g.need, AckNeed):
+                g.ack()
                 continue
             if not g.at_command and not settle(g).ok:
                 continue

@@ -24,8 +24,12 @@ from typing import Literal
 import re
 
 from .game import Game
+from .overview import Overview, parse_overview
 from .record import Mark, Outcome
-from .wire import AckNeed, Fact, KeyNeed, MenuNeed, MenuRow, Need, PositionNeed
+from .shop import ShopInfo
+from .wire import (
+    AckNeed, Fact, KeyNeed, MenuNeed, MenuRow, Need, Obs, PositionNeed,
+)
 
 Reason = Literal[
     "done",            # the helper did what it was asked
@@ -33,12 +37,15 @@ Reason = Literal[
     "stopped",         # travel: the hero moved but the game stopped short
     "no_progress",     # travel: the hero did not move; see the messages
     "door",            # travel: a closed door stopped it ("That door is closed.")
+    "trap",            # travel: the only way on the map leads over a known trap
     "blocked",         # travel: a monster or boulder in the way stopped it
     "not_found",       # travel_to: the game found no such map feature
     "prompt",          # a request the helper does not answer is open
     "not_at_command",  # the helper needs the command prompt; nothing was sent
     "limit",           # the helper's own bound was reached
     "closed",          # the episode ended
+    "dead",            # the hero died; the end-of-game questions are open: finish()
+    "alive",           # finish: the hero has not died, nothing was sent
 ]
 
 
@@ -86,6 +93,8 @@ def _finish(game: Game, mark: Mark, reason: Reason, ok: bool = False,
     out = game.since(mark)
     if out.closed and reason not in ("done", "arrived"):
         reason, ok = "closed", False
+    elif game.dying and reason not in ("done", "arrived", "dead"):
+        reason, ok = "dead", False
     return Result(ok, reason, out, text, target)
 
 
@@ -108,6 +117,8 @@ def settle(game: Game, limit: int = 30) -> Result:
         need = game.need
         if need is None:
             return _finish(game, m, "closed")
+        if game.dying:
+            return _finish(game, m, "dead")
         if isinstance(need, KeyNeed) and need.kind == "command":
             return _finish(game, m, "done", ok=True)
         if isinstance(need, AckNeed):
@@ -161,9 +172,82 @@ def _after_travel(game: Game, mark: Mark, target: tuple[int, int]) -> Result:
         pet = (_neighbour(game, Fact.PET)
                if any(_PET_WAY.search(t) for t in said) else None)
         return Result(False, "blocked", out, target=target, blocker=pet)
+    trap = _trap_in_the_way(game.obs, target)
+    if trap is not None:
+        return Result(False, "trap", out, target=target, blocker=trap)
     if not out.moved:
         return Result(False, "no_progress", out, target=target)
     return Result(False, "stopped", out, target=target)
+
+
+_WALLS = "|- "
+_TRAP = "^"
+
+
+def _trap_in_the_way(obs: Obs, target: tuple[int, int]) -> tuple[int, int] | None:
+    """The known trap that is the only way to ``target`` on the map, or None.
+
+    The game's travel never walks over a trap the hero has seen, and says
+    nothing when that is why it stops (``src/hack.c``, ``test_move``).  This
+    reads the displayed map: it finds the shortest way from the hero to
+    ``target`` over squares that are not walls, not unexplored and not
+    traps, and when there is none but there is one over traps, returns the
+    first trap on that way.  It is evidence from the map, not from the game:
+    a boulder, water or a closed door the map does not show can also stop
+    travel, and a trap that is not drawn is not counted.
+    """
+    hero = obs.hero
+    if hero is None or hero == target:
+        return None
+
+    def open_(x: int, y: int, traps: bool) -> bool:
+        if not (0 <= x < 80 and 0 <= y < 21):
+            return False
+        c = obs.cell(x, y).char
+        if c == _TRAP:
+            return traps
+        if c in _WALLS:
+            return bool(obs.fact(x, y) & Fact.DOOR) and c != " "
+        return c != "}"
+
+    def path(traps: bool) -> list[tuple[int, int]] | None:
+        prev: dict[tuple[int, int], tuple[int, int] | None] = {hero: None}
+        queue = [hero]
+        for cx, cy in queue:
+            if (cx, cy) == target:
+                break
+            here_door = bool(obs.fact(cx, cy) & Fact.DOOR)
+            for dx in (-1, 0, 1):
+                for dy in (-1, 0, 1):
+                    nx, ny = cx + dx, cy + dy
+                    if (dx == 0 and dy == 0) or (nx, ny) in prev:
+                        continue
+                    if not open_(nx, ny, traps) and (nx, ny) != hero:
+                        continue
+                    if dx and dy and (here_door or (
+                            0 <= nx < 80 and 0 <= ny < 21
+                            and obs.fact(nx, ny) & Fact.DOOR)):
+                        continue            # no diagonal steps through doorways
+                    prev[(nx, ny)] = (cx, cy)
+                    queue.append((nx, ny))
+        if target not in prev:
+            return None
+        way: list[tuple[int, int]] = []
+        at: tuple[int, int] | None = target
+        while at is not None:
+            way.append(at)
+            at = prev[at]
+        return way[::-1]
+
+    if path(False) is not None:
+        return None
+    way = path(True)
+    if way is None:
+        return None
+    for sq in way:
+        if obs.cell(*sq).char == _TRAP:
+            return sq
+    return None
 
 
 def travel(game: Game, x: int, y: int) -> Result:
@@ -232,7 +316,11 @@ def travel_to(game: Game, symbol: str) -> Result:
     game.press(symbol)
     said = [x.text for x in game.log.since(cursor, free=True)]
     cur = game.obs.cursor
-    if any(t.startswith("Can't find dungeon feature") for t in said) or cur is None:
+    # the game never matches doors, walls or floor ("Unknown direction: '+'
+    # (use 'h', 'j', ...)"): for those the answer is "no such feature"
+    if cur is None or any(t.startswith(("Can't find dungeon feature",
+                                        "Unknown direction"))
+                          for t in said):
         game.cancel()
         return _finish(game, m, "not_found")
     if not isinstance(game.need, PositionNeed):
@@ -339,5 +427,107 @@ def inventory(game: Game) -> Result:
     return _read_until_command(game, m, cursor)
 
 
+# ---------------------------------------------------------------- overview
+
+
+@dataclass(frozen=True, slots=True)
+class OverviewResult(Result):
+    """A :class:`Result` that also carries the parsed ``^O`` overview."""
+
+    overview: Overview | None = None
+
+
+def overview(game: Game) -> OverviewResult:
+    """Read the ``^O`` dungeon overview and parse it; takes no game time.
+
+    ``result.overview`` has one section per branch the hero has been in
+    (``section.name`` is ``"The Dungeons of Doom"``, ``"The Gnomish Mines"``,
+    ...), the levels listed under it, the level marked "<- You are here."
+    and the branch stairs seen (``overview.branch_stairs("mines")``).
+    ``overview.branch`` is the branch the hero is in now and
+    ``overview.in_mines`` says whether that is the Gnomish Mines: do not
+    match "Mines" in the raw text, the line "Stairs down to The Gnomish
+    Mines." appears on a main-dungeon level.  ``result.text`` is the raw
+    text.  The overview only lists levels with something of interest, but
+    always the one the hero is on.
+    """
+    m = game.mark()
+    if not game.at_command:
+        return OverviewResult(False, "not_at_command", game.since(m))
+    cursor = game.log.cursor
+    game.press("^O")
+    text = ""
+    need = game.need
+    if isinstance(need, (MenuNeed, AckNeed)):
+        text = game.text()
+        if isinstance(need, MenuNeed):
+            game.cancel()
+        else:
+            game.ack()
+    r = _read_until_command(game, m, cursor)
+    if not text:
+        text = r.text
+    if not r.ok:
+        return OverviewResult(False, r.reason, r.outcome, text)
+    return OverviewResult(True, "done", r.outcome, text,
+                          overview=parse_overview(text.splitlines()))
+
+
+# ---------------------------------------------------------------- finish
+
+
+def finish(game: Game) -> Result:
+    """After death: answer the end-of-game questions and read the ending.
+
+    When the hero dies the game asks "Do you want your possessions
+    identified?" and a few more questions; any other action then raises
+    ``GameOver``.  This answers them with ``n``, acknowledges the text
+    windows (the tombstone among them) and returns ``closed``;
+    ``result.text`` is the ending ("Tombstone: Agent, 0 Au, killed by a
+    jackal", "You died in ...", one line each), also kept in
+    ``game.ending`` and ``game.log``.  If the hero is alive nothing is
+    sent and the reason is ``alive``.  ``nhsdk run`` calls this for you when
+    a script ends with the hero dead.
+    """
+    m = game.mark()
+    if game.closed:
+        return Result(True, "closed", game.since(m), "\n".join(game.ending))
+    if not game.dying:
+        return Result(False, "alive", game.since(m))
+    game.finish()
+    return Result(game.closed, "closed", game.since(m), "\n".join(game.ending))
+
+
+# ---------------------------------------------------------------- shop
+
+
+@dataclass(frozen=True, slots=True)
+class ShopResult(Result):
+    """A :class:`Result` that also carries the shop the hero is in."""
+
+    shop: ShopInfo | None = None
+
+
+def shop_bill(game: Game) -> ShopResult:
+    """Read the bill now (``Iu``, free) and return ``obs.shop`` refreshed.
+
+    ``game.obs.shop`` already follows the bill; call this to be sure after
+    something the messages did not announce.  ``result.shop`` is None when
+    the hero is not in a shop (``not_found``).  ``shop.unpaid`` lists the
+    unpaid items, ``shop.unpaid_total`` their price, ``shop.fees`` the usage
+    fees announced since entry and ``shop.owes`` the sum.
+    """
+    m = game.mark()
+    if not game.at_command:
+        return ShopResult(False, "not_at_command", game.since(m))
+    if game.obs.shop is None:
+        return ShopResult(False, "not_found", game.since(m))
+    game._bill_stale = True
+    game._refresh_bill()
+    out = game.since(m)
+    return ShopResult(True, "done", out, shop=game.obs.shop)
+
+
 __all__ = ["Reason", "Result", "settle", "travel", "travel_to", "look", "here",
-           "inventory"]
+           "inventory", "OverviewResult", "overview", "finish", "ShopResult",
+           "shop_bill"]
